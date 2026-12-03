@@ -11,6 +11,7 @@
 #include "core/utils.h"
 #include "ui/ui_default.h"
 #include "n8/theme.h"
+#include "n8/gfx_n8.h"
 
 // N8: Auswahlbalken in Akzentfarbe (Farbdisplay) bzw. Weiss (S/W)
 #ifdef N8_COLOR_DISPLAY
@@ -32,6 +33,9 @@
 
 /* UI main screen helper functions, their implementation is in "ui_main.c" */
 extern void _ui_drawMainBottom();
+#ifdef N8_COLOR_DISPLAY
+extern void _ui_n8DrawMeterCard(void);
+#endif
 extern const char* _ui_getToneEnabledString(bool tone_tx_enable,
                             bool tone_rx_enable, bool use_abbreviation);
 
@@ -151,9 +155,41 @@ static void announceMenuItemIfNeeded(char* name, char* value, bool editMode)
     vp_play();
 }
 
+/* N8: Auswahl als abgerundete Pille, im Bearbeiten-Modus als Umriss */
+static void n8_menuSelection(int16_t baseline, bool filled)
+{
+    int16_t y = baseline - layout.menu_h + 3;
+#ifdef N8_COLOR_DISPLAY
+    const int16_t x = 3;
+    const uint16_t w = CONFIG_SCREEN_WIDTH - 6;
+    const uint8_t r = 6;
+    if (filled) {
+        static const color_t halo = { 0x5a, 0xc8, 0xfa, 60 };
+        n8_fillRoundRect(x - 1, y - 1, w + 2, layout.menu_h + 2, r + 1, halo);
+        n8_fillRoundRect(x, y, w, layout.menu_h, r, N8_SEL_COLOR);
+        static const color_t gloss = { 255, 255, 255, 70 };
+        point_t a = { (int16_t)(x + r), (int16_t)(y + 1) };
+        point_t b = { (int16_t)(x + w - 1 - r), (int16_t)(y + 1) };
+        gfx_drawLine(a, b, gloss);
+    } else {
+        n8_drawRoundRect(x, y, w, layout.menu_h, r, N8_SEL_COLOR);
+    }
+#else
+    if (filled)
+        n8_fillRoundRect(0, y, CONFIG_SCREEN_WIDTH, layout.menu_h, 3,
+                         N8_SEL_COLOR);
+    else
+        n8_drawRoundRect(0, y, CONFIG_SCREEN_WIDTH, layout.menu_h, 3,
+                         N8_SEL_COLOR);
+#endif
+}
+
 void _ui_drawMenuList(uint8_t selected, int (*getCurrentEntry)(char *buf, uint8_t max_len, uint8_t index))
 {
     point_t pos = layout.line1_pos;
+#ifdef N8_COLOR_DISPLAY
+    pos.x = 10;
+#endif
     // Number of menu entries that fit in the screen height
     uint8_t entries_in_screen = (CONFIG_SCREEN_HEIGHT - 1 - pos.y) / layout.menu_h + 1;
     uint8_t scroll = 0;
@@ -173,8 +209,7 @@ void _ui_drawMenuList(uint8_t selected, int (*getCurrentEntry)(char *buf, uint8_
             {
                 text_color = n8_onAccent;
                 // Draw rectangle under selected item, compensating for text height
-                point_t rect_pos = {0, pos.y - layout.menu_h + 3};
-                gfx_drawRect(rect_pos, CONFIG_SCREEN_WIDTH, layout.menu_h, N8_SEL_COLOR, true);
+                n8_menuSelection(pos.y, true);
                 announceMenuItemIfNeeded(entry_buf, NULL, false);
             }
             gfx_print(pos, layout.menu_font, TEXT_ALIGN_LEFT, text_color, "%s",
@@ -189,6 +224,9 @@ void _ui_drawMenuListValue(ui_state_t* ui_state, uint8_t selected,
                            int (*getCurrentValue)(char *buf, uint8_t max_len, uint8_t index))
 {
     point_t pos = layout.line1_pos;
+#ifdef N8_COLOR_DISPLAY
+    pos.x = 10;
+#endif
     // Number of menu entries that fit in the screen height
     uint8_t entries_in_screen = (CONFIG_SCREEN_HEIGHT - 1 - pos.y) / layout.menu_h + 1;
     uint8_t scroll = 0;
@@ -218,8 +256,7 @@ void _ui_drawMenuListValue(ui_state_t* ui_state, uint8_t selected,
                     text_color = color_white;
                     full_rect = false;
                 }
-                point_t rect_pos = {0, pos.y - layout.menu_h + 3};
-                gfx_drawRect(rect_pos, CONFIG_SCREEN_WIDTH, layout.menu_h, N8_SEL_COLOR, full_rect);
+                n8_menuSelection(pos.y, full_rect);
                 bool editModeChanged = priorEditMode != ui_state->edit_mode;
                 priorEditMode = ui_state->edit_mode;
                 // force the menu item to be spoken  when the edit mode changes.
@@ -690,8 +727,121 @@ void _ui_drawMenuContacts(ui_state_t* ui_state)
 }
 
 #ifdef CONFIG_GPS
+#ifdef N8_COLOR_DISPLAY
+/*
+ * N8: GPS-Seite auf Glas-Karten. Oben Kompass und Position, in der Mitte Hoehe,
+ * Tempo und Satelliten als Pillen, unten die Signalstaerke der Satelliten im
+ * Farbverlauf des S-Meters.
+ */
+static void n8_drawGPS(void)
+{
+    static const color_t dim   = { 0x9f, 0xb3, 0xc8, 255 };
+    static const color_t pillG = { 0x30, 0xd1, 0x58, 80 };
+    static const color_t pillA = { 0xff, 0xd6, 0x0a, 70 };
+    static const color_t pillN = { 0x9f, 0xb3, 0xc8, 40 };
+    static const color_t track = { 255, 255, 255, 22 };
+    const gps_t *g = &last_state.gps_data;
+    const int16_t W = CONFIG_SCREEN_WIDTH;
+    char buf[24];
+
+    gfx_clearScreen();
+    gfx_print(layout.top_pos, layout.top_font, TEXT_ALIGN_CENTER,
+              color_white, currentLanguage->gps);
+
+    bool fix = last_state.gpsDetected && last_state.settings.gps_enabled &&
+               (g->fix_quality != FIX_QUALITY_NO_FIX) &&
+               (g->fix_quality != FIX_QUALITY_ESTIMATED);
+
+    /* Karte 1: Kompass und Position */
+    n8_glassCard(4, 19, W - 8, 46, 8);
+    point_t cpos = { 8, 21 };
+    gfx_drawGPScompass(cpos, 18, g->tmg_true, fix);
+
+    const char *status;
+    color_t pill = pillN;
+    if (!last_state.gpsDetected)
+        status = currentLanguage->noGps;
+    else if (!last_state.settings.gps_enabled)
+        status = currentLanguage->gpsOff;
+    else if (g->fix_quality == FIX_QUALITY_NO_FIX) {
+        status = currentLanguage->noFix;
+        pill = pillA;
+    } else if (g->fix_quality == FIX_QUALITY_ESTIMATED) {
+        status = currentLanguage->fixLost;
+        pill = pillA;
+    } else {
+        status = (g->fix_type == FIX_TYPE_3D) ? "3D-Fix" : "2D-Fix";
+        pill = pillG;
+    }
+    n8_pill(52, 23, 12, FONT_SIZE_6PT, pill, color_white, status);
+
+    if (fix) {
+        int32_t la = abs(g->latitude);
+        int32_t lo = abs(g->longitude);
+        point_t p1 = { 52, 47 };
+        gfx_print(p1, FONT_SIZE_6PT, TEXT_ALIGN_LEFT, n8_accent, "%c",
+                  (g->latitude < 0) ? 'S' : 'N');
+        point_t p1v = { 62, 47 };
+        gfx_print(p1v, FONT_SIZE_6PT, TEXT_ALIGN_LEFT, color_white,
+                  "%ld.%06ld", (long)(la / 1000000), (long)(la % 1000000));
+        point_t p2 = { 52, 59 };
+        gfx_print(p2, FONT_SIZE_6PT, TEXT_ALIGN_LEFT, n8_accent, "%c",
+                  (g->longitude < 0) ? 'W' : 'E');
+        point_t p2v = { 62, 59 };
+        gfx_print(p2v, FONT_SIZE_6PT, TEXT_ALIGN_LEFT, color_white,
+                  "%ld.%06ld", (long)(lo / 1000000), (long)(lo % 1000000));
+    } else {
+        point_t ph = { 52, 52 };
+        gfx_print(ph, FONT_SIZE_5PT, TEXT_ALIGN_LEFT, dim, "%s",
+                  last_state.settings.gps_enabled ? "suche Satelliten"
+                                                  : "Einstellungen > GPS");
+    }
+
+    /* Karte 2: Hoehe, Tempo, Satelliten */
+    int16_t x = 6;
+    sniprintf(buf, sizeof(buf), "%d m", fix ? g->altitude : 0);
+    x += n8_pill(x, 69, 12, FONT_SIZE_6PT, pillN, color_white, buf) + 3;
+    sniprintf(buf, sizeof(buf), "%u km/h", fix ? g->speed : 0);
+    x += n8_pill(x, 69, 12, FONT_SIZE_6PT, pillN, color_white, buf) + 3;
+    sniprintf(buf, sizeof(buf), "%u Sat", g->satellites_tracked);
+    n8_pill(x, 69, 12, FONT_SIZE_6PT, pillN, color_white, buf);
+
+    /* Karte 3: Satelliten-Signale */
+    n8_glassCard(4, 85, W - 8, 41, 8);
+    const uint16_t bw = 9;
+    const int16_t bx0 = 11;
+    const int16_t by = 89;
+    const uint16_t bh = 24;
+    for (uint8_t i = 0; i < 12; i++) {
+        int16_t bx = bx0 + i * (bw + 3);
+        n8_fillRoundRect(bx, by, bw, bh, 3, track);
+        uint8_t snr = g->satellites[i].snr;
+        if (snr > 99)
+            snr = 99;
+        uint16_t h = (bh * snr) / 99;
+        if (h > 0) {
+            /* SNR 0..50 dB auf die S-Meter-Farben */
+            uint16_t pos = (snr > 50) ? 139 : (snr * 139) / 50;
+            color_t c = n8_meterColor(pos, 140);
+            if (!(g->active_sats & (1u << (g->satellites[i].id - 1))))
+                c.alpha = 110;
+            n8_fillRoundRect(bx, by + bh - h, bw, h, 3, c);
+        }
+        if (g->satellites[i].id) {
+            point_t ip = { bx, 122 };
+            gfx_print(ip, FONT_SIZE_5PT, TEXT_ALIGN_LEFT, dim, "%d",
+                      g->satellites[i].id);
+        }
+    }
+}
+#endif
+
 void _ui_drawMenuGPS()
 {
+#ifdef N8_COLOR_DISPLAY
+    n8_drawGPS();
+    return;
+#endif
     char *fix_buf, *type_buf;
     gfx_clearScreen();
     // Print "GPS" on top bar
@@ -1379,4 +1529,71 @@ bool _ui_drawMacroMenu(ui_state_t* ui_state)
     // Draw S-meter bar
     _ui_drawMainBottom();
     return true;
+}
+
+/*
+ * N8: Squelch-Seite. Grosse Anzeige der Stufe, Segmentleiste in den Farben des
+ * S-Meters und darunter das Live-S-Meter, damit man sieht, ab wann die
+ * Rauschsperre oeffnet. Einstellen mit Pfeiltasten oder Drehknopf.
+ */
+void _ui_drawMenuSquelch(ui_state_t *ui_state)
+{
+    (void) ui_state;
+    char buf[16];
+    uint8_t sql = state.settings.sqlLevel;
+    if (sql > SLEVEL_MAX)
+        sql = SLEVEL_MAX;
+
+    if (sql == 0)
+        sniprintf(buf, sizeof(buf), "%s", "AUS");
+    else if (sql <= 9)
+        sniprintf(buf, sizeof(buf), "S%d", sql);
+    else
+        sniprintf(buf, sizeof(buf), "S9+%d", (sql - 9) * 10);
+
+    gfx_clearScreen();
+    gfx_print(layout.top_pos, layout.top_font, TEXT_ALIGN_CENTER,
+              color_white, "Squelch");
+
+#ifdef N8_COLOR_DISPLAY
+    static const color_t dim = { 0x9f, 0xb3, 0xc8, 255 };
+    static const color_t track = { 255, 255, 255, 30 };
+    const int16_t cy = 20;
+
+    n8_glassCard(4, cy, CONFIG_SCREEN_WIDTH - 8, 64, 8);
+    point_t vp = { 0, (int16_t)(cy + 26) };
+    gfx_print(vp, FONT_SIZE_16PT, TEXT_ALIGN_CENTER,
+              (sql == 0) ? dim : n8_meterColor((sql * 139u) / SLEVEL_MAX, 140),
+              "%s", buf);
+
+    /* 11 Segmente */
+    const int16_t sx = 12;
+    const uint16_t sw = CONFIG_SCREEN_WIDTH - 24;
+    const uint16_t seg = sw / SLEVEL_MAX;
+    for (uint8_t i = 0; i < SLEVEL_MAX; i++) {
+        int16_t x = sx + i * seg;
+        color_t c = track;
+        if (i < sql)
+            c = n8_meterColor((uint16_t)(i * seg + seg / 2), sw);
+        n8_fillRoundRect(x, cy + 34, seg - 2, 9, 3, c);
+    }
+
+    point_t hp = { 0, (int16_t)(cy + 57) };
+    gfx_print(hp, FONT_SIZE_6PT, TEXT_ALIGN_CENTER, dim,
+              (sql == 0) ? "immer offen" : "oeffnet ab %s", buf);
+
+    _ui_n8DrawMeterCard();
+#else
+    point_t vp = { 0, 30 };
+    gfx_print(vp, FONT_SIZE_10PT, TEXT_ALIGN_CENTER, color_white, "%s", buf);
+    const uint16_t seg = (CONFIG_SCREEN_WIDTH - 8) / SLEVEL_MAX;
+    for (uint8_t i = 0; i < SLEVEL_MAX; i++) {
+        int16_t x = 4 + i * seg;
+        if (i < sql)
+            n8_fillRoundRect(x, 34, seg - 2, 6, 2, color_white);
+        else
+            n8_drawRoundRect(x, 34, seg - 2, 6, 2, color_white);
+    }
+    _ui_drawMainBottom();
+#endif
 }

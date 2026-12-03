@@ -94,6 +94,7 @@ extern void _ui_drawMenuBackup(ui_state_t* ui_state);
 extern void _ui_drawMenuRestore(ui_state_t* ui_state);
 extern void _ui_drawMenuInfo(ui_state_t* ui_state);
 extern void _ui_drawMenuAbout(ui_state_t* ui_state);
+extern void _ui_drawMenuSquelch(ui_state_t* ui_state);
 #ifdef CONFIG_RTC
 extern void _ui_drawSettingsTimeDate();
 extern void _ui_drawSettingsTimeDateSet(ui_state_t* ui_state);
@@ -119,6 +120,7 @@ extern void _ui_endCompose(ui_state_t *ui_state);
 // TODO: get these from ui strings / currentLanguage
 const char *menu_items[] =
 {
+    "Squelch",
     "Banks",
     "Channels",
     "Contacts",
@@ -1838,6 +1840,9 @@ void ui_updateFSM(bool *sync_rtx)
                 {
                     switch(ui_state.menu_selected)
                     {
+                        case M_SQUELCH:
+                            state.ui_screen = MENU_SQUELCH;
+                            break;
                         case M_BANK:
                             state.ui_screen = MENU_BANK;
                             break;
@@ -2050,6 +2055,38 @@ void ui_updateFSM(bool *sync_rtx)
                 else if(msg.keys & KEY_ESC)
                     _ui_menuBack(MENU_TOP);
                 break;
+            // N8: Squelch einstellen
+            case MENU_SQUELCH:
+            {
+                uint8_t sql = state.settings.sqlLevel;
+                if(sql > SLEVEL_MAX)
+                    sql = SLEVEL_MAX;
+                if((msg.keys & KEY_LEFT) || (msg.keys & KEY_DOWN) ||
+                   (msg.keys & KNOB_LEFT))
+                {
+                    if(sql > 0)
+                        sql -= 1;
+                }
+                else if((msg.keys & KEY_RIGHT) || (msg.keys & KEY_UP) ||
+                        (msg.keys & KNOB_RIGHT))
+                {
+                    if(sql < SLEVEL_MAX)
+                        sql += 1;
+                }
+                else if((msg.keys & KEY_ESC) || (msg.keys & KEY_ENTER))
+                {
+                    _ui_menuBack(MENU_TOP);
+                    break;
+                }
+
+                if(sql != state.settings.sqlLevel)
+                {
+                    state.settings.sqlLevel = sql;
+                    *sync_rtx = true;
+                    vp_announceSquelch(sql, vp_getVoiceLevelQueueFlags());
+                }
+                break;
+            }
             // About screen, scroll without rollover
             case MENU_ABOUT:
                 if(msg.keys & KEY_UP || msg.keys & KNOB_LEFT)
@@ -2752,6 +2789,10 @@ bool ui_updateGUI()
         // About menu screen
         case MENU_ABOUT:
             _ui_drawMenuAbout(&ui_state);
+            break;
+        // N8: Squelch
+        case MENU_SQUELCH:
+            _ui_drawMenuSquelch(&ui_state);
             break;
 #ifdef CONFIG_RTC
         // Time&Date settings screen

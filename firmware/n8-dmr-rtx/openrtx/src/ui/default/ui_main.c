@@ -11,6 +11,8 @@
 #include <stdint.h>
 #include "ui/ui_default.h"
 #include "n8/theme.h"
+#include "n8/gfx_n8.h"
+#include "n8/smeter.h"
 
 // N8: Betriebsart in Akzentfarbe auf Farbdisplays
 #ifdef N8_COLOR_DISPLAY
@@ -35,6 +37,10 @@ void _ui_drawMainBackground()
 
 void _ui_drawMainTop(ui_state_t * ui_state)
 {
+#ifndef N8_COLOR_DISPLAY
+    // N8: Mondsichel links in der Kopfzeile
+    n8_drawMoon(4, 4, 4, color_white);
+#endif
 #ifdef CONFIG_RTC
     // Print clock on top bar
     datetime_t local_time = utcToLocalTime(last_state.time,
@@ -63,6 +69,9 @@ void _ui_drawMainTop(ui_state_t * ui_state)
     }
 #endif
     point_t icon_pos = layout.top_pos;
+#ifndef N8_COLOR_DISPLAY
+    icon_pos.x += 8;
+#endif
     if (ui_state->input_locked == true)
       icon_pos = gfx_drawSymbol(icon_pos, layout.top_symbol_size,
                                 TEXT_ALIGN_LEFT, color_white, SYMBOL_LOCK);
@@ -131,8 +140,17 @@ void _ui_drawModeInfo(ui_state_t* ui_state)
             }
             else
             {
+#ifdef N8_COLOR_DISPLAY
                 gfx_print(layout.line2_pos, layout.line2_font, TEXT_ALIGN_CENTER,
                           N8_MODE_COLOR, "%s", bw_str );
+#else
+                // N8: Betriebsart als invertierte Pille
+                uint16_t h = gfx_getFontHeight(layout.line2_font) + 3;
+                uint16_t w = n8_pillWidth(h, layout.line2_font, bw_str);
+                n8_pill((CONFIG_SCREEN_WIDTH - w) / 2,
+                        layout.line2_pos.y - h + 2, h, layout.line2_font,
+                        color_white, color_black, bw_str);
+#endif
             }
             break;
 
@@ -369,8 +387,324 @@ void _ui_drawMainBottom()
     }
 }
 
+
+/*
+ * N8: Hauptbild im N8-Design.
+ *
+ * Farbdisplay (160x128): Glas-Kopfzeile mit Mondsichel, Pillen fuer Betriebsart
+ * und Kanal, Frequenz auf einer Glas-Karte und ein S-Meter mit Farbverlauf
+ * (N8-Blau, Gruen ab S9, Bernstein und Rot darueber), Squelch-Marke und
+ * Spitzenwert. Schwarz-Weiss (128x64): Betriebsart als invertierte Pille,
+ * sonst wie gehabt.
+ */
+#ifdef N8_COLOR_DISPLAY
+static const color_t n8_pillBlue  = { 0x5a, 0xc8, 0xfa, 70 };
+static const color_t n8_pillGrey  = { 0x9f, 0xb3, 0xc8, 40 };
+static const color_t n8_pillGreen = { 0x30, 0xd1, 0x58, 70 };
+static const color_t n8_pillRed   = { 0xff, 0x45, 0x3a, 90 };
+static const color_t n8_amber     = { 0xff, 0xd6, 0x0a, 255 };
+static const color_t n8_green     = { 0x30, 0xd1, 0x58, 255 };
+static const color_t n8_red       = { 0xff, 0x45, 0x3a, 255 };
+static const color_t n8_dim       = { 0x9f, 0xb3, 0xc8, 255 };
+#endif
+
+static inline void n8_modeString(char *buf, size_t len)
+{
+    switch (last_state.channel.mode) {
+        case OPMODE_FM:
+            sniprintf(buf, len, "%s",
+                      (last_state.channel.bandwidth == BW_12_5) ? "NFM" : "FM");
+            break;
+        case OPMODE_DMR:
+            sniprintf(buf, len, "DMR");
+            break;
+        default:
+            sniprintf(buf, len, "M17");
+            break;
+    }
+}
+
+static inline bool n8_m17Busy(void)
+{
+#ifdef CONFIG_M17
+    rtxStatus_t status = *rtx_getStatus();
+    return (status.opMode == OPMODE_M17) && status.lsfOk;
+#else
+    return false;
+#endif
+}
+
+#ifdef N8_COLOR_DISPLAY
+
+#define N8_W        CONFIG_SCREEN_WIDTH
+#define N8_PILL_Y   20
+#define N8_PILL_H   13
+#define N8_NAME_Y   47
+#define N8_FREQ_Y   52
+#define N8_FREQ_H   32
+#define N8_MTR_Y    88
+#define N8_MTR_H    38
+
+static void n8_drawTop(ui_state_t *ui_state)
+{
+    point_t n8pos = { 19, 12 };
+    gfx_print(n8pos, FONT_SIZE_6PT, TEXT_ALIGN_LEFT, n8_accent, "N8");
+
+#ifdef CONFIG_RTC
+    datetime_t t = utcToLocalTime(last_state.time,
+                                  last_state.settings.utc_timezone);
+    point_t clk = { 0, 13 };
+    gfx_print(clk, FONT_SIZE_8PT, TEXT_ALIGN_CENTER, color_white,
+              "%02d:%02d", t.hour, t.minute);
+#endif
+
+#ifndef CONFIG_BAT_NONE
+    /* Akku als kleine Pille mit Fuellstand */
+    uint8_t pct = (last_state.charge > 100) ? 100 : last_state.charge;
+    color_t fill = n8_green;
+    if (pct < 30)
+        fill = n8_red;
+    else if (pct < 60)
+        fill = n8_amber;
+    const int16_t bx = N8_W - 30, by = 4;
+    n8_drawRoundRect(bx, by, 22, 9, 3, n8_dim);
+    n8_fillRoundRect(bx + 2, by + 2, (uint16_t)((18 * pct) / 100), 5, 2,
+                     fill);
+    point_t nub = { (int16_t)(bx + 22), (int16_t)(by + 3) };
+    gfx_drawRect(nub, 2, 3, n8_dim, true);
+#endif
+
+    point_t icon = { 36, 13 };
+    if (ui_state->input_locked)
+        icon = gfx_drawSymbol(icon, SYMBOLS_SIZE_6PT, TEXT_ALIGN_LEFT,
+                              n8_dim, SYMBOL_LOCK);
+#ifdef CONFIG_MESSAGES
+    if (messages_countUnread() > 0)
+        gfx_drawSymbol(icon, SYMBOLS_SIZE_6PT, TEXT_ALIGN_LEFT, n8_accent,
+                       SYMBOL_MAIL);
+#endif
+}
+
+static void n8_drawPills(bool mem)
+{
+    char buf[24];
+    int16_t x = 6;
+
+    /* Senden: rote Pille, sonst Betriebsart in N8-Blau */
+    bool tx = platform_getPttStatus();
+    n8_modeString(buf, sizeof(buf));
+    x += n8_pill(x, N8_PILL_Y, N8_PILL_H, FONT_SIZE_6PT,
+                 tx ? n8_pillRed : n8_pillBlue, color_white, buf) + 4;
+
+    if ((last_state.channel.mode == OPMODE_FM) &&
+        (last_state.channel.fm.txToneEn || last_state.channel.fm.rxToneEn)) {
+        uint16_t tone = ctcss_tone[last_state.channel.fm.txTone];
+        sniprintf(buf, sizeof(buf), "%d.%d %s", tone / 10, tone % 10,
+                  _ui_getToneEnabledString(last_state.channel.fm.txToneEn,
+                                           last_state.channel.fm.rxToneEn,
+                                           true));
+        x += n8_pill(x, N8_PILL_Y, N8_PILL_H, FONT_SIZE_6PT, n8_pillGrey,
+                     n8_dim, buf) + 4;
+    }
+
+    if (last_state.channel.mode == OPMODE_DMR) {
+        sniprintf(buf, sizeof(buf), "TS%d CC%d",
+                  last_state.channel.dmr.dmr_timeslot,
+                  last_state.channel.dmr.rxColorCode);
+        x += n8_pill(x, N8_PILL_Y, N8_PILL_H, FONT_SIZE_6PT, n8_pillGrey,
+                     n8_dim, buf) + 4;
+    }
+
+    if (last_state.settings.n8_freifunk) {
+        n8_pill(x, N8_PILL_Y, N8_PILL_H, FONT_SIZE_6PT, n8_pillGreen,
+                color_white, "FF");
+    }
+
+    if (mem) {
+        uint16_t b = (last_state.bank_enabled) ? last_state.bank : 0;
+        if (b)
+            sniprintf(buf, sizeof(buf), "%d-%03d", b,
+                      last_state.channel_index + 1);
+        else
+            sniprintf(buf, sizeof(buf), "K%03d", last_state.channel_index + 1);
+    } else {
+        sniprintf(buf, sizeof(buf), "VFO");
+    }
+    uint16_t w = n8_pillWidth(N8_PILL_H, FONT_SIZE_6PT, buf);
+    n8_pill(N8_W - 6 - w, N8_PILL_Y, N8_PILL_H, FONT_SIZE_6PT, n8_pillGrey,
+            color_white, buf);
+}
+
+static void n8_drawName(bool mem)
+{
+    point_t p = { 0, N8_NAME_Y };
+    if (mem)
+        gfx_print(p, FONT_SIZE_8PT, TEXT_ALIGN_CENTER, color_white, "%.16s",
+                  last_state.channel.name);
+    else
+        gfx_print(p, FONT_SIZE_6PT, TEXT_ALIGN_CENTER, n8_dim, "%s",
+                  platform_getPttStatus() ? "Senden" : "Empfang");
+}
+
+static void n8_drawFreqCard(void)
+{
+    freq_t f = platform_getPttStatus() ? last_state.channel.tx_frequency
+                                       : last_state.channel.rx_frequency;
+    char big[12];
+    char small[4];
+    sniprintf(big, sizeof(big), "%lu.%03lu", (unsigned long)(f / 1000000lu),
+              (unsigned long)((f % 1000000lu) / 1000));
+    sniprintf(small, sizeof(small), "%02lu",
+              (unsigned long)((f % 1000lu) / 10));
+
+    n8_glassCard(4, N8_FREQ_Y, N8_W - 8, N8_FREQ_H, 8);
+
+    uint16_t bw = gfx_getTextWidth(FONT_SIZE_16PT, big);
+    uint16_t sw = gfx_getTextWidth(FONT_SIZE_10PT, small);
+    int16_t x0 = (N8_W - (bw + sw + 2)) / 2;
+    point_t bp = { x0, (int16_t)(N8_FREQ_Y + 26) };
+    gfx_print(bp, FONT_SIZE_16PT, TEXT_ALIGN_LEFT, color_white, "%s", big);
+    point_t sp = { (int16_t)(x0 + bw + 2), (int16_t)(N8_FREQ_Y + 26) };
+    gfx_print(sp, FONT_SIZE_10PT, TEXT_ALIGN_LEFT, n8_accent, "%s", small);
+    point_t mp = { (int16_t)(x0 + bw + 2), (int16_t)(N8_FREQ_Y + 12) };
+    gfx_print(mp, FONT_SIZE_5PT, TEXT_ALIGN_LEFT, n8_dim, "MHz");
+}
+
+void _ui_n8DrawMeterCard(void)
+{
+    const int16_t tx = 12;
+    const uint16_t tw = N8_W - 24;
+    const int16_t ty = N8_MTR_Y + 16;
+    const uint16_t th = 8;
+    char buf[12];
+
+    n8_glassCard(4, N8_MTR_Y, N8_W - 8, N8_MTR_H, 8);
+
+    /* Kopf: S-Stufe und dBm */
+    rssi_t dbm = n8_smeterDbm();
+    n8_sText(buf, sizeof(buf), dbm);
+    point_t sp = { tx - 2, (int16_t)(N8_MTR_Y + 10) };
+    gfx_print(sp, FONT_SIZE_8PT, TEXT_ALIGN_LEFT,
+              (dbm >= -73) ? n8_green : n8_accent, "%s", buf);
+    sniprintf(buf, sizeof(buf), "%d dBm", (int)dbm);
+    uint16_t dw = gfx_getTextWidth(FONT_SIZE_6PT, buf);
+    point_t dp2 = { (int16_t)(tx + tw - dw + 2), (int16_t)(N8_MTR_Y + 10) };
+    gfx_print(dp2, FONT_SIZE_6PT, TEXT_ALIGN_LEFT, n8_dim, "%s", buf);
+
+    /* Spur */
+    static const color_t track = { 255, 255, 255, 26 };
+    n8_fillRoundRect(tx, ty, tw, th, th / 2, track);
+
+    /* Fuellung mit Farbverlauf, Enden abgerundet */
+    uint16_t fw = n8_smeterWidth(tw);
+    for (uint16_t i = 0; i < fw; i++) {
+        color_t c = n8_meterColor(i, tw);
+        uint8_t inset = 0;
+        if (i < 2)
+            inset = 2 - i;
+        if ((fw > 4) && (i >= fw - 2))
+            inset = 1 + (i - (fw - 2));
+        point_t a = { (int16_t)(tx + i), (int16_t)(ty + inset) };
+        point_t b = { (int16_t)(tx + i), (int16_t)(ty + th - 1 - inset) };
+        gfx_drawLine(a, b, c);
+    }
+    /* weicher Glanz oben */
+    if (fw > 4) {
+        static const color_t gloss = { 255, 255, 255, 60 };
+        point_t a = { (int16_t)(tx + 2), (int16_t)(ty + 1) };
+        point_t b = { (int16_t)(tx + fw - 3), (int16_t)(ty + 1) };
+        gfx_drawLine(a, b, gloss);
+    }
+
+    /* Spitzenwert */
+    uint16_t pk = n8_smeterPeak(tw);
+    if (pk > 0) {
+        point_t a = { (int16_t)(tx + pk), (int16_t)(ty - 1) };
+        point_t b = { (int16_t)(tx + pk), (int16_t)(ty + th) };
+        gfx_drawLine(a, b, color_white);
+    }
+
+    if (last_state.channel.mode == OPMODE_FM) {
+        /* Squelch-Marke: kleines Dreieck ueber der Spur */
+        uint8_t sql = last_state.settings.sqlLevel;
+        if (sql > SLEVEL_MAX)
+            sql = SLEVEL_MAX;
+        int16_t sx = tx + (int16_t)((sql * (tw - 1)) / SLEVEL_MAX);
+        for (int16_t r = 0; r < 3; r++) {
+            point_t a = { (int16_t)(sx - r), (int16_t)(ty - 1 - r) };
+            point_t b = { (int16_t)(sx + r), (int16_t)(ty - 1 - r) };
+            gfx_drawLine(a, b, n8_amber);
+        }
+    } else {
+        /* Mikrofonpegel als duenne Linie unter der Spur */
+        uint16_t lw = (tw * platform_getMicLevel()) / 255;
+        point_t a = { tx, (int16_t)(ty + th + 1) };
+        point_t b = { (int16_t)(tx + lw), (int16_t)(ty + th + 1) };
+        if (lw > 0)
+            gfx_drawLine(a, b, n8_green);
+    }
+
+    /* Skala */
+    static const uint8_t marks[] = { 1, 3, 5, 7, 9, 10, 11 };
+    for (uint8_t i = 0; i < ARRAY_SIZE(marks); i++) {
+        uint8_t m = marks[i];
+        int16_t mx = tx + (int16_t)((m * (tw - 1)) / 11);
+        color_t c = n8_dim;
+        if (m == 9)
+            c = n8_green;
+        else if (m == 10)
+            c = n8_amber;
+        else if (m == 11)
+            c = n8_red;
+        point_t tk = { mx, (int16_t)(ty + th + 3) };
+        gfx_setPixel(tk, c);
+        if (m == 10)
+            continue;
+        const char *lbl = (m == 11) ? "+20" : NULL;
+        char nb[4];
+        if (lbl == NULL) {
+            sniprintf(nb, sizeof(nb), "%d", m);
+            lbl = nb;
+        }
+        uint16_t lw = gfx_getTextWidth(FONT_SIZE_5PT, lbl);
+        point_t lp = { (int16_t)(mx - lw / 2), (int16_t)(N8_MTR_Y + N8_MTR_H - 3) };
+        if (lp.x + lw > tx + tw + 2)
+            lp.x = tx + tw + 2 - lw;
+        gfx_print(lp, FONT_SIZE_5PT, TEXT_ALIGN_LEFT, c, "%s", lbl);
+    }
+
+    /* Lautstaerke: feine Linie am unteren Kartenrand */
+    uint16_t vw = ((N8_W - 24) * last_state.volume) / 255;
+    if (vw > 0) {
+        static const color_t vol = { 0x5a, 0xc8, 0xfa, 110 };
+        point_t a = { 12, (int16_t)(N8_MTR_Y + N8_MTR_H - 2) };
+        point_t b = { (int16_t)(12 + vw), (int16_t)(N8_MTR_Y + N8_MTR_H - 2) };
+        gfx_drawLine(a, b, vol);
+    }
+}
+
+static void n8_drawMain(ui_state_t *ui_state, bool mem)
+{
+    gfx_clearScreen();
+    n8_drawTop(ui_state);
+    if (n8_m17Busy()) {
+        _ui_drawModeInfo(ui_state);
+    } else {
+        n8_drawPills(mem);
+        n8_drawName(mem);
+        n8_drawFreqCard();
+    }
+    _ui_n8DrawMeterCard();
+}
+
+#endif /* N8_COLOR_DISPLAY */
+
 void _ui_drawMainVFO(ui_state_t* ui_state)
 {
+#ifdef N8_COLOR_DISPLAY
+    n8_drawMain(ui_state, false);
+    return;
+#endif
     gfx_clearScreen();
     _ui_drawMainTop(ui_state);
     _ui_drawModeInfo(ui_state);
@@ -395,6 +729,10 @@ void _ui_drawMainVFOInput(ui_state_t* ui_state)
 
 void _ui_drawMainMEM(ui_state_t* ui_state)
 {
+#ifdef N8_COLOR_DISPLAY
+    n8_drawMain(ui_state, true);
+    return;
+#endif
     gfx_clearScreen();
     _ui_drawMainTop(ui_state);
     _ui_drawModeInfo(ui_state);

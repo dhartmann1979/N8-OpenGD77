@@ -20,6 +20,8 @@
 #include "interfaces/delays.h"
 #include "n8/splash.h"
 #include "n8/logo.h"
+#include "n8/gfx_n8.h"
+#include "n8/theme.h"
 
 static const color_t n8_blue  = { 0x5a, 0xc8, 0xfa, 255 };
 static const color_t n8_white = { 255, 255, 255, 255 };
@@ -66,7 +68,7 @@ void n8_splashScreen(bool animate)
         // 1. Logo aufdecken, Abtastkante 8 px je Bild
         for (int16_t col = 0; col <= N8_LOGO_W + 8; col += 8)
         {
-            gfx_clearScreen();
+            n8_background(false);
             drawLogo(ox, oy, col);
             if (col < N8_LOGO_W)
             {
@@ -83,7 +85,7 @@ void n8_splashScreen(bool animate)
     const int16_t steps = animate ? 12 : 0;
     for (int16_t s = 0; s <= steps; s++)
     {
-        gfx_clearScreen();
+        n8_background(false);
         drawLogo(ox, oy, N8_LOGO_W);
         point_t tp = { 0, textY };
         #if CONFIG_SCREEN_HEIGHT > 64
@@ -93,6 +95,29 @@ void n8_splashScreen(bool animate)
         #endif
 
         uint16_t w = (steps == 0) ? barW : (uint16_t)((barW * s) / steps);
+        #ifdef N8_COLOR_DISPLAY
+        // Glas-Spur mit Farbverlauf wie das S-Meter
+        static const color_t track = { 255, 255, 255, 28 };
+        n8_fillRoundRect(barX, barY, barW, 6, 3, track);
+        for (int16_t x = 0; x < (int16_t)w; x++)
+        {
+            uint8_t in = (x == 0 || x == (int16_t)w - 1) ? 1 : 0;
+            point_t a = { (int16_t)(barX + x), (int16_t)(barY + in) };
+            point_t b = { (int16_t)(barX + x), (int16_t)(barY + 5 - in) };
+            gfx_drawLine(a, b, n8_meterColor((uint16_t)((x * 9) / 11), barW));
+        }
+
+        if (state.settings.callsign[0] != '\0')
+        {
+            static const color_t pill = { 0x5a, 0xc8, 0xfa, 50 };
+            uint16_t pw = n8_pillWidth(13, FONT_SIZE_6PT,
+                                       state.settings.callsign);
+            n8_pill((CONFIG_SCREEN_WIDTH - pw) / 2, CONFIG_SCREEN_HEIGHT - 20,
+                    13, FONT_SIZE_6PT, pill, n8_white,
+                    state.settings.callsign);
+        }
+        (void) callPos;
+        #else
         // Segmente wie beim S-Meter: 3 px Balken, 1 px Luecke
         for (int16_t x = 0; x < (int16_t)w; x += 4)
         {
@@ -103,6 +128,7 @@ void n8_splashScreen(bool animate)
         if (state.settings.callsign[0] != '\0')
             gfx_print(callPos, FONT_SIZE_6PT, TEXT_ALIGN_CENTER, n8_white,
                       state.settings.callsign);
+        #endif
 
         if (animate)
         {

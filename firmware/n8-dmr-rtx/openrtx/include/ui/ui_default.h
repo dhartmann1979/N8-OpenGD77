@@ -57,6 +57,7 @@ enum uiScreen
     MESSAGES_LIST,
     MESSAGES_DETAIL,
     MESSAGES_COMPOSE,
+    MENU_SQUELCH,       // N8: Squelch direkt im Hauptmenue
 };
 
 enum SetRxTx
@@ -69,7 +70,8 @@ enum SetRxTx
 // menu elements even if some elements may be missing (GPS)
 enum menuItems
 {
-    M_BANK = 0,
+    M_SQUELCH = 0,      // N8: Squelch als erster Punkt im Hauptmenue
+    M_BANK,
     M_CHANNEL,
     M_CONTACTS,
 #ifdef CONFIG_GPS

@@ -21,6 +21,7 @@
 #include "core/utils.h"
 #include "n8/smeter.h"
 #include "n8/theme.h"
+#include "n8/gfx_n8.h"
 
 #include "qrcode.h"
 
@@ -178,26 +179,111 @@ void gfx_clearRows(uint8_t startRow, uint8_t endRow)
     memset(framebuffer + start, 0x00, height);
 }
 
+#ifdef CONFIG_PIX_FMT_RGB565
+/*
+ * N8: Hintergrund wie im N8-CPS: Nachtblau-Verlauf #070b17 -> #0b1224 mit drei
+ * weichen Lichtern (blau oben links, violett oben rechts, gruen unten). Die
+ * Lichter sind Gauss-Glocken, die sich in x und y trennen lassen, daher reichen
+ * zwei kleine Tabellen je Licht. Gegen Farbstufen im RGB565 wird geordnet
+ * gedithert.
+ */
+#define N8_GLOWS 3
+
+static uint8_t n8_glowX[N8_GLOWS][CONFIG_SCREEN_WIDTH];
+static uint8_t n8_glowY[N8_GLOWS][CONFIG_SCREEN_HEIGHT];
+static bool    n8_glowReady = false;
+
+/* colour * intensity (0..255) of each light */
+static const uint8_t n8_glowRGB[N8_GLOWS][3] = {
+    { 10 * 90 / 255, 132 * 90 / 255, 255 * 90 / 255 },   /* blau    */
+    { 191 * 70 / 255, 90 * 70 / 255, 242 * 70 / 255 },   /* violett */
+    { 48 * 46 / 255, 209 * 46 / 255, 88 * 46 / 255 },    /* gruen   */
+};
+
+static void n8_glowAxis(uint8_t *lut, uint16_t n, int32_t c, int32_t sigma)
+{
+    for (uint16_t i = 0; i < n; i++) {
+        int32_t d = ((int32_t)i - c);
+        /* exp(-d^2 / (2 s^2)) as 8 bit, via (1 - x/8)^8 approximation */
+        int32_t x = (d * d * 256) / (2 * sigma * sigma); /* x * 256 */
+        int32_t t = 256 - x / 8;
+        if (t < 0)
+            t = 0;
+        int32_t v = 256;
+        for (uint8_t k = 0; k < 8; k++)
+            v = (v * t) >> 8;
+        lut[i] = (uint8_t)((v > 255) ? 255 : v);
+    }
+}
+
+static void n8_glowInit(void)
+{
+    const int32_t w = CONFIG_SCREEN_WIDTH;
+    const int32_t h = CONFIG_SCREEN_HEIGHT;
+
+    n8_glowAxis(n8_glowX[0], w, w / 12, w * 2 / 5);
+    n8_glowAxis(n8_glowY[0], h, -h / 10, h * 2 / 5);
+    n8_glowAxis(n8_glowX[1], w, w, w / 3);
+    n8_glowAxis(n8_glowY[1], h, 0, h / 3);
+    n8_glowAxis(n8_glowX[2], w, w / 2, w * 2 / 5);
+    n8_glowAxis(n8_glowY[2], h, h + h / 10, h / 3);
+    n8_glowReady = true;
+}
+
+/* 4x4 Bayer matrix, 0..15 */
+static const uint8_t n8_bayer[4][4] = {
+    { 0, 8, 2, 10 },
+    { 12, 4, 14, 6 },
+    { 3, 11, 1, 9 },
+    { 15, 7, 13, 5 },
+};
+#endif
+
 void gfx_clearScreen()
 {
+    n8_background(true);
+}
+
+void n8_background(bool topbar)
+{
 #ifdef CONFIG_PIX_FMT_RGB565
-    // N8: Nachthimmel-Verlauf (#0d1a33 oben -> #05080f unten) mit Glas-Leiste
-    for (int16_t y = 0; y < CONFIG_SCREEN_HEIGHT; y++)
-    {
+    if (!n8_glowReady)
+        n8_glowInit();
+
+    for (int16_t y = 0; y < CONFIG_SCREEN_HEIGHT; y++) {
         uint16_t k = (uint16_t)((y * 255) / (CONFIG_SCREEN_HEIGHT - 1));
-        color_t c = { (uint8_t)(0x0d - ((0x0d - 0x05) * k) / 255),
-                      (uint8_t)(0x1a - ((0x1a - 0x08) * k) / 255),
-                      (uint8_t)(0x33 - ((0x33 - 0x0f) * k) / 255), 255 };
-        if (y < N8_TOPBAR_H)
-        {
-            // Glas: etwas heller, nach unten auslaufend
-            c.r += 0x0c; c.g += 0x12; c.b += 0x1a;
-        }
-        rgb565_t px = _true2highColor(c);
-        for (int16_t x = 0; x < CONFIG_SCREEN_WIDTH; x++)
+        int32_t br = 0x07 + ((0x0b - 0x07) * k) / 255;
+        int32_t bg = 0x0b + ((0x12 - 0x0b) * k) / 255;
+        int32_t bb = 0x17 + ((0x24 - 0x17) * k) / 255;
+
+        for (int16_t x = 0; x < CONFIG_SCREEN_WIDTH; x++) {
+            int32_t r = br * 16, g = bg * 16, b = bb * 16;
+            for (uint8_t i = 0; i < N8_GLOWS; i++) {
+                int32_t a = (n8_glowX[i][x] * n8_glowY[i][y]) >> 4;
+                r += (n8_glowRGB[i][0] * a) >> 8;
+                g += (n8_glowRGB[i][1] * a) >> 8;
+                b += (n8_glowRGB[i][2] * a) >> 8;
+            }
+            /* r, g, b are 8.4 fixed point; dither to 5/6/5 bits */
+            int32_t d = n8_bayer[y & 3][x & 3];
+            r = (r + d * 8) >> 7;
+            g = (g + d * 4) >> 6;
+            b = (b + d * 8) >> 7;
+            rgb565_t px;
+            px.r = (r > 31) ? 31 : r;
+            px.g = (g > 63) ? 63 : g;
+            px.b = (b > 31) ? 31 : b;
             framebuffer[x + y * CONFIG_SCREEN_WIDTH] = px;
+        }
+    }
+
+    // Glas-Kopfzeile
+    if (topbar) {
+        n8_glassCard(2, 1, CONFIG_SCREEN_WIDTH - 4, N8_TOPBAR_H - 1, 5);
+        n8_drawMoon(11, 8, 5, n8_accent);
     }
 #else
+    (void) topbar;
     // Set the whole framebuffer to 0x00 = make the screen black
     memset(framebuffer, 0x00, FB_SIZE * sizeof(PIXEL_T));
 #endif
