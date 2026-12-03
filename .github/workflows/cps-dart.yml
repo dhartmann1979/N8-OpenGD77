@@ -54,7 +54,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config libudev-dev libusb-1.0-0-dev
       - name: libusb (macOS)
         if: matrix.kind == 'macos'
-        run: brew install libusb
+        run: brew install libusb automake libtool
       - name: Abhängigkeiten
         working-directory: cps-dart/app
         run: flutter pub get

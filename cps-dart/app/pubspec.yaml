@@ -34,7 +34,9 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   n8gd77:
     path: ../packages/n8gd77
-  flutter_libserialport: ^0.6.0
+  # Ohne Android-Teil (jcenter, dort nutzt die App den USB-Host über Kotlin)
+  flutter_libserialport:
+    path: ../third_party/flutter_libserialport
   hidapi:
     path: ../third_party/hidapi
   file_picker: ^13.4.1
