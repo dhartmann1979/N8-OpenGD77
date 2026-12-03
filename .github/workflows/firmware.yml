@@ -1,0 +1,50 @@
+name: Firmware
+
+on:
+  push:
+    branches: [main]
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  pull_request:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.radio }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        radio: [GD77, GD77s, DM1801, RD5R]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ARM-Toolchain installieren
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi
+          arm-none-eabi-gcc --version | head -1
+
+      - name: Firmware bauen (ohne AMBE-Codec)
+        run: firmware/build.sh ${{ matrix.radio }} 2>&1 | tee build.log
+
+      - name: Warnungen zaehlen
+        run: |
+          n=$(grep -c "warning:" build.log || true)
+          echo "### ${{ matrix.radio }}: $n Compiler-Warnungen" >> "$GITHUB_STEP_SUMMARY"
+          arm-none-eabi-size dist/firmware/N8-OpenGD77-${{ matrix.radio }}.elf >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sicherstellen, dass kein Codec im Image steckt
+        run: python3 firmware/check_nocodec.py dist/firmware/N8-OpenGD77-${{ matrix.radio }}-nocodec.bin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: N8-OpenGD77-${{ matrix.radio }}
+          path: |
+            dist/firmware/N8-OpenGD77-${{ matrix.radio }}-nocodec.bin
+            dist/firmware/N8-OpenGD77-${{ matrix.radio }}.elf
+            dist/firmware/N8-OpenGD77-${{ matrix.radio }}.map
+          if-no-files-found: error

@@ -1,0 +1,16 @@
+# Build-Ausgaben
+/dist/
+/firmware/opengd77/build*/
+/firmware/opengd77/linkerdata/*.bin
+*.sgl
+*.o
+*.d
+
+# AMBE-Codec / offizielle Firmware niemals einchecken
+*codec_bin_section_*.bin
+*.official.bin
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
