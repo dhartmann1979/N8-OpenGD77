@@ -70,19 +70,28 @@ Fenster zugeht. Über **Datei öffnen …** und **Speichern unter …** lassen s
   70-cm-Simplex, DMR-Simplex sowie ISS und APRS. Leistung, Raster und Betriebsart sind schon richtig gesetzt.
 - **② Aus Relaisliste** – Relais und Hotspots von RadioID.net und FreeRadioID suchen (Rufzeichen, Ort, Land oder Netz)
   und als Kanal übernehmen. Ablage und Colorcode kommen aus der Liste. Die Liste wird unter [7](#7-dmr-ids-und-listen) geladen.
-- **③ Neuer Kanal** legt einen leeren Kanal an.
-- **④** Ein Klick auf eine Zeile öffnet den Kanal zum Bearbeiten. Gelbe Hinweise zeigen, was die Freifunk-Regeln beim
+- **③ Aus Bandplan** – je gewähltem Band einen Kanal am Bandanfang anlegen; die genaue Frequenz stellst du danach im
+  Kanal-Editor ein. Reine Empfangsbereiche werden automatisch „nur Empfang“.
+- **④ Neuer Kanal** legt einen leeren Kanal an.
+- **⑤** Ein Klick auf eine Zeile öffnet den Kanal zum Bearbeiten. Gelbe Hinweise zeigen, was die Freifunk-Regeln beim
   Schreiben ändern.
 
 ![Aus Frequenzliste](bilder/05-frequenzliste.webp)
 
-In der Frequenzliste oben **①** die Liste wählen, **②** die gewünschten Kanäle ankreuzen und **③ Ausgewählte hinzufügen**.
+In der Frequenzliste oben **①** die Liste wählen, **②** die gewünschten Kanäle ankreuzen und **④ Ausgewählte hinzufügen**.
+Mit **③ zusätzlich als Zone anlegen** landen die Kanäle gleich in einer neuen Zone mit dem Namen der Liste.
+
+![Aus Relaisliste](bilder/13-relaisliste.webp)
+
+In der Relaisliste **①** das Band wählen (2 m, 70 cm oder alle) und **②** nach Rufzeichen, Ort, Land oder Netz suchen.
+Mit **③** wird aus den Treffern gleich eine Zone (Name = Suchbegriff oder Band), **④** übernimmt sie.
 
 ![Kanal bearbeiten](bilder/04-kanal-bearbeiten.webp)
 
-Im Kanal-Editor erkennt der CPS lizenzfreie Kanäle selbst **①** (hier PMR446 Kanal 8). Unter **② Leistung** steht die
-Sendeleistung; ist sie für einen Freifunk-Kanal zu hoch, sagt der Hinweis **③**, dass beim Schreiben auf 500 mW begrenzt
-wird. FM-Kanäle haben Bandbreite und CTCSS/DCS-Töne (z. B. `88.5` oder `D023N`), DMR-Kanäle Colorcode, Zeitschlitz,
+Im Kanal-Editor zeigt **① Band**, in welchem Bereich des Bandplans der Kanal liegt. Wählst du ein anderes Band, springt
+die Frequenz an dessen Anfang. Lizenzfreie Kanäle erkennt der CPS selbst **②** (hier PMR446 Kanal 8). Unter
+**③ Leistung** steht die Sendeleistung; ist sie für einen Freifunk-Kanal zu hoch, sagt der Hinweis **④**, dass beim
+Schreiben auf 500 mW begrenzt wird. Liegt die Sendefrequenz in keinem Sendeband, erscheint dort ebenfalls ein Hinweis. FM-Kanäle haben Bandbreite und CTCSS/DCS-Töne (z. B. `88.5` oder `D023N`), DMR-Kanäle Colorcode, Zeitschlitz,
 Kontakt und RX-Gruppe.
 
 ## 5. Zonen

@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.3.1
+
+### N8-CPS: Listen und Bänder direkt im Codeplug-Editor
+- **Relaisliste nach Band filtern** (2 m, 70 cm oder alle) und die Treffer mit einem Klick als Kanäle übernehmen.
+- **Aus Bandplan:** je Band einen Kanal am Bandanfang anlegen, die Frequenz danach im Editor anpassen. Reine
+  Empfangsbereiche werden automatisch „nur Empfang“.
+- **Band-Auswahl im Kanal-Editor:** zeigt, in welchem Bandbereich ein Kanal liegt, springt beim Wechsel an den Bandanfang
+  und warnt, wenn die Sendefrequenz in keinem Sendeband liegt oder eine Amateurfunk-Zulassung braucht.
+- **Zusätzlich als Zone anlegen:** Kanäle aus Frequenzliste, Relaisliste oder Bandplan landen auf Wunsch gleich in einer
+  neuen Zone (bei mehr als 80 Kanälen in mehreren).
+- Kanalliste mit neuer Spalte **Band**. Überlappen sich Bereiche (z. B. LPD433 im 70-cm-Band), gewinnt das Sendeband.
+- Handbuch und Screenshots aktualisiert.
+
 ## v0.3.0
 
 ### N8-CPS: Codeplug-Editor

@@ -18,7 +18,7 @@ function setFile(id, path) {
 }
 window.n8SetFile = setFile;
 
-const state = { fwFile: null, offFile: null, busy: false, view: null, zone: 0, group: 0, presets: [], editing: null };
+const state = { fwFile: null, offFile: null, busy: false, view: null, zone: 0, group: 0, presets: [], bands: [], editing: null };
 const cp = () => state.view.codeplug;
 
 function toast(text, kind = 'ok') {
@@ -119,7 +119,7 @@ function renderChannels() {
     const notes = state.view.notes[c.number] || [];
     const hint = c.rx_only ? '<span class="tag">nur RX</span>' : '';
     return `<tr data-n="${c.number}" class="${notes.length ? 'warn' : ''}"><td>${c.number}</td><td>${esc(c.name)}</td>
-      <td class="num">${mhz(c.rx_hz)}</td><td class="num">${mhz(c.tx_hz)}</td><td>${c.mode.toUpperCase()}</td>
+      <td class="num">${mhz(c.rx_hz)}</td><td class="num">${mhz(c.tx_hz)}</td><td class="dim">${esc(bandOf(c.rx_hz)?.name || '')}</td><td>${c.mode.toUpperCase()}</td>
       <td>${esc(powerText(c.power))}</td><td>${esc(toneText(c))}</td><td>${hint}${notes.map((n) => `<div class="small">${esc(n)}</div>`).join('')}</td></tr>`;
   }).join('');
   $('ch-empty').classList.toggle('hidden', cp().channels.length > 0);
@@ -143,6 +143,15 @@ function newChannel(over = {}) {
 
 // Freifunk-Regeln wie im Kern: fuer die Vorschau im Editor
 const FREENET = [149025000, 149037500, 149050000, 149087500, 149100000, 149112500];
+// Ueberlappen sich Bereiche (z. B. LPD433 im 70-cm-Band), gewinnt ein Sendeband vor einem reinen Empfangsband,
+// danach der schmalste Bereich
+function bandOf(hz) {
+  const hits = state.bands.filter((b) => hz >= b.from_hz && hz <= b.to_hz);
+  hits.sort((x, y) => (x.tx === 'nein') - (y.tx === 'nein') || (x.to_hz - x.from_hz) - (y.to_hz - y.from_hz));
+  return hits[0] || null;
+}
+async function loadBands() { if (!state.bands.length) state.bands = await invoke('bands'); return state.bands; }
+const BAND_TX = { afu: 'mit Amateurfunk-Zulassung', pmr446: 'lizenzfrei (Freifunk)', freenet: 'lizenzfrei (Freifunk)', nein: 'nur Empfang' };
 function ffBand(hz) { return hz >= 446000000 && hz <= 446200000 ? 'PMR446' : hz >= 149018750 && hz <= 149118750 ? 'Freenet' : null; }
 function ffChannel(hz) {
   const b = ffBand(hz);
@@ -165,6 +174,7 @@ function ffNotes(c) {
 
 const form = $('ch-form');
 function fillSelects() {
+  form.band.innerHTML = '<option value="">– frei –</option>' + state.bands.map((b, i) => `<option value="${i}">${esc(b.name)} · ${mhz(b.from_hz)}–${mhz(b.to_hz)}</option>`).join('');
   form.power.innerHTML = '<option value="0">Grundeinstellung</option>' + state.view.power_levels.map((p, i) => `<option value="${i + 1}">${p}</option>`).join('');
   form.contact.innerHTML = '<option value="0">–</option>' + cp().contacts.map((c) => `<option value="${c.number}">${esc(c.name)} (${c.id})</option>`).join('');
   form.rx_group.innerHTML = '<option value="0">–</option>' + cp().rx_groups.map((g) => `<option value="${g.number}">${esc(g.name)}</option>`).join('');
@@ -187,9 +197,23 @@ function updateFormHints() {
   band.textContent = ch || ffBand(c.tx_hz) || '';
   band.className = `chip ${ch ? 'ff-on' : ''}`;
   band.classList.toggle('hidden', !band.textContent);
-  $('ch-notes').innerHTML = (isNaN(c.rx_hz) || isNaN(c.tx_hz) ? ['Frequenz bitte in MHz angeben, z. B. 145.500'] : ffNotes(c)).map((n) => `<li>${esc(n)}</li>`).join('');
+  const rb = bandOf(c.rx_hz);
+  if (document.activeElement !== form.band) form.band.value = rb ? String(state.bands.indexOf(rb)) : '';
+  const tb = bandOf(c.tx_hz);
+  const extra = [];
+  if (!isNaN(c.tx_hz) && !c.rx_only && (!tb || tb.tx === 'nein')) extra.push(`TX ${mhz(c.tx_hz)} MHz liegt ${tb ? `in „${tb.name}“ (nur Empfang)` : 'in keinem Sendeband'} – bitte „nur Empfang“ setzen`);
+  if (tb && tb.tx === 'afu' && !c.rx_only) extra.push(`${tb.name}: Senden nur mit Amateurfunk-Zulassung`);
+  $('ch-notes').innerHTML = (isNaN(c.rx_hz) || isNaN(c.tx_hz) ? ['Frequenz bitte in MHz angeben, z. B. 145.500'] : [...ffNotes(c), ...extra]).map((n) => `<li>${esc(n)}</li>`).join('');
 }
 form.addEventListener('input', updateFormHints);
+form.band.addEventListener('change', () => {
+  const b = state.bands[+form.band.value];
+  if (!b || form.band.value === '') return;
+  const rx = toHz(form.rx.value);
+  if (!(rx >= b.from_hz && rx <= b.to_hz)) { form.rx.value = mhz(b.from_hz); form.tx.value = mhz(b.from_hz); }
+  if (b.tx === 'nein') form.rx_only.checked = true;
+  updateFormHints();
+});
 
 function editChannel(c, isNew = false) {
   if (!c) return;
@@ -243,6 +267,7 @@ function openPick(cfg) {
   $('pick-list').innerHTML = cfg.lists ? cfg.lists.map((l) => `<option>${esc(l)}</option>`).join('') : '';
   $('pick-list').classList.toggle('hidden', !cfg.lists);
   $('pick-filter').value = '';
+  $('pick-zone').checked = false;
   $('pick-table').tHead.innerHTML = `<tr><th><input type="checkbox" id="pick-all"></th>${cfg.head.map((h) => `<th>${h}</th>`).join('')}</tr>`;
   $('pick-all').addEventListener('change', (e) => $('pick-table').querySelectorAll('tbody input').forEach((i) => { i.checked = e.target.checked; }));
   refreshPick();
@@ -265,20 +290,30 @@ $('pick-cancel').addEventListener('click', () => $('pick-dialog').close());
 $('pick-ok').addEventListener('click', () => {
   const chosen = [...$('pick-table').querySelectorAll('tbody input:checked')].map((i) => pick.current[+i.dataset.i]);
   $('pick-dialog').close();
-  if (chosen.length) pick.add(chosen);
+  if (chosen.length) pick.add(chosen, $('pick-zone').checked ? (pick.zoneName ? pick.zoneName() : pick.title).trim() : null);
 });
 
-function addChannels(list) {
-  let added = 0;
+function addChannels(list, zoneName) {
+  const numbers = [];
   for (const c of list) {
     const n = freeChannelNumber();
     if (!n) { toast('Alle 1024 Kanäle sind belegt', 'bad'); break; }
     cp().channels.push(newChannel({ ...c, number: n }));
-    added++;
+    numbers.push(n);
   }
   cp().channels.sort((a, b) => a.number - b.number);
+  let zoneText = '';
+  if (zoneName && numbers.length) {
+    // Eine Zone fasst hoechstens 80 Kanaele, bei mehr entstehen Folgezonen
+    for (let i = 0, part = 1; i < numbers.length; i += 80, part++) {
+      if (cp().zones.length >= 68) { toast('Höchstens 68 Zonen', 'bad'); break; }
+      const name = numbers.length > 80 ? `${zoneName.slice(0, 13)} ${part}` : zoneName.slice(0, 16);
+      cp().zones.push({ name, channels: numbers.slice(i, i + 80) });
+      zoneText = ` und Zone „${name}“ angelegt`;
+    }
+  }
   changed(true);
-  toast(`${added} Kanäle hinzugefügt`);
+  toast(`${numbers.length} Kanäle hinzugefügt${zoneText}`);
 }
 
 $('btn-ch-preset').addEventListener('click', async () => {
@@ -286,20 +321,50 @@ $('btn-ch-preset').addEventListener('click', async () => {
   const lists = [...new Set(state.presets.map((p) => p.list))];
   openPick({
     title: 'Aus Frequenzliste', lists, head: ['Name', 'RX MHz', 'TX MHz', 'Art', 'Hinweis'],
+    zoneName: () => $('pick-list').value,
     items: async (list, q) => state.presets.filter((p) => p.list === list && (!q || p.name.toLowerCase().includes(q.toLowerCase()))),
     row: (p) => [p.name, mhz(p.rx_hz), mhz(p.tx_hz), p.dmr ? 'DMR' : 'FM', p.note],
-    add: (items) => addChannels(items.map((p) => ({ name: p.name.slice(0, 16), rx_hz: p.rx_hz, tx_hz: p.tx_hz, mode: p.dmr ? 'dmr' : 'fm',
-      tx_tone: p.tone, rx_only: p.rx_only, power: ffBand(p.tx_hz) ? 3 : 0, color_code: 1, timeslot: 1 }))),
+    add: (items, zone) => addChannels(items.map((p) => ({ name: p.name.slice(0, 16), rx_hz: p.rx_hz, tx_hz: p.tx_hz, mode: p.dmr ? 'dmr' : 'fm',
+      tx_tone: p.tone, rx_only: p.rx_only, power: ffBand(p.tx_hz) ? 3 : 0, color_code: 1, timeslot: 1 })), zone),
   });
 });
 
-$('btn-ch-rptr').addEventListener('click', () => openPick({
-  title: 'Aus Relaisliste (Rufzeichen, Ort, Land oder Netz suchen)', head: ['Rufzeichen', 'Ort', 'Land', 'RX MHz', 'TX MHz', 'CC', 'Netz'],
-  items: async (_l, q) => invoke('repeaters', { query: q }),
-  row: (r) => [r.callsign, r.city, r.country, mhz(r.rx_hz), mhz(r.tx_hz), r.color_code, `${r.network} (${r.source})`],
-  add: (items) => addChannels(items.map((r) => ({ name: `${r.callsign} ${r.city}`.slice(0, 16).trim(), rx_hz: r.rx_hz, tx_hz: r.tx_hz,
-    mode: 'dmr', color_code: r.color_code, timeslot: 1, power: ffBand(r.tx_hz) ? 3 : 0 }))),
-}));
+$('btn-ch-rptr').addEventListener('click', async () => {
+  // Teilbereiche ("2 m: SSB", "2 m: FM-Simplex" …) zu ganzen Baendern zusammenfassen
+  const bands = [];
+  for (const x of (await loadBands()).filter((y) => y.tx === 'afu')) {
+    const name = x.name.split(':')[0].trim();
+    const g = bands.find((y) => y.name === name);
+    if (g) { g.from_hz = Math.min(g.from_hz, x.from_hz); g.to_hz = Math.max(g.to_hz, x.to_hz); } else bands.push({ name, from_hz: x.from_hz, to_hz: x.to_hz });
+  }
+  const ALL = 'Alle Bänder';
+  openPick({
+    title: 'Aus Relaisliste (Rufzeichen, Ort, Land oder Netz suchen)', head: ['Rufzeichen', 'Ort', 'Land', 'RX MHz', 'TX MHz', 'Band', 'CC', 'Netz'],
+    lists: [ALL, ...bands.map((b) => b.name)],
+    zoneName: () => $('pick-filter').value.trim() || ($('pick-list').value === ALL ? 'Relais' : `Relais ${$('pick-list').value}`),
+    items: async (list, q) => {
+      const b = bands.find((x) => x.name === list);
+      const all = await invoke('repeaters', { query: q });
+      return b ? all.filter((r) => r.rx_hz >= b.from_hz && r.rx_hz <= b.to_hz) : all;
+    },
+    row: (r) => [r.callsign, r.city, r.country, mhz(r.rx_hz), mhz(r.tx_hz), bandOf(r.rx_hz)?.name || '', r.color_code, `${r.network} (${r.source})`],
+    add: (items, zone) => addChannels(items.map((r) => ({ name: `${r.callsign} ${r.city}`.slice(0, 16).trim(), rx_hz: r.rx_hz, tx_hz: r.tx_hz,
+      mode: 'dmr', color_code: r.color_code, timeslot: 1, power: ffBand(r.tx_hz) ? 3 : 0 })), zone),
+  });
+});
+
+// Kanaele aus dem Bandplan: je Band ein Kanal am Bandanfang, Frequenz danach im Editor anpassen
+$('btn-ch-band').addEventListener('click', async () => {
+  const bands = await loadBands();
+  openPick({
+    title: 'Aus Bandplan (je Band ein Kanal am Bandanfang)', head: ['Band', 'von MHz', 'bis MHz', 'Senden', 'Hinweis'],
+    zoneName: () => 'Bänder',
+    items: async (_l, q) => bands.filter((b) => !q || b.name.toLowerCase().includes(q.toLowerCase())),
+    row: (b) => [b.name, mhz(b.from_hz), mhz(b.to_hz), BAND_TX[b.tx] || b.tx, b.note],
+    add: (items, zone) => addChannels(items.map((b) => ({ name: b.name.slice(0, 16), rx_hz: b.from_hz, tx_hz: b.from_hz, mode: 'fm',
+      rx_only: b.tx === 'nein' || (state.view.freifunk && !ffChannel(b.from_hz)), power: ffBand(b.from_hz) ? 3 : 0, color_code: 1, timeslot: 1 })), zone),
+  });
+});
 
 // ------------------------------------------------------------------ Zonen
 
@@ -450,8 +515,8 @@ async function loadLists() {
   $('id-stats').innerHTML = `<dt>DMR-IDs gesamt</dt><dd>${s.total.toLocaleString('de-DE')}</dd>
     <dt>davon FreeRadioID</dt><dd>${s.freeradioid.toLocaleString('de-DE')}</dd><dt>davon RadioID</dt><dd>${s.radioid.toLocaleString('de-DE')}</dd>`;
   if (!$('band-table').tBodies[0].rows.length) {
-    const bands = await invoke('bands');
-    const TX = { afu: 'mit Amateurfunk-Zulassung', pmr446: 'lizenzfrei (Freifunk)', freenet: 'lizenzfrei (Freifunk)', nein: 'nur Empfang' };
+    const bands = await loadBands();
+    const TX = BAND_TX;
     $('band-table').tBodies[0].innerHTML = bands.map((b) => `<tr class="${b.tx === 'pmr446' || b.tx === 'freenet' ? 'ff' : ''}"><td>${esc(b.name)}</td>
       <td class="num">${mhz(b.from_hz)}</td><td class="num">${mhz(b.to_hz)}</td><td>${TX[b.tx] || b.tx}</td><td class="dim">${esc(b.note)}</td></tr>`).join('');
   }
@@ -548,6 +613,7 @@ $('btn-flash').addEventListener('click', () => run(async () => {
   try { $('app-version').textContent = await T.app.getVersion(); } catch (_) {}
   const radios = await invoke('radios');
   $('radio').innerHTML = radios.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
+  await loadBands().catch(() => {});
   setView(await invoke('get_codeplug'));
   setBusy(false);
   searchTg().catch(() => {});

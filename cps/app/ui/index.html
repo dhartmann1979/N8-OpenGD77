@@ -87,11 +87,12 @@
       <span class="grow"></span>
       <button class="btn" id="btn-ch-preset">Aus Frequenzliste</button>
       <button class="btn" id="btn-ch-rptr">Aus Relaisliste</button>
+      <button class="btn" id="btn-ch-band">Aus Bandplan</button>
       <button class="btn primary" id="btn-ch-new">Neuer Kanal</button>
     </div>
     <div class="card table-card">
       <table class="tbl" id="ch-table">
-        <thead><tr><th>Nr.</th><th>Name</th><th>RX MHz</th><th>TX MHz</th><th>Art</th><th>Leistung</th><th>Ton / CC·TS</th><th>Hinweis</th></tr></thead>
+        <thead><tr><th>Nr.</th><th>Name</th><th>RX MHz</th><th>TX MHz</th><th>Band</th><th>Art</th><th>Leistung</th><th>Ton / CC·TS</th><th>Hinweis</th></tr></thead>
         <tbody></tbody>
       </table>
       <p class="dim small empty" id="ch-empty">Noch keine Kanäle. Lies das Gerät aus oder füge Kanäle aus den Frequenzlisten hinzu.</p>
@@ -245,6 +246,7 @@
       <div class="form-grid">
         <label>Nummer <input name="number" type="number" min="1" max="1024" required></label>
         <label class="wide">Name <input name="name" maxlength="16" required></label>
+        <label class="wide">Band <select name="band"></select></label>
         <label>RX MHz <input name="rx" inputmode="decimal" required></label>
         <label>TX MHz <input name="tx" inputmode="decimal" required></label>
         <label>Art <select name="mode"><option value="fm">FM</option><option value="dmr">DMR</option></select></label>
@@ -278,7 +280,8 @@
       <select id="pick-list"></select><input id="pick-filter" placeholder="Suchen …"></div>
     <div class="pick-body"><table class="tbl" id="pick-table"><thead></thead><tbody></tbody></table></div>
     <div class="row end">
-      <span class="dim small" id="pick-count"></span><span class="grow"></span>
+      <span class="dim small" id="pick-count"></span>
+      <label class="check small"><input type="checkbox" id="pick-zone"> zusätzlich als Zone anlegen</label><span class="grow"></span>
       <button class="btn" id="pick-cancel">Schließen</button>
       <button class="btn primary" id="pick-ok">Ausgewählte hinzufügen</button>
     </div>

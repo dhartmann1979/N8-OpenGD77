@@ -134,6 +134,7 @@ dialog::backdrop { background: rgba(3, 6, 15, 0.6); backdrop-filter: blur(4px); 
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 14px; }
 .form-grid .wide { grid-column: span 2; }
 .form-grid label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+.row label.check { display: flex; flex-direction: row; align-items: center; gap: 8px; margin-left: 16px; color: var(--text); }
 #ch-form:not(.is-dmr) .dmr, #ch-form.is-dmr .fm { display: none; }
 .notes { margin: 12px 0 0; padding-left: 18px; color: #ffe36a; }
 .notes:empty { display: none; }
