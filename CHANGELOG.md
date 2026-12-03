@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.6.1
+
+### N8-DMR-RTX 0.3: N8-Design und Squelch im Hauptmenü
+- **N8-Design wie im N8-CPS:** Nachthimmel mit weichen Lichtern (blau, violett, grün, ohne Farbstufen dank Dithering),
+  Glas-Karten mit runden Ecken für Frequenz und S-Meter, Pillen für Betriebsart, Ton, Kanal und Freifunk, Akku-Pille,
+  Menüauswahl als runde N8-Blau-Pille mit Glanzkante, neue GPS-Seite mit Kompass, Positions-Karte und
+  Satelliten-Balken, Startgrafik mit Farbverlauf-Balken und Rufzeichen-Pille.
+- **S-Meter mit Farbverlauf:** Blau bis S5, Grün bei S9, Bernstein und Rot darüber, S-Stufe und dBm als Text,
+  Squelch-Marke als Dreieck.
+- **Squelch im Hauptmenü:** erster Menüpunkt mit großer Stufenanzeige, Segmentleiste und Live-S-Meter.
+- GD-77/DM-1801: Mondsichel in der Kopfzeile, Betriebsart als Pille, runde Auswahl, Squelch-Seite.
+- **DMR:** wird gerade gebaut (Empfang zuerst), siehe Fahrplan in `firmware/N8-DMR-RTX.md`.
+
 ## v0.6.0
 
 ### N8-CPS: einfacher und im N8-Design

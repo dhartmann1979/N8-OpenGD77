@@ -19,7 +19,7 @@ OpenGD77-Firmware und ein plattformübergreifender CPS im N8-Design – ein Proj
 
 **Neu: N8-DMR-RTX.** Die eigene N8-Firmware auf OpenRTX-Basis kommt ohne OpenGD77-Code und ohne Hersteller-Codec aus
 und bekommt den freien N8-Vocoder für DMR. Version 0.1 bringt Startgrafik im N8-Design, deutsche Menüs, ein flüssiges
-S-Meter und die Freifunk-Sperre. Ab 0.2 auch für den **Retevis RT3S** mit GPS und N8-Farbdesign. DMR und DMR-APRS
+S-Meter und die Freifunk-Sperre. Ab 0.2 auch für den **Retevis RT3S** mit GPS, ab 0.3 im N8-Glas-Design wie der CPS und mit Squelch im Hauptmenü. DMR und DMR-APRS
 folgen. Details: [firmware/N8-DMR-RTX.md](firmware/N8-DMR-RTX.md).
 
 ![N8-DMR-RTX](docs/screenshots/n8-dmr-rtx-demo.gif) ![N8-DMR-RTX auf dem RT3S](docs/screenshots/n8-dmr-rtx-rt3s-demo.gif)
