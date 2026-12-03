@@ -87,7 +87,9 @@ fn vectors_ok(image: &[u8]) -> bool {
     let (Some(sp), Some(reset)) = (u32_at(image, 0), u32_at(image, 4)) else {
         return false;
     };
-    (0x1FFF_0000..=0x2001_0000).contains(&sp) && (0x4000..0x8_0000).contains(&reset) && reset & 1 == 1
+    (0x1FFF_0000..=0x2001_0000).contains(&sp)
+        && (0x4000..0x8_0000).contains(&reset)
+        && reset & 1 == 1
 }
 
 fn next_signatures_ok(image: &[u8]) -> bool {
