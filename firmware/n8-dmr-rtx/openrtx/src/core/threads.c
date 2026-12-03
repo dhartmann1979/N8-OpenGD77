@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "n8/freifunk.h"
 #include "hwconfig.h"
 #include <pthread.h>
 #include "core/ui.h"
@@ -56,8 +57,8 @@ void *ui_threadFunc(void *arg)
     ui_saveState();
     ui_updateGUI();
 
-    // Keep the splash screen for one second  before rendering the new UI screen
-    sleepFor(1u, 0u);
+    // N8: Endbild der Startgrafik noch kurz stehen lassen
+    sleepFor(0u, 400u);
     gfx_render();
 
     while(state.devStatus != SHUTDOWN)
@@ -101,6 +102,19 @@ void *ui_threadFunc(void *arg)
             // PTT gate: additionally blocked when the UI is outside VFO/MEM screens.
             rtx_cfg.txDisable  = state.channel.rx_only;
             rtx_cfg.pttDisable = state.channel.rx_only || state.pttDisable;
+
+            // N8: Freifunk-Sperre – nur auf zulaessigen Kanaelen und mit
+            // zulaessiger Leistung senden; Empfang bleibt ueberall moeglich
+            if (!n8_freifunkTxAllowed(state.channel.tx_frequency,
+                                      state.channel.mode,
+                                      state.channel.bandwidth == BW_25,
+                                      state.settings.n8_freifunk))
+            {
+                rtx_cfg.txDisable  = 1;
+                rtx_cfg.pttDisable = 1;
+            }
+            rtx_cfg.txPower = n8_freifunkClampPower(state.channel.tx_frequency,
+                                                    rtx_cfg.txPower);
 
             // Copy new M17 CAN, source and destination addresses
             rtx_cfg.can = state.settings.m17_can;

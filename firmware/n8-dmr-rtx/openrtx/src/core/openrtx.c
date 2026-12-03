@@ -54,15 +54,26 @@ void openrtx_init()
 
     // Display splash screen, turn on backlight after a suitable time to
     // hide random pixels during render process
-    ui_drawSplashScreen();
+    // N8: erst leeres Bild, dann Licht an, dann die animierte Startgrafik
+    gfx_clearScreen();
     gfx_render();
     sleepFor(0u, 30u);
     display_setBacklightLevel(state.settings.brightness);
+    #ifndef PLATFORM_LINUX
+    ui_drawSplashScreen();
+    gfx_render();
+    #endif
 }
 
 void *openrtx_run(void *arg)
 {
     (void) arg;
+
+    #ifdef PLATFORM_LINUX
+    // Im Emulator laeuft die Anzeige erst ab hier, Startgrafik deshalb jetzt
+    ui_drawSplashScreen();
+    gfx_render();
+    #endif
 
     state.devStatus = RUNNING;
 

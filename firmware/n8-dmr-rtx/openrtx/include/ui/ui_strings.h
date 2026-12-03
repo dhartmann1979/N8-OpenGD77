@@ -7,7 +7,7 @@
 #ifndef UI_STRINGS_H
 #define UI_STRINGS_H
 
-#define NUM_LANGUAGES 2
+#define NUM_LANGUAGES 3
 
 /*
  * NOTE: This string table's order must not be altered as voice prompts will be
@@ -122,5 +122,6 @@ extern const stringsTable_t* currentLanguage;
  * present.
  */
 int GetEnglishStringTableOffset(const char* text);
+const char *ui_tr(const char *text);
 
 #endif

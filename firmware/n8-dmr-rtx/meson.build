@@ -39,6 +39,9 @@ openrtx_src = ['openrtx/src/core/state.c',
                'openrtx/src/core/graphics.c',
                'openrtx/src/core/input.c',
                'openrtx/src/core/utils.c',
+               'openrtx/src/n8/smeter.c',
+               'openrtx/src/n8/splash.c',
+               'openrtx/src/n8/freifunk.c',
                'openrtx/src/core/queue.c',
                'openrtx/src/core/chan.c',
                'openrtx/src/core/gps.c',
@@ -155,11 +158,12 @@ subdir('lib/miosix-kernel')
 ##
 ## Current git commit or tag
 ##
-r = run_command('git', 'describe', '--tags', '--dirty', '--always')
-if r.returncode() != 0
-  # it failed
-endif
-git_version  = '"'+r.stdout().strip()+'"'
+r = run_command('git', 'rev-parse', '--short', 'HEAD', check : false)
+# N8: Versionsnummer aus N8-VERSION plus Git-Kurzhash
+n8_fs = import('fs')
+n8_version = n8_fs.read('N8-VERSION').strip()
+n8_hash = r.returncode() == 0 ? '-' + r.stdout().strip() : ''
+git_version  = '"N8 ' + n8_version + n8_hash + '"'
 openrtx_def += {'GIT_VERSION': git_version}
 
 ##

@@ -118,6 +118,22 @@ pub fn decrypt_official_firmware(sgl_file: &[u8]) -> Result<OfficialFirmware> {
 }
 
 /// Prueft, ob die Codec-Bereiche eines Images belegt sind.
+/// Kennung der eigenen N8-Firmware N8-DMR-RTX (OpenRTX-Basis). Sie braucht keinen
+/// Hersteller-Codec, weil sie den freien N8-Vocoder mitbringt.
+pub const N8_DMR_RTX_MARKER: &[u8] = b"N8-DMR-RTX";
+
+/// true, wenn das Image die eigene N8-Firmware N8-DMR-RTX ist.
+pub fn is_n8_dmr_rtx(image: &[u8]) -> bool {
+    image
+        .windows(N8_DMR_RTX_MARKER.len())
+        .any(|w| w == N8_DMR_RTX_MARKER)
+}
+
+/// true, wenn vor dem Flashen noch der Codec aus der Hersteller-Firmware eingesetzt werden muss.
+pub fn needs_codec(image: &[u8]) -> bool {
+    !is_n8_dmr_rtx(image) && !has_codec(image)
+}
+
 pub fn has_codec(image: &[u8]) -> bool {
     let layout = Layout::of_image(image).unwrap_or(Layout::Classic);
     layout
@@ -206,5 +222,14 @@ mod tests {
         let off = decrypt_official_firmware(&std::fs::read(path).unwrap()).unwrap();
         assert_eq!(off.layout, Layout::Next);
         assert!(next_signatures_ok(&off.plain));
+    }
+
+    #[test]
+    fn n8_dmr_rtx_needs_no_codec() {
+        let mut img = vec![0u8; 300 * 1024];
+        assert!(needs_codec(&img));
+        img[1234..1244].copy_from_slice(b"N8-DMR-RTX");
+        assert!(is_n8_dmr_rtx(&img));
+        assert!(!needs_codec(&img));
     }
 }

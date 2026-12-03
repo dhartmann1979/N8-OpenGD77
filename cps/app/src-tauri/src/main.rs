@@ -139,7 +139,7 @@ async fn flash_firmware(
 ) -> CmdResult<String> {
     blocking(move || {
         let img = fs::read(&image).map_err(err)?;
-        let img = if codec::has_codec(&img) {
+        let img = if !codec::needs_codec(&img) {
             img
         } else {
             let official = official.ok_or("Bitte die offizielle GD-77-Firmware (.sgl) auswaehlen – 3.1.1, fuer NEXT-Images 4.3.6. Daraus wird der Codec lokal eingesetzt.")?;

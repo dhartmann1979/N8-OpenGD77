@@ -19,6 +19,7 @@ codec2_src = ['src/dump.c',
               'src/newamp1.c',
               'src/codebook.c',
               'src/codebookd.c',
+              'src/codebookge.c',
               'src/pack.c',
               'src/codebooknewamp1.c',
               'src/codebooknewamp1_energy.c']

@@ -45,7 +45,8 @@ typedef struct
     uint8_t vpLevel         : 3,  // Voice prompt level
             vpPhoneticSpell : 1,  // Phonetic spell enabled
             macroMenuLatch  : 1,  // Automatic latch of macro menu
-            _reserved       : 3;
+            n8_freifunk     : 1,  // N8: Freifunk-Modus (nur Freifunk-Kanaele senden)
+            _reserved       : 2;
     bool    m17_can_rx;           // Check M17 CAN on RX
     char    m17_dest[10];         // M17 destination
     bool    showBatteryIcon;      // Battery display true: icon, false: percentage
@@ -73,12 +74,13 @@ static const settings_t default_settings =
     0,                            // Voice prompts off
     0,                            // Phonetic spell off
     1,                            // Automatic latch of macro menu enabled
+    0,                            // N8: Freifunk-Modus aus
     0,                            // not used
     false,                        // Check M17 CAN on RX
     "",                           // Empty M17 destination
     false,                        // Display battery icon
     false,                        // Update RTC with GPS
-    "OpenRTX",                    // Default M17 meta text
+    "N8-DMR-RTX",                 // Default M17 meta text
 };
 
 #endif /* SETTINGS_H */

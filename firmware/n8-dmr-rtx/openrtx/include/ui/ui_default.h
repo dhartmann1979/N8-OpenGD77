@@ -142,6 +142,7 @@ enum settingsRadioItems
     R_OFFSET,
     R_DIRECTION,
     R_STEP,
+    R_FREIFUNK,     // N8: Freifunk-Modus
 };
 
 enum settingsM17Items

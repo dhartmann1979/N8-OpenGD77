@@ -237,21 +237,21 @@ void _ui_drawMenuListValue(ui_state_t* ui_state, uint8_t selected,
 int _ui_getMenuTopEntryName(char *buf, uint8_t max_len, uint8_t index)
 {
     if(index >= menu_num) return -1;
-    sniprintf(buf, max_len, "%s", menu_items[index]);
+    sniprintf(buf, max_len, "%s", ui_tr(menu_items[index]));
     return 0;
 }
 
 int _ui_getSettingsEntryName(char *buf, uint8_t max_len, uint8_t index)
 {
     if(index >= settings_num) return -1;
-    sniprintf(buf, max_len, "%s", settings_items[index]);
+    sniprintf(buf, max_len, "%s", ui_tr(settings_items[index]));
     return 0;
 }
 
 int _ui_getDisplayEntryName(char *buf, uint8_t max_len, uint8_t index)
 {
     if(index >= display_num) return -1;
-    sniprintf(buf, max_len, "%s", display_items[index]);
+    sniprintf(buf, max_len, "%s", ui_tr(display_items[index]));
     return 0;
 }
 
@@ -290,7 +290,7 @@ int _ui_getDisplayValueName(char *buf, uint8_t max_len, uint8_t index)
 int _ui_getSettingsGPSEntryName(char *buf, uint8_t max_len, uint8_t index)
 {
     if(index >= settings_gps_num) return -1;
-    sniprintf(buf, max_len, "%s", settings_gps_items[index]);
+    sniprintf(buf, max_len, "%s", ui_tr(settings_gps_items[index]));
     return 0;
 }
 
@@ -339,7 +339,7 @@ int _ui_getSettingsGPSValueName(char *buf, uint8_t max_len, uint8_t index)
 int _ui_getRadioEntryName(char *buf, uint8_t max_len, uint8_t index)
 {
     if(index >= settings_radio_num) return -1;
-    sniprintf(buf, max_len, "%s", settings_radio_items[index]);
+    sniprintf(buf, max_len, "%s", ui_tr(settings_radio_items[index]));
     return 0;
 }
 
@@ -347,6 +347,14 @@ int _ui_getRadioValueName(char *buf, uint8_t max_len, uint8_t index)
 {
     if(index >= settings_radio_num)
         return -1;
+
+    // N8: Freifunk-Modus an/aus
+    if(index == R_FREIFUNK)
+    {
+        sniprintf(buf, max_len, "%s", last_state.settings.n8_freifunk ?
+                  currentLanguage->on : currentLanguage->off);
+        return 0;
+    }
 
     // Only returning the sign
     if(index == R_DIRECTION)
@@ -458,7 +466,7 @@ int _ui_getFMEntryName(char* buf, uint8_t max_len, uint8_t index)
     if (index >= settings_fm_num)
         return -1;
 
-    sniprintf(buf, max_len, "%s", settings_fm_items[index]);
+    sniprintf(buf, max_len, "%s", ui_tr(settings_fm_items[index]));
     return 0;
 }
 
@@ -488,7 +496,7 @@ int _ui_getFMValueName(char* buf, uint8_t max_len, uint8_t index)
 int _ui_getAccessibilityEntryName(char *buf, uint8_t max_len, uint8_t index)
 {
     if(index >= settings_accessibility_num) return -1;
-    sniprintf(buf, max_len, "%s", settings_accessibility_items[index]);
+    sniprintf(buf, max_len, "%s", ui_tr(settings_accessibility_items[index]));
     return 0;
 }
 
@@ -528,14 +536,14 @@ int _ui_getAccessibilityValueName(char *buf, uint8_t max_len, uint8_t index)
 int _ui_getBackupRestoreEntryName(char *buf, uint8_t max_len, uint8_t index)
 {
     if(index >= backup_restore_num) return -1;
-    sniprintf(buf, max_len, "%s", backup_restore_items[index]);
+    sniprintf(buf, max_len, "%s", ui_tr(backup_restore_items[index]));
     return 0;
 }
 
 int _ui_getInfoEntryName(char *buf, uint8_t max_len, uint8_t index)
 {
     if(index >= info_num) return -1;
-    sniprintf(buf, max_len, "%s", info_items[index]);
+    sniprintf(buf, max_len, "%s", ui_tr(info_items[index]));
     return 0;
 }
 
@@ -873,7 +881,7 @@ void _ui_drawMenuAbout(ui_state_t* ui_state)
         logo_pos.x = 0;
         logo_pos.y = CONFIG_SCREEN_HEIGHT / 5;
         gfx_print(logo_pos, FONT_SIZE_12PT, TEXT_ALIGN_CENTER, yellow_fab413,
-                  "O P N\nR T X");
+                  "N8\nDMR-RTX");
     }
     else
     {

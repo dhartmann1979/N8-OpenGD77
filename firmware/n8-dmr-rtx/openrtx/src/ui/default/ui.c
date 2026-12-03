@@ -66,6 +66,7 @@
 #include "core/voicePromptUtils.h"
 #include "core/beeps.h"
 #include "core/messages.h"
+#include "n8/splash.h"
 
 /* UI main screen functions, their implementation is in "ui_main.c" */
 extern void _ui_drawMainBackground();
@@ -178,6 +179,7 @@ const char *settings_radio_items[] =
     "Offset",
     "Direction",
     "Step",
+    "Freifunk",
 };
 
 const char * settings_m17_items[] =
@@ -226,6 +228,8 @@ const char *info_items[] =
 
 const char *authors[] =
 {
+    "N8schicht",
+    "auf Basis von OpenRTX:",
     "Niccolo' IU2KIN",
     "Silvano IU2KWO",
     "Federico IU2NUO",
@@ -287,7 +291,7 @@ const uint8_t author_num = sizeof(authors)/sizeof(authors[0]);
 const color_t color_black = {0, 0, 0, 255};
 const color_t color_grey = {60, 60, 60, 255};
 const color_t color_white = {255, 255, 255, 255};
-const color_t yellow_fab413 = {250, 180, 19, 255};
+const color_t yellow_fab413 = {0x5a, 0xc8, 0xfa, 255};   // N8-Akzentfarbe
 
 layout_t layout;
 state_t last_state;
@@ -1315,23 +1319,8 @@ void ui_init()
 
 void ui_drawSplashScreen()
 {
-    gfx_clearScreen();
-
-    #if CONFIG_SCREEN_HEIGHT > 64
-    static const point_t    logo_orig = {0, (CONFIG_SCREEN_HEIGHT / 2) - 6};
-    static const point_t    call_orig = {0, CONFIG_SCREEN_HEIGHT - 8};
-    static const fontSize_t logo_font = FONT_SIZE_12PT;
-    static const fontSize_t call_font = FONT_SIZE_8PT;
-    #else
-    static const point_t    logo_orig = {0, 19};
-    static const point_t    call_orig = {0, CONFIG_SCREEN_HEIGHT - 8};
-    static const fontSize_t logo_font = FONT_SIZE_8PT;
-    static const fontSize_t call_font = FONT_SIZE_6PT;
-    #endif
-
-    gfx_print(logo_orig, logo_font, TEXT_ALIGN_CENTER, yellow_fab413, "O P N\nR T X");
-    gfx_print(call_orig, call_font, TEXT_ALIGN_CENTER, color_white, state.settings.callsign);
-
+    // N8: animierte Startgrafik, Display ist zu diesem Zeitpunkt schon an
+    n8_splashScreen(true);
     vp_announceSplashScreen();
 }
 
@@ -2315,6 +2304,16 @@ void ui_updateFSM(bool *sync_rtx)
                                 state.step_index += n_freq_steps;
                                 state.step_index--;
                                 state.step_index %= n_freq_steps;
+                            }
+                            break;
+                        case R_FREIFUNK:
+                            // N8: Freifunk-Modus umschalten
+                            if (msg.keys & KEY_UP || msg.keys & KEY_DOWN ||
+                                msg.keys & KEY_LEFT || msg.keys & KEY_RIGHT ||
+                                msg.keys & KNOB_LEFT || msg.keys & KNOB_RIGHT)
+                            {
+                                state.settings.n8_freifunk = !state.settings.n8_freifunk;
+                                *sync_rtx = true;
                             }
                             break;
                         default:

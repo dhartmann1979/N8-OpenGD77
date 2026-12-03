@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "core/utils.h"
+#include "n8/smeter.h"
 
 #include "qrcode.h"
 
@@ -707,7 +708,7 @@ void gfx_drawBattery(point_t start, uint16_t width, uint16_t height,
 
 #ifdef CONFIG_PIX_FMT_RGB565
     color_t green = { 0, 255, 0, 255 };
-    color_t yellow = { 250, 180, 19, 255 };
+    color_t yellow = { 0x5a, 0xc8, 0xfa, 255 };   // N8-Akzentfarbe
     color_t red = { 255, 0, 0, 255 };
 
     // Select color according to percentage
@@ -783,7 +784,7 @@ void gfx_drawSmeter(point_t start, uint16_t width, uint16_t height, rssi_t rssi,
                     color_t color)
 {
     color_t white = { 255, 255, 255, 255 };
-    color_t yellow = { 250, 180, 19, 255 };
+    color_t yellow = { 0x5a, 0xc8, 0xfa, 255 };   // N8-Akzentfarbe
     color_t red = { 255, 0, 0, 255 };
 
     fontSize_t font = FONT_SIZE_5PT;
@@ -831,10 +832,18 @@ void gfx_drawSmeter(point_t start, uint16_t width, uint16_t height, rssi_t rssi,
 
     // RSSI bar
     uint16_t rssi_height = bar_height * 4 / bar_height_divider;
-    uint16_t rssi_width = (rssiToSlevel(rssi) * (width - 1) / 11);
+    // N8: stufenloser, gedaempfter Balken mit Spitzenwert-Marke
+    (void) rssi;
+    uint16_t rssi_width = n8_smeterWidth(width);
     point_t rssi_pos = { start.x, (uint8_t)(start.y + 2 + squelch_height
                                             + volume_height) };
     gfx_drawRect(rssi_pos, rssi_width, rssi_height, white, true);
+    uint16_t peak_x = n8_smeterPeak(width);
+    if (peak_x > 0) {
+        point_t pk_top = { (int16_t)(start.x + peak_x), rssi_pos.y };
+        point_t pk_bot = { (int16_t)(start.x + peak_x), (int16_t)(rssi_pos.y + rssi_height - 1) };
+        gfx_drawLine(pk_top, pk_bot, white);
+    }
 }
 
 /*
@@ -869,7 +878,7 @@ void gfx_drawSmeterLevel(point_t start, uint16_t width, uint16_t height,
     color_t red = { 255, 0, 0, 255 };
     color_t green = { 0, 255, 0, 255 };
     color_t white = { 255, 255, 255, 255 };
-    color_t yellow = { 250, 180, 19, 255 };
+    color_t yellow = { 0x5a, 0xc8, 0xfa, 255 };   // N8-Akzentfarbe
 
     fontSize_t font = FONT_SIZE_5PT;
     uint8_t font_height = gfx_getFontHeight(font);
@@ -900,10 +909,18 @@ void gfx_drawSmeterLevel(point_t start, uint16_t width, uint16_t height,
 
     // RSSI bar
     uint16_t rssi_height = bar_height * 3 / bar_height_divider;
-    uint16_t rssi_width = (rssiToSlevel(rssi) * (width - 1) / 11);
+    // N8: stufenloser, gedaempfter Balken mit Spitzenwert-Marke
+    (void) rssi;
+    uint16_t rssi_width = n8_smeterWidth(width);
     point_t rssi_pos = { start.x, (uint8_t)(start.y + 5 + level_height
                                             + volume_height) };
     gfx_drawRect(rssi_pos, rssi_width, rssi_height, white, true);
+    uint16_t peak_x = n8_smeterPeak(width);
+    if (peak_x > 0) {
+        point_t pk_top = { (int16_t)(start.x + peak_x), rssi_pos.y };
+        point_t pk_bot = { (int16_t)(start.x + peak_x), (int16_t)(rssi_pos.y + rssi_height - 1) };
+        gfx_drawLine(pk_top, pk_bot, white);
+    }
     // S-level marks and numbers
     for (int i = 0; i < 12; i++) {
         color_t color = (i % 3 == 0) ? yellow : white;
@@ -950,7 +967,7 @@ void gfx_drawGPSgraph(point_t start, uint16_t width, uint16_t height,
                       gpssat_t *sats, uint32_t active_sats)
 {
     color_t white = { 255, 255, 255, 255 };
-    color_t yellow = { 250, 180, 19, 255 };
+    color_t yellow = { 0x5a, 0xc8, 0xfa, 255 };   // N8-Akzentfarbe
 
     // SNR Bars and satellite identifiers
     uint8_t bar_width = (width - 26) / 12;
@@ -985,7 +1002,7 @@ void gfx_drawGPScompass(point_t start, uint16_t radius, float deg, bool active)
 {
     color_t white = { 255, 255, 255, 255 };
     color_t black = { 0, 0, 0, 255 };
-    color_t yellow = { 250, 180, 19, 255 };
+    color_t yellow = { 0x5a, 0xc8, 0xfa, 255 };   // N8-Akzentfarbe
 
     // Compass circle
     point_t circle_pos = start;

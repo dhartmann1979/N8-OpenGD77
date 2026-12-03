@@ -11,6 +11,7 @@
 #include "core/event.h"
 #include "core/state.h"
 #include "core/battery.h"
+#include "n8/smeter.h"
 #include "hwconfig.h"
 #include "interfaces/platform.h"
 #include "interfaces/nvmem.h"
@@ -82,6 +83,17 @@ void state_terminate()
 
 void state_task()
 {
+    // N8: S-Meter mit ca. 30 Bildern/s abtasten und nur bei sichtbarer
+    // Aenderung neu zeichnen lassen
+    static long long lastMeter = 0;
+    long long now = getTick();
+    if ((now - lastMeter) >= N8_SMETER_PERIOD_MS)
+    {
+        lastMeter = now;
+        if (n8_smeterUpdate(rtx_getRssi(), now))
+            ui_pushEvent(EVENT_STATUS, 0);
+    }
+
     // Update radio state once every 100ms
     if ((getTick() - lastUpdate) < 100)
         return;

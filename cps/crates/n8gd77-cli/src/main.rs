@@ -80,7 +80,7 @@ fn bar(fraction: f32, msg: &str) {
 
 fn load_image_with_codec(image: &PathBuf, official: Option<&PathBuf>) -> Result<Vec<u8>> {
     let img = fs::read(image).with_context(|| format!("{} lesen", image.display()))?;
-    if codec::has_codec(&img) {
+    if !codec::needs_codec(&img) {
         return Ok(img);
     }
     let Some(official) = official else {
@@ -111,7 +111,7 @@ fn main() -> Result<()> {
         }
         Cmd::Sgl { image, radio, out } => {
             let img = fs::read(&image)?;
-            if !codec::has_codec(&img) {
+            if codec::needs_codec(&img) {
                 eprintln!("Warnung: Image ohne Codec – DMR-Sprache wird nicht funktionieren.");
             }
             fs::write(&out, sgl::build_sgl_file(radio, &img))?;
