@@ -105,20 +105,19 @@ int8_t to_int8(float x) {
 
 // N8: first layer over the pruned sparse inputs; the products of the int8 layers go two at a time (SMLAD on ARM).
 namespace {
-// n is a multiple of 4.
 inline int32_t dot_s8(const int8_t* a, const int8_t* b, int n) {
 	int32_t acc = 0;
+	int i = 0;
 #if defined(__ARM_FEATURE_DSP)
-	for (int i = 0; i < n; i += 4) {
+	for (; i + 4 <= n; i += 4) {
 		uint32_t x, y;
 		std::memcpy(&x, a + i, 4);
 		std::memcpy(&y, b + i, 4);
 		acc = __smlad(__sxtb16(x), __sxtb16(y), acc);
 		acc = __smlad(__sxtb16((x >> 8) | (x << 24)), __sxtb16((y >> 8) | (y << 24)), acc);
 	}
-#else
-	for (int i = 0; i < n; i++) acc += a[i] * b[i];
 #endif
+	for (; i < n; i++) acc += a[i] * b[i];
 	return acc;
 }
 }  // namespace

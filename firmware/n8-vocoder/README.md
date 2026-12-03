@@ -40,7 +40,7 @@ Speicherorte lassen sich per Makro setzen: `N8V_STATE_SECTION`, `N8V_HISTORY_SEC
 
 ## Messwerte (gegenüber dem Original in N8Crosslink)
 
-Gemessen mit QEMU (Cortex-M4, Befehlszählung) und PESQ-NB auf 14 Testdateien (Deutsch, Englisch, Ziffern).
+Gemessen mit QEMU (Cortex-M4, Befehlszählung) und PESQ-NB auf 15 Testdateien (Deutsch, Englisch, Ziffern).
 
 | | Original | N8-Vocoder MCU |
 |---|---|---|
