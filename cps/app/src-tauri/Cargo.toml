@@ -1,0 +1,16 @@
+[package]
+name = "n8-opengd77-cps"
+description = "N8-CPS fuer OpenGD77 – Die N8schicht"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+n8gd77-core = { path = "../../crates/n8gd77-core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde.workspace = true
+serde_json.workspace = true

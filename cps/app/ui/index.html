@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>N8 OpenGD77 CPS</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <img src="icon-256.png" alt="">
+      <div>
+        <h1>N8 OpenGD77 CPS</h1>
+        <div class="sub">Firmware &amp; Codeplug für GD-77, GD-77S, DM-1801, RD-5R · Die N8schicht</div>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip" id="chip-cps">CPS: –</span>
+      <span class="chip" id="chip-boot">Bootloader: –</span>
+      <button class="btn" id="btn-scan">Geräte suchen</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="active" data-tab="codeplug">Codeplug</button>
+    <button data-tab="firmware">Firmware</button>
+    <button data-tab="about">Info</button>
+  </nav>
+
+  <section id="tab-codeplug" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Vom Gerät lesen</h2>
+        <p class="dim">Funkgerät normal einschalten und per USB verbinden.</p>
+        <label>Schnittstelle
+          <select id="port"><option value="">automatisch</option></select>
+        </label>
+        <div class="row"><button class="btn primary" id="btn-read">Codeplug lesen …</button></div>
+      </div>
+      <div class="card">
+        <h2>Aufs Gerät schreiben</h2>
+        <p class="dim">Schreibt eine <span class="mono">.g77</span>-Datei (128 KiB). Das Gerät startet danach neu.</p>
+        <div class="file" id="cp-file">Keine Datei gewählt</div>
+        <div class="row">
+          <button class="btn" id="btn-pick-cp">Datei wählen …</button>
+          <button class="btn primary" id="btn-write" disabled>Schreiben</button>
+        </div>
+      </div>
+      <div class="card" id="cp-info-card">
+        <h2>Codeplug</h2>
+        <dl class="kv">
+          <dt>Rufzeichen</dt><dd id="cp-call">–</dd>
+          <dt>DMR-ID</dt><dd id="cp-id">–</dd>
+        </dl>
+        <p class="dim small">Kanal-, Zonen- und Kontakt-Editor folgen in der nächsten Version.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-firmware" class="tab hidden">
+    <div class="banner info">
+      <span>Die N8-Firmware enthält keinen AMBE-Codec. Er wird beim Flashen <b>lokal</b> aus der offiziellen
+      GD-77-Firmware 3.1.1 eingesetzt, die du selbst beim Hersteller herunterlädst.</span>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>1 · Gerät</h2>
+        <select id="radio"></select>
+        <p class="dim small">Bootloader-Modus: Gerät aus, Tastenkombination laut Handbuch halten (GD-77: die beiden Tasten unter der PTT) und einschalten.</p>
+      </div>
+      <div class="card">
+        <h2>2 · N8-Firmware</h2>
+        <div class="file" id="fw-file">Keine Datei gewählt</div>
+        <button class="btn" id="btn-pick-fw">Image wählen …</button>
+      </div>
+      <div class="card">
+        <h2>3 · Offizielle Firmware</h2>
+        <div class="file" id="off-file">Keine Datei gewählt</div>
+        <button class="btn" id="btn-pick-off">GD-77 V3.1.1 .sgl wählen …</button>
+      </div>
+    </div>
+    <div class="row end"><button class="btn primary big" id="btn-flash" disabled>Firmware flashen</button></div>
+  </section>
+
+  <section id="tab-about" class="tab hidden">
+    <div class="card prose">
+      <h2>Über</h2>
+      <p>N8 OpenGD77 CPS ist eine Neuentwicklung von Die N8schicht für die quelloffene OpenGD77-Firmware
+        (Kai Ludwig DG4KLU, Roger Clark VK3KYY, Daniel F1RMB, Alex DL4LEX, Colin G4EML u. v. a.).</p>
+      <p>Lizenz: GPLv2. Nur für Amateurfunk und Bildungszwecke, keine kommerzielle Nutzung.</p>
+      <p class="dim small">Der AMBE-Codec ist urheberrechtlich geschützt und wird nicht mitgeliefert.</p>
+    </div>
+  </section>
+
+  <div class="progress hidden" id="progress">
+    <div class="bar"><div id="progress-fill"></div></div>
+    <span id="progress-text"></span>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
