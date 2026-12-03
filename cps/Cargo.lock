@@ -2136,6 +2136,7 @@ dependencies = [
  "hidapi",
  "nusb",
  "serde",
+ "serde_json",
  "serialport",
  "thiserror 2.0.21",
 ]

@@ -16,3 +16,7 @@
 .vscode/
 .idea/
 /build-n8test/
+
+# Dart/Flutter
+.dart_tool/
+/cps-dart/**/build/

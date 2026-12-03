@@ -1,0 +1,167 @@
+{
+  "callsign": "DL1ABC",
+  "dmr_id": 2621234,
+  "channels": [
+    {
+      "number": 1,
+      "name": "DB0ABC Berlin",
+      "rx_hz": 439412500,
+      "tx_hz": 431812500,
+      "mode": "dmr",
+      "power": 9,
+      "wide": false,
+      "rx_only": false,
+      "rx_tone": "",
+      "tx_tone": "",
+      "color_code": 0,
+      "timeslot": 2,
+      "contact": 1,
+      "rx_group": 1,
+      "tot": 0,
+      "squelch": 0,
+      "skip_all": false,
+      "skip_zone": false
+    },
+    {
+      "number": 2,
+      "name": "2m S20",
+      "rx_hz": 145500000,
+      "tx_hz": 145500000,
+      "mode": "fm",
+      "power": 9,
+      "wide": true,
+      "rx_only": false,
+      "rx_tone": "D754N",
+      "tx_tone": "88.5",
+      "color_code": 1,
+      "timeslot": 1,
+      "contact": 0,
+      "rx_group": 0,
+      "tot": 15,
+      "squelch": 1,
+      "skip_all": false,
+      "skip_zone": false
+    },
+    {
+      "number": 3,
+      "name": "PMR 8",
+      "rx_hz": 446093750,
+      "tx_hz": 446093750,
+      "mode": "fm",
+      "power": 9,
+      "wide": false,
+      "rx_only": false,
+      "rx_tone": "",
+      "tx_tone": "D023I",
+      "color_code": 2,
+      "timeslot": 2,
+      "contact": 0,
+      "rx_group": 0,
+      "tot": 30,
+      "squelch": 2,
+      "skip_all": true,
+      "skip_zone": false
+    },
+    {
+      "number": 4,
+      "name": "Freenet DMR",
+      "rx_hz": 149025000,
+      "tx_hz": 149025000,
+      "mode": "dmr",
+      "power": 2,
+      "wide": false,
+      "rx_only": false,
+      "rx_tone": "",
+      "tx_tone": "",
+      "color_code": 3,
+      "timeslot": 1,
+      "contact": 1,
+      "rx_group": 1,
+      "tot": 45,
+      "squelch": 3,
+      "skip_all": false,
+      "skip_zone": true
+    },
+    {
+      "number": 130,
+      "name": "Flash Bank 1",
+      "rx_hz": 433500000,
+      "tx_hz": 433500000,
+      "mode": "fm",
+      "power": 0,
+      "wide": false,
+      "rx_only": false,
+      "rx_tone": "",
+      "tx_tone": "67.0",
+      "color_code": 4,
+      "timeslot": 2,
+      "contact": 0,
+      "rx_group": 0,
+      "tot": 60,
+      "squelch": 4,
+      "skip_all": false,
+      "skip_zone": false
+    },
+    {
+      "number": 1024,
+      "name": "Letzter",
+      "rx_hz": 438650000,
+      "tx_hz": 431050000,
+      "mode": "fm",
+      "power": 5,
+      "wide": false,
+      "rx_only": true,
+      "rx_tone": "",
+      "tx_tone": "",
+      "color_code": 5,
+      "timeslot": 1,
+      "contact": 0,
+      "rx_group": 0,
+      "tot": 75,
+      "squelch": 5,
+      "skip_all": false,
+      "skip_zone": false
+    }
+  ],
+  "zones": [
+    {
+      "name": "Relais",
+      "channels": [
+        1,
+        130
+      ]
+    },
+    {
+      "name": "Freifunk",
+      "channels": [
+        3,
+        4
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "number": 1,
+      "name": "Deutschland",
+      "id": 262,
+      "call_type": "group",
+      "timeslot": 0
+    },
+    {
+      "number": 7,
+      "name": "DL1ABC",
+      "id": 2621234,
+      "call_type": "private",
+      "timeslot": 2
+    }
+  ],
+  "rx_groups": [
+    {
+      "number": 1,
+      "name": "DL",
+      "contacts": [
+        1
+      ]
+    }
+  ]
+}

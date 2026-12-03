@@ -16,3 +16,6 @@ serde.workspace = true
 hidapi = { workspace = true, optional = true }
 serialport = { workspace = true, optional = true }
 nusb = { version = "0.2", optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

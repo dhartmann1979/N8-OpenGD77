@@ -1,0 +1,7 @@
+Nr;Name;RX MHz;TX MHz;Art;Leistung;Breit;Nur RX;RX-Ton;TX-Ton;CC;TS;Kontakt;RX-Gruppe;TOT;Rauschsperre;Suchlauf aus
+1;DB0ABC Berlin;439.4125;431.8125;DMR;5 W;nein;nein;;;0;2;Deutschland;DL;0;0;nein
+2;2m S20;145.5;145.5;FM;5 W;ja;nein;D754N;88.5;1;1;;;15;1;nein
+3;PMR 8;446.09375;446.09375;FM;5 W;nein;nein;;D023I;2;2;;;30;2;ja
+4;Freenet DMR;149.025;149.025;DMR;250 mW;nein;nein;;;3;1;Deutschland;DL;45;3;nein
+130;Flash Bank 1;433.5;433.5;FM;Grundeinstellung;nein;nein;;67.0;4;2;;;60;4;nein
+1024;Letzter;438.65;431.05;FM;1 W;nein;ja;;;5;1;;;75;5;nein
