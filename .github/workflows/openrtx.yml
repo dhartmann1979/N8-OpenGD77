@@ -1,0 +1,45 @@
+name: OpenRTX
+
+on:
+  push:
+    branches: [main]
+    paths: ["firmware/openrtx", "firmware/build-openrtx.sh", ".github/workflows/openrtx.yml"]
+  pull_request:
+    paths: ["firmware/openrtx", "firmware/build-openrtx.sh", ".github/workflows/openrtx.yml"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container: ghcr.io/openrtx/openrtx-devcontainer:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: mduv3x0, name: MD-UV380-390 }
+          - { target: md9600,  name: MD-9600 }
+          - { target: dm1701,  name: DM-1701 }
+          - { target: md3x0,   name: MD-380-390 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Git-Verzeichnis freigeben
+        run: git config --global --add safe.directory '*'
+      - name: OpenRTX bauen
+        run: firmware/build-openrtx.sh ${{ matrix.target }}
+      - name: Groesse
+        run: |
+          echo "### OpenRTX ${{ matrix.name }}" >> "$GITHUB_STEP_SUMMARY"
+          arm-miosix-eabi-size dist/firmware/N8-OpenRTX-${{ matrix.name }}.elf >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: N8-OpenRTX-${{ matrix.name }}
+          path: dist/firmware/N8-OpenRTX-${{ matrix.name }}*
+          if-no-files-found: error

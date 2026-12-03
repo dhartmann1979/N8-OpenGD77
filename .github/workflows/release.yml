@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag (z. B. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    uses: ./.github/workflows/firmware.yml
+  openrtx:
+    uses: ./.github/workflows/openrtx.yml
+  cps:
+    uses: ./.github/workflows/cps.yml
+
+  release:
+    name: GitHub-Release
+    needs: [firmware, openrtx, cps]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Dateien sammeln
+        run: |
+          mkdir -p upload
+          find artifacts -type f \( -name '*-nocodec.bin' -o -name 'N8-OpenRTX-*.wrapped.bin' -o -name '*.deb' -o -name '*.rpm' \
+            -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' -o -name '99-n8-opengd77.rules' \) -exec cp {} upload/ \;
+          # CLI je Plattform eindeutig benennen
+          for d in artifacts/N8-OpenGD77-CPS-*; do
+            t=${d##*/N8-OpenGD77-CPS-}
+            [ -f "$d/N8-OpenGD77-CPS-$t/n8gd77" ] && cp "$d/N8-OpenGD77-CPS-$t/n8gd77" "upload/n8gd77-$t"
+            [ -f "$d/N8-OpenGD77-CPS-$t/n8gd77.exe" ] && cp "$d/N8-OpenGD77-CPS-$t/n8gd77.exe" "upload/n8gd77-$t.exe"
+          done
+          # Leerzeichen in Bundle-Namen vermeiden
+          cd upload && for f in *\ *; do [ -e "$f" ] && mv "$f" "${f// /_}"; done; sha256sum * > SHA256SUMS; ls -la
+      - name: Release-Notizen
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          awk -v t="## $tag" '$0==t{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Release $tag" > notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: N8-OpenGD77 ${{ inputs.tag || github.ref_name }}
+          body_path: notes.md
+          files: upload/*
+          fail_on_unmatched_files: true

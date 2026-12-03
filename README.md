@@ -13,17 +13,25 @@ OpenGD77-Firmware und ein plattformübergreifender CPS im N8-Design – ein Proj
 | Radioddity GD-77S | OpenGD77 (MK22) | baut in CI |
 | Baofeng DM-1801 / DM-1801A / DM-860 | OpenGD77 (MK22) | baut in CI |
 | Baofeng RD-5R / DM-5R Tier 2 | OpenGD77 (MK22) | baut in CI |
-| TYT MD-9600, MD-UV380/390, Baofeng DM-1701 | offen, siehe [Roadmap](docs/ROADMAP.md) | – |
+| TYT MD-UV380/390, MD-9600, MD-380/390, Baofeng DM-1701 | OpenRTX v0.4.5 (FM + M17, **kein DMR**) | baut in CI |
 
 Der öffentlich verfügbare OpenGD77-Quellcode deckt nur die MK22-Geräte ab. Die STM32-Varianten
-von OpenGD77 wurden nie als Quellcode veröffentlicht (siehe [UPSTREAM.md](UPSTREAM.md)).
+von OpenGD77 wurden nie als Quellcode veröffentlicht (siehe [UPSTREAM.md](UPSTREAM.md)), deshalb
+laufen diese Geräte mit [OpenRTX](firmware/OPENRTX.md).
+
+## Download
+
+Fertige Firmware und den N8-CPS für Windows, macOS und Linux (x64/arm64) gibt es unter
+[Releases](https://github.com/dhartmann1979/N8-OpenGD77/releases).
 
 ## Aufbau
 
 ```
 firmware/opengd77/   OpenGD77-Quellcode (GPLv2), Stand open-ham/OpenGD77 @ b843c1f
+firmware/openrtx/    OpenRTX (GPLv3) als Submodul, v0.4.5
 firmware/build.sh    Build-Skript für alle MK22-Geräte
-cps/                 N8-CPS (Phase 2)
+firmware/build-openrtx.sh  Build für die STM32-Geräte
+cps/                 N8-CPS (Rust/Tauri)
 tools/               Hilfswerkzeuge und Upstream-Referenzen
 docs/                Benutzerhandbuch, Codec-Hinweise, Roadmap
 ```
