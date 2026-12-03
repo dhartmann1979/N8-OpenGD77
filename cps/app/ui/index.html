@@ -6,14 +6,14 @@
   <title>N8 OpenGD77 CPS</title>
   <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="simple">
 <div class="container">
   <header>
     <div class="brand">
       <img src="icon-256.png" alt="">
       <div>
         <h1>N8 OpenGD77 CPS</h1>
-        <div class="sub">Firmware &amp; Codeplug für GD-77, GD-77S, DM-1801, RD-5R · Firmware für DM-1701, MD-UV380/390, MD-9600 · Die N8schicht</div>
+        <div class="sub">Die N8schicht · Codeplug &amp; Firmware für GD-77, DM-1801, RD-5R, DM-1701, RT3S</div>
       </div>
     </div>
     <div class="chips">
@@ -21,22 +21,95 @@
       <span class="chip" id="chip-cps">CPS: –</span>
       <span class="chip" id="chip-boot">Bootloader: –</span>
       <button class="btn" id="btn-scan">Geräte suchen</button>
+      <button class="chip toggle" id="chip-expert" title="Alle Funktionen zeigen: Zonen, RX-Gruppen, Sammelbearbeitung, Austausch, eigene Relaislisten">Experte: aus</button>
     </div>
   </header>
 
   <nav class="tabs" role="tablist">
-    <button class="active" data-tab="device">Gerät</button>
+    <button class="active" data-tab="home">Start</button>
+    <button data-tab="device" class="expert">Gerät</button>
     <button data-tab="channels">Kanäle</button>
-    <button data-tab="zones">Zonen</button>
-    <button data-tab="contacts">Kontakte</button>
-    <button data-tab="groups">RX-Gruppen</button>
-    <button data-tab="lists">Listen &amp; IDs</button>
+    <button data-tab="zones" class="expert">Zonen</button>
+    <button data-tab="contacts" class="expert">Kontakte</button>
+    <button data-tab="groups" class="expert">RX-Gruppen</button>
+    <button data-tab="lists" class="expert">Listen &amp; IDs</button>
     <button data-tab="firmware">Firmware</button>
     <button data-tab="about">Info</button>
   </nav>
 
+  <!-- Start: die einfache Ansicht -->
+  <section id="tab-home" class="tab">
+    <div class="banner ff hidden" id="ff-banner-home">
+      <b>Freifunk-Modus ist an:</b> gesendet wird nur auf PMR446 und Freenet mit höchstens 500 mW, empfangen überall.
+    </div>
+    <div class="flow card">
+      <div class="step">
+        <span class="n">1</span>
+        <div><h3>Funkgerät</h3><p class="dim small" id="home-dev">Einschalten und per USB anstecken.</p>
+          <button class="btn small" id="home-read">Vom Gerät lesen</button></div>
+      </div>
+      <div class="step">
+        <span class="n">2</span>
+        <div><h3>Du</h3>
+          <div class="me"><input id="home-call" maxlength="8" placeholder="Rufzeichen" spellcheck="false" autocomplete="off"><input id="home-id" type="number" placeholder="DMR-ID" min="0" max="16777215"></div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="n">3</span>
+        <div><h3>Listen wählen</h3><p class="dim small">Frequenzen, Talkgroups und IDs unten antippen.</p></div>
+      </div>
+      <div class="step">
+        <span class="n">4</span>
+        <div><h3>Aufs Gerät</h3><p class="dim small">Kanäle, Zonen und Talkgroups.</p>
+          <button class="btn primary small" id="home-write">Aufs Gerät schreiben</button></div>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="card tile t-freq">
+        <div class="tile-head">
+          <svg viewBox="0 0 24 24" class="ico"><path d="M4 9h16v11H4z M8 9l9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="14.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 13h3M14 16h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <div><h2>Meine Frequenzen</h2><p class="dim small">Antippen nimmt die Liste ins Gerät, nochmal antippen nimmt sie raus.</p></div>
+          <span class="big-count" id="home-ch-count">0</span>
+        </div>
+        <div class="pills" id="home-lists"></div>
+        <div class="near">
+          <input id="home-locator" placeholder="Locator, z. B. JO41VV" maxlength="8" spellcheck="false">
+          <button class="btn" id="home-near">Relais in meiner Nähe …</button>
+        </div>
+      </div>
+
+      <div class="card tile t-tg">
+        <div class="tile-head">
+          <svg viewBox="0 0 24 24" class="ico"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6M13.5 18.5c.5-2.2 1.7-3.3 3-3.3 1.6 0 2.8 1.2 3.4 3.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <div><h2>Talkgroups</h2><p class="dim small">Von <b>FreeRadioID.net</b> und <b>Die N8schicht</b>.</p></div>
+          <span class="big-count" id="home-tg-count">0</span>
+        </div>
+        <input id="home-tg-search" placeholder="Talkgroup suchen: Nummer oder Name" spellcheck="false">
+        <ul class="list short" id="home-tg-results"></ul>
+        <div class="pills mine" id="home-tg-mine"></div>
+        <div class="row"><button class="btn" id="home-tg-all">Alle Talkgroups übernehmen</button><button class="btn" id="home-tg-clear">Alle entfernen</button></div>
+      </div>
+
+      <div class="card tile t-id">
+        <div class="tile-head">
+          <svg viewBox="0 0 24 24" class="ico"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.8 16.2c.6-1.4 1.8-2.1 3.2-2.1s2.6.7 3.2 2.1M14.5 10h4M14.5 13.5h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <div><h2>DMR-IDs</h2><p class="dim small">Das Gerät zeigt zu jeder ID Rufzeichen und Vorname.</p></div>
+          <span class="big-count" id="home-id-count">0</span>
+        </div>
+        <div class="sources">
+          <label class="src"><input type="checkbox" data-src="FreeRadioID" checked><span><b>FreeRadioID.net</b><small id="home-src-FreeRadioID">–</small></span></label>
+          <label class="src"><input type="checkbox" data-src="N8schicht" checked><span><b>Die N8schicht</b><small id="home-src-N8schicht">–</small></span></label>
+          <label class="src expert"><input type="checkbox" data-src="RadioID"><span><b>RadioID.net</b><small id="home-src-RadioID">nur Amateurfunk</small></span></label>
+        </div>
+        <div class="row"><button class="btn" id="home-update">Listen holen</button><button class="btn primary" id="home-write-ids">IDs ins Gerät</button></div>
+        <p class="dim small" id="home-updated"></p>
+      </div>
+    </div>
+  </section>
+
   <!-- Geraet -->
-  <section id="tab-device" class="tab">
+  <section id="tab-device" class="tab hidden">
     <div class="banner ff hidden" id="ff-banner">
       <b>Freifunk-Modus ist an.</b> Gesendet wird nur auf PMR446 (16 Kanäle, FM und DMR) und Freenet (6 Kanäle, nur FM)
       mit höchstens 500 mW. Alle anderen Kanäle werden beim Schreiben auf „nur Empfang“ gesetzt – auch die N8-Firmware
@@ -84,21 +157,21 @@
   <section id="tab-channels" class="tab hidden">
     <div class="toolbar">
       <input id="ch-filter" placeholder="Suchen …" spellcheck="false">
-      <select id="ch-mode-filter" title="Art"><option value="">FM + DMR</option><option value="fm">nur FM</option><option value="dmr">nur DMR</option></select>
-      <select id="ch-band-filter" title="Band"><option value="">Alle Bänder</option></select>
+      <select id="ch-mode-filter" class="expert" title="Art"><option value="">FM + DMR</option><option value="fm">nur FM</option><option value="dmr">nur DMR</option></select>
+      <select id="ch-band-filter" class="expert" title="Band"><option value="">Alle Bänder</option></select>
       <span class="grow"></span>
       <button class="btn" id="btn-ch-preset">Aus Frequenzliste</button>
       <button class="btn" id="btn-ch-rptr">Aus Relaisliste</button>
-      <button class="btn" id="btn-ch-band">Aus Bandplan</button>
+      <button class="btn expert" id="btn-ch-band">Aus Bandplan</button>
       <button class="btn primary" id="btn-ch-new">Neuer Kanal</button>
-      <select id="ch-exchange" class="btn-like" title="Austausch mit anderen Programmen">
+      <select id="ch-exchange" class="btn-like expert" title="Austausch mit anderen Programmen">
         <option value="">Austausch …</option>
         <option value="csv-export">Kanäle als CSV speichern</option>
         <option value="csv-import">Kanäle aus CSV hinzufügen</option>
         <option value="qdmr">Codeplug für qdmr (RT3S / MD-UV380) speichern</option>
       </select>
     </div>
-    <div class="toolbar bulk hidden" id="ch-bulk">
+    <div class="toolbar bulk hidden expert" id="ch-bulk">
       <b id="ch-sel-count"></b>
       <select id="bulk-power"><option value="">Leistung …</option></select>
       <select id="bulk-mode"><option value="">Art …</option><option value="fm">FM</option><option value="dmr">DMR</option></select>
@@ -117,7 +190,7 @@
         <thead><tr><th class="sel"><input type="checkbox" id="ch-all" title="Alle sichtbaren auswählen"></th><th data-sort="number">Nr.</th><th data-sort="name">Name</th><th data-sort="rx_hz">RX MHz</th><th data-sort="tx_hz">TX MHz</th><th data-sort="band">Band</th><th data-sort="mode">Art</th><th data-sort="power">Leistung</th><th>Ton / CC·TS</th><th>Hinweis</th></tr></thead>
         <tbody></tbody>
       </table>
-      <div class="row small dim"><span id="ch-count"></span><span class="grow"></span><button class="btn small" id="btn-ch-renumber" title="Kanäle lückenlos ab 1 nummerieren, Zonen werden angepasst">Neu nummerieren</button></div>
+      <div class="row small dim"><span id="ch-count"></span><span class="grow"></span><button class="btn small expert" id="btn-ch-renumber" title="Kanäle lückenlos ab 1 nummerieren, Zonen werden angepasst">Neu nummerieren</button></div>
       <p class="dim small empty" id="ch-empty">Noch keine Kanäle. Lies das Gerät aus oder füge Kanäle aus den Frequenzlisten hinzu.</p>
     </div>
   </section>

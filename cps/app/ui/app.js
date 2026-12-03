@@ -55,6 +55,7 @@ document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('cli
   document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
   document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('hidden', s.id !== `tab-${b.dataset.tab}`));
   if (b.dataset.tab === 'lists') loadLists();
+  if (b.dataset.tab === 'home') renderHomeIds().catch(() => {});
 }));
 
 // ------------------------------------------------------------------ Codeplug-Ansicht
@@ -88,7 +89,7 @@ function render() {
   $('cp-stats').innerHTML = `<dt>Kanäle</dt><dd>${cp().channels.length}</dd><dt>Zonen</dt><dd>${cp().zones.length}</dd>
     <dt>Kontakte</dt><dd>${cp().contacts.length}</dd><dt>RX-Gruppen</dt><dd>${cp().rx_groups.length}</dd>
     <dt>Vorlage</dt><dd>${v.has_device_image ? 'vom Gerät' : 'leer (noch nicht gelesen)'}</dd>`;
-  renderChannels(); renderZones(); renderContacts(); renderGroups();
+  renderChannels(); renderZones(); renderContacts(); renderGroups(); renderHome();
 }
 
 $('chip-ff').addEventListener('click', () => run(async () => {
@@ -717,7 +718,7 @@ async function loadLists() {
   await Promise.all([loadSettings(), loadSources()]);
   const s = await invoke('id_stats');
   $('id-stats').innerHTML = `<dt>DMR-IDs gesamt</dt><dd>${s.total.toLocaleString('de-DE')}</dd>
-    <dt>davon FreeRadioID</dt><dd>${s.freeradioid.toLocaleString('de-DE')}</dd><dt>davon RadioID</dt><dd>${s.radioid.toLocaleString('de-DE')}</dd>`;
+    <dt>davon FreeRadioID</dt><dd>${s.freeradioid.toLocaleString('de-DE')}</dd><dt>davon RadioID</dt><dd>${s.radioid.toLocaleString('de-DE')}</dd><dt>davon N8schicht</dt><dd>${(s.n8schicht || 0).toLocaleString('de-DE')}</dd>`;
   if (!$('band-table').tBodies[0].rows.length) {
     const bands = await loadBands();
     const TX = BAND_TX;
@@ -730,13 +731,15 @@ $('btn-update').addEventListener('click', () => run(async () => {
   const report = await invoke('update_lists');
   $('update-report').innerHTML = report.map(([n, r]) => `<li class="${r.startsWith('Fehler') ? 'bad' : ''}"><b>${esc(n)}:</b> ${esc(r)}</li>`).join('');
   await loadLists();
+  await renderHomeIds();
+  $('home-updated').textContent = `Zuletzt geholt: ${new Date().toLocaleString('de-DE')}`;
   return 'Listen aktualisiert';
 }));
 
 $('btn-write-ids').addEventListener('click', () => run(async () => {
   const ok = await dialog.confirm('DMR-IDs aufs Gerät schreiben? Das Gerät startet danach neu.', { title: 'DMR-IDs schreiben', kind: 'warning' });
   if (!ok) return;
-  return invoke('write_dmr_ids', { port: $('port').value || null, textLen: +$('id-len').value, prefer: $('id-prefer').value.split(/[ ,;]+/) });
+  return invoke('write_dmr_ids', { port: $('port').value || null, textLen: +$('id-len').value, prefer: $('id-prefer').value.split(/[ ,;]+/), sources: idSources() });
 }));
 
 // ------------------------------------------------------------------ Geraet und Datei
@@ -754,6 +757,8 @@ async function scan() {
   const cur = sel.value;
   sel.innerHTML = '<option value="">automatisch</option>' + d.cps_ports.map((p) => `<option>${esc(p)}</option>`).join('');
   sel.value = d.cps_ports.includes(cur) ? cur : '';
+  $('home-dev').textContent = d.cps_ports.length ? `Verbunden: ${d.cps_ports[0]}` : d.bootloader || d.dfu ? 'Gerät steht im Bootloader. Für den Codeplug normal einschalten.' : 'Einschalten und per USB anstecken.';
+  $('home-dev').classList.toggle('ok', !!d.cps_ports.length);
 }
 $('btn-scan').addEventListener('click', () => run(scan));
 
@@ -832,6 +837,168 @@ $('btn-flash').addEventListener('click', () => run(async () => {
 
 // ------------------------------------------------------------------ Start
 
+// ------------------------------------------------------------------ Start (einfache Ansicht)
+
+const ID_SOURCES = ['FreeRadioID', 'N8schicht', 'RadioID'];
+function idSources() {
+  const v = (state.settings.id_sources || 'FreeRadioID,N8schicht').split(',').map((x) => x.trim()).filter(Boolean);
+  return v.filter((x) => ID_SOURCES.includes(x) && (x !== 'RadioID' || state.expert));
+}
+// Zonenname einer Frequenzliste (Zonen haben hoechstens 16 Zeichen, bei mehr als 80 Kanaelen Folgezonen)
+function listZones(list) {
+  const full = list.slice(0, 16), part = `${list.slice(0, 13)} `;
+  return cp().zones.filter((z) => z.name === full || (z.name.startsWith(part) && /^\d+$/.test(z.name.slice(part.length))));
+}
+function homeLists() {
+  const seen = new Map();
+  state.presets.forEach((p) => seen.set(p.list, (seen.get(p.list) || 0) + 1));
+  return [...seen.entries()];
+}
+const groupContacts = () => cp().contacts.filter((c) => c.call_type === 'group');
+
+function renderHome() {
+  if (!state.view) return;
+  const ff = state.view.freifunk;
+  $('ff-banner-home').classList.toggle('hidden', !ff);
+  if (document.activeElement !== $('home-call')) $('home-call').value = cp().callsign;
+  if (document.activeElement !== $('home-id')) $('home-id').value = cp().dmr_id || '';
+  $('home-ch-count').textContent = cp().channels.length;
+  $('home-lists').innerHTML = homeLists().map(([list, n]) => {
+    const on = listZones(list).length > 0;
+    const own = list.startsWith('Eigene: ');
+    return `<button class="pill ${on ? 'on' : ''} ${own ? 'own' : ''}" data-list="${esc(list)}" title="${n} Kanäle">${on ? '✓ ' : ''}${esc(own ? list.slice(8) : list)}<small>${n}</small></button>`;
+  }).join('') || '<span class="dim small">Frequenzlisten werden geladen …</span>';
+  const tgs = groupContacts();
+  $('home-tg-count').textContent = tgs.length;
+  $('home-tg-mine').innerHTML = tgs.slice(0, 60).map((c) => `<span class="pill on small" data-n="${c.number}">${esc(c.name)} <small>${c.id}</small><button class="x" title="Entfernen">✕</button></span>`).join('')
+    + (tgs.length > 60 ? `<span class="dim small">und ${tgs.length - 60} weitere</span>` : '')
+    || '<span class="dim small">Noch keine Talkgroups. Oben suchen oder alle übernehmen.</span>';
+  if (document.activeElement !== $('home-locator')) $('home-locator').value = state.settings.locator || '';
+}
+
+async function renderHomeIds() {
+  const s = await invoke('id_stats');
+  const by = { FreeRadioID: s.freeradioid, N8schicht: s.n8schicht || 0, RadioID: s.radioid };
+  const src = idSources();
+  document.querySelectorAll('#tab-home .src input').forEach((cb) => { cb.checked = src.includes(cb.dataset.src); });
+  Object.entries(by).forEach(([k, n]) => { const el = $(`home-src-${k}`); if (el) el.textContent = n ? `${n.toLocaleString('de-DE')} IDs` : 'noch nicht geladen'; });
+  const total = src.reduce((a, k) => a + (by[k] || 0), 0);
+  $('home-id-count').textContent = total > 9999 ? `${Math.round(total / 1000)}k` : total;
+  $('home-id-count').title = `${total.toLocaleString('de-DE')} DMR-IDs`;
+}
+
+$('home-lists').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-list]'); if (!b) return;
+  const list = b.dataset.list;
+  run(async () => {
+    const zones = listZones(list);
+    if (zones.length) {
+      const nums = new Set(zones.flatMap((z) => z.channels));
+      const keep = new Set(cp().zones.filter((z) => !zones.includes(z)).flatMap((z) => z.channels));
+      if (!await dialog.confirm(`„${list}“ wieder herausnehmen? Die ${nums.size} Kanäle dieser Liste werden gelöscht.`, { title: 'Liste herausnehmen' })) return;
+      cp().zones = cp().zones.filter((z) => !zones.includes(z));
+      cp().channels = cp().channels.filter((c) => !nums.has(c.number) || keep.has(c.number));
+      await changed(true);
+      return `„${list}“ herausgenommen`;
+    }
+    const tg = groupContacts()[0];
+    const items = state.presets.filter((p) => p.list === list).map((p) => ({ name: p.name.slice(0, 16), rx_hz: p.rx_hz, tx_hz: p.tx_hz,
+      mode: p.dmr ? 'dmr' : 'fm', tx_tone: p.tone, rx_only: p.rx_only, power: ffBand(p.tx_hz) ? 3 : 0, color_code: 1, timeslot: 1,
+      contact: p.dmr && tg ? tg.number : 0 }));
+    addChannels(items, list);
+  });
+});
+
+let homeTgTimer = null;
+$('home-tg-search').addEventListener('input', () => {
+  clearTimeout(homeTgTimer);
+  homeTgTimer = setTimeout(async () => {
+    const q = $('home-tg-search').value.trim();
+    if (!q) { $('home-tg-results').innerHTML = ''; return; }
+    const have = new Set(groupContacts().map((c) => c.id));
+    const list = await invoke('talkgroups', { query: q, limit: 40 });
+    $('home-tg-results').innerHTML = list.map((t) => `<li data-id="${t.id}" data-name="${esc(t.name)}" class="${have.has(t.id) ? 'sel' : ''}"><span><b>${t.id}</b> · ${esc(t.name)}</span><span class="dim small">${have.has(t.id) ? 'schon drin' : '+ hinzufügen'}</span></li>`).join('')
+      || '<li class="dim">Nichts gefunden. Unter „DMR-IDs“ einmal „Listen holen“.</li>';
+  }, 200);
+});
+$('home-tg-results').addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-id]'); if (!li) return;
+  addContact(li.dataset.name, +li.dataset.id, 'group');
+  li.classList.add('sel'); li.lastElementChild.textContent = 'schon drin';
+});
+$('home-tg-mine').addEventListener('click', (e) => {
+  const x = e.target.closest('button.x'); if (!x) return;
+  const n = +x.parentElement.dataset.n;
+  cp().contacts = cp().contacts.filter((c) => c.number !== n);
+  cp().rx_groups.forEach((g) => { g.contacts = g.contacts.filter((c) => c !== n); });
+  cp().channels.forEach((c) => { if (c.contact === n) c.contact = 0; });
+  changed(true);
+});
+$('home-tg-all').addEventListener('click', () => run(async () => {
+  const all = await invoke('talkgroups', { query: '', limit: 5000 });
+  if (!all.length) return 'Noch keine Talkgroups geladen. Unter „DMR-IDs“ zuerst „Listen holen“.';
+  const have = new Set(groupContacts().map((c) => c.id));
+  const add = all.filter((t) => !have.has(t.id));
+  const room = 1024 - cp().contacts.length;
+  if (!await dialog.confirm(`${Math.min(add.length, room)} Talkgroups übernehmen?${add.length > room ? `\nEs passen nur ${room} von ${add.length} ins Gerät (1024 Kontakte).` : ''}`, { title: 'Talkgroups' })) return;
+  let n = 0;
+  for (const t of add) {
+    const num = freeContactNumber(); if (!num) break;
+    cp().contacts.push({ number: num, name: t.name.slice(0, 16), id: t.id, call_type: 'group', timeslot: 0 }); n++;
+  }
+  cp().contacts.sort((a, b) => a.number - b.number);
+  await changed(true);
+  return `${n} Talkgroups übernommen`;
+}));
+$('home-tg-clear').addEventListener('click', () => run(async () => {
+  const tgs = groupContacts(); if (!tgs.length) return;
+  if (!await dialog.confirm(`Alle ${tgs.length} Talkgroups aus dem Codeplug entfernen?`, { title: 'Talkgroups', kind: 'warning' })) return;
+  const gone = new Set(tgs.map((c) => c.number));
+  cp().contacts = cp().contacts.filter((c) => !gone.has(c.number));
+  cp().rx_groups.forEach((g) => { g.contacts = g.contacts.filter((c) => !gone.has(c)); });
+  cp().channels.forEach((c) => { if (gone.has(c.contact)) c.contact = 0; });
+  await changed(true);
+  return 'Talkgroups entfernt';
+}));
+
+document.querySelectorAll('#tab-home .src input').forEach((cb) => cb.addEventListener('change', () => run(async () => {
+  const on = [...document.querySelectorAll('#tab-home .src input')].filter((x) => x.checked).map((x) => x.dataset.src);
+  await invoke('set_setting', { key: 'id_sources', value: on.join(',') });
+  await invoke('set_setting', { key: 'use_radioid', value: on.includes('RadioID') ? '1' : '' });
+  state.settings.id_sources = on.join(','); state.settings.use_radioid = on.includes('RadioID') ? '1' : '';
+  await renderHomeIds();
+})));
+$('home-update').addEventListener('click', () => $('btn-update').click());
+$('home-write-ids').addEventListener('click', () => $('btn-write-ids').click());
+$('home-read').addEventListener('click', () => $('btn-read').click());
+$('home-write').addEventListener('click', () => $('btn-write').click());
+$('home-call').addEventListener('input', (e) => { cp().callsign = e.target.value.toUpperCase().slice(0, 8); changed(); });
+$('home-id').addEventListener('input', (e) => { cp().dmr_id = Math.max(0, Math.min(16777215, parseInt(e.target.value, 10) || 0)); changed(); });
+$('home-locator').addEventListener('change', () => run(async () => {
+  const v = $('home-locator').value.trim().toUpperCase();
+  await invoke('set_setting', { key: 'locator', value: v });
+  state.settings.locator = v; $('set-locator').value = v; $('home-locator').value = v;
+}));
+$('home-near').addEventListener('click', async () => {
+  if (!state.settings.locator) { $('home-locator').focus(); return toast('Bitte zuerst deinen Locator eintragen', 'bad'); }
+  $('btn-ch-rptr').click();
+});
+
+// Expertenmodus: alle Funktionen zeigen
+function setExpert(on) {
+  state.expert = on;
+  document.body.classList.toggle('simple', !on);
+  $('chip-expert').textContent = `Experte: ${on ? 'an' : 'aus'}`;
+  $('chip-expert').classList.toggle('on', on);
+  const active = document.querySelector('.tabs button.active');
+  if (!on && active && active.classList.contains('expert')) document.querySelector('.tabs button[data-tab=home]').click();
+}
+$('chip-expert').addEventListener('click', () => run(async () => {
+  setExpert(!state.expert);
+  await invoke('set_setting', { key: 'expert', value: state.expert ? '1' : '' });
+  await renderHomeIds();
+}));
+
 (async () => {
   try { $('app-version').textContent = await T.app.getVersion(); } catch (_) {}
   const radios = await invoke('radios');
@@ -842,7 +1009,10 @@ $('btn-flash').addEventListener('click', () => run(async () => {
   radioChanged();
   await loadBands().catch(() => {});
   await loadSettings().catch(() => {});
+  setExpert(state.settings.expert === '1');
+  state.presets = await invoke('presets').catch(() => []);
   setView(await invoke('get_codeplug'));
+  renderHomeIds().catch(() => {});
   setBusy(false);
   searchTg().catch(() => {});
   scan().catch(() => {});

@@ -37,12 +37,13 @@ Fertige Firmware und den N8-CPS für Windows, macOS und Linux (x64/arm64) gibt e
 
 **Handbuch:** [docs/anleitung/de](docs/anleitung/de/README.md)
 
-![N8 OpenGD77 CPS](docs/screenshots/cps-kanaele.png)
+![N8 OpenGD77 CPS](docs/screenshots/cps-start.png)
 
 ## Der N8-CPS kann
 
 - Firmware flashen (AMBE-Codec wird lokal aus der offiziellen Firmware eingesetzt).
 - Codeplug lesen, bearbeiten und schreiben: Kanäle, Zonen, Kontakte, RX-Gruppen – gespeichert in einer SQLite-Datenbank.
+- Einfache Startseite: Frequenzlisten, Talkgroups und DMR-IDs (FreeRadioID.net und Die N8schicht) mit einem Klick; alles Weitere im Expertenmodus.
 - Kanaleditor mit Filtern, Sortierung und Mehrfachauswahl (Leistung, Art, Zeitschlitz, Colorcode, Zone für viele Kanäle auf einmal).
 - Fertige Frequenzlisten (PMR446, Freenet, Simplex, DMR-Simplex, 2-m- und 70-cm-Relaisraster, Satelliten), eigene Listen, Bandplan.
 - Relaislisten analog und digital: DMR von RadioID und FreeRadioID, FM und DMR von repeatermap.de (eigener Schlüssel), eigene CSV; Umkreissuche per Locator.

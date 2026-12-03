@@ -190,6 +190,8 @@ pub struct IdStats {
     pub total: usize,
     pub freeradioid: usize,
     pub radioid: usize,
+    #[serde(default)]
+    pub n8schicht: usize,
 }
 
 pub struct Store {
@@ -804,6 +806,7 @@ impl Store {
             total: count(None)?,
             freeradioid: count(Some("FreeRadioID"))?,
             radioid: count(Some("RadioID"))?,
+            n8schicht: count(Some("N8schicht"))?,
         })
     }
 
@@ -821,6 +824,35 @@ impl Store {
                     callsign: r.get(1)?,
                     name: r.get(2)?,
                 })
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        Ok(v)
+    }
+
+    /// DMR-IDs bestimmter Quellen (leer = alle).
+    pub fn dmr_ids_from(&self, sources: &[String]) -> Result<Vec<DmrId>> {
+        if sources.is_empty() {
+            return self.all_dmr_ids();
+        }
+        let mut v = self.all_dmr_ids_with_source()?;
+        v.retain(|(_, s)| sources.iter().any(|x| x == s));
+        Ok(v.into_iter().map(|(d, _)| d).collect())
+    }
+
+    fn all_dmr_ids_with_source(&self) -> Result<Vec<(DmrId, String)>> {
+        let mut st = self
+            .conn
+            .prepare("SELECT id, callsign, name, source FROM dmr_ids ORDER BY id")?;
+        let v = st
+            .query_map([], |r| {
+                Ok((
+                    DmrId {
+                        id: r.get(0)?,
+                        callsign: r.get(1)?,
+                        name: r.get(2)?,
+                    },
+                    r.get(3)?,
+                ))
             })?
             .collect::<std::result::Result<_, _>>()?;
         Ok(v)

@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.6.0
+
+### N8-CPS: einfacher und im N8-Design
+- **Neue Startseite** mit allem Wichtigen auf einen Blick: vier Schritte (Gerät lesen, Rufzeichen und DMR-ID, Listen
+  wählen, schreiben) und drei Kacheln für **Meine Frequenzen**, **Talkgroups** und **DMR-IDs**.
+- **Frequenzlisten mit einem Klick:** jede Liste ist ein Knopf und kommt als eigene Zone ins Gerät, nochmal klicken
+  nimmt sie wieder heraus. Relais in der Nähe direkt über den Locator.
+- **Talkgroups** von FreeRadioID.net und der N8schicht suchen und antippen oder alle auf einmal übernehmen.
+- **DMR-IDs** von **FreeRadioID.net** und neu **Die N8schicht** (eigene Nutzerliste). RadioID.net wird nur noch im
+  Expertenmodus zusätzlich geladen, FreeRadioID enthält die Amateurfunk-IDs bereits.
+- **Expertenmodus:** Zonen, Kontakte, RX-Gruppen, Listen, Sammelbearbeitung und Austausch sind standardmäßig
+  ausgeblendet und kommen mit einem Klick auf „Experte“ zurück.
+- **Optik:** N8-Farbverlauf in Kopfzeile und Reitern, Kacheln mit Farbkante und Leuchten, größere Bedienelemente.
+- Handbuch mit neuem Schnellstart, Screenshots aktualisiert.
+
 ## v0.5.0
 
 ### N8-CPS: Kanaleditor, Frequenz-, Band- und Relaislisten

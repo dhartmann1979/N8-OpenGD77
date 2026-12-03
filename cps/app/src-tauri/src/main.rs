@@ -283,8 +283,11 @@ fn presets(db: State<Db>) -> CmdResult<Vec<Preset>> {
 }
 
 #[tauri::command]
-fn talkgroups(db: State<Db>, query: String) -> CmdResult<Vec<Talkgroup>> {
-    db.lock().map_err(err)?.talkgroups(&query, 300).map_err(err)
+fn talkgroups(db: State<Db>, query: String, limit: Option<usize>) -> CmdResult<Vec<Talkgroup>> {
+    db.lock()
+        .map_err(err)?
+        .talkgroups(&query, limit.unwrap_or(300).min(5000))
+        .map_err(err)
 }
 
 #[tauri::command]
@@ -347,7 +350,13 @@ fn import_repeaters_csv(db: State<Db>, file: PathBuf, source: String) -> CmdResu
 }
 
 /// Erlaubte Einstellungen der Oberflaeche.
-const UI_SETTINGS: [&str; 2] = ["locator", "repeatermap_token"];
+const UI_SETTINGS: [&str; 5] = [
+    "locator",
+    "repeatermap_token",
+    "use_radioid",
+    "id_sources",
+    "expert",
+];
 
 #[tauri::command]
 fn get_settings(db: State<Db>) -> CmdResult<BTreeMap<String, String>> {
@@ -445,7 +454,7 @@ async fn update_lists(app: AppHandle, db: State<'_, Db>) -> CmdResult<Vec<(Strin
     let db = db.inner().clone();
     blocking(move || {
         let store = db.lock().map_err(err)?;
-        let steps = 6.0;
+        let steps = 7.0;
         let mut i = 0.0;
         let report = n8gd77_store::net::update_all(&store, |name| {
             let _ = app.emit(
@@ -479,10 +488,15 @@ async fn write_dmr_ids(
     port: Option<String>,
     text_len: usize,
     prefer: Vec<String>,
+    sources: Option<Vec<String>>,
 ) -> CmdResult<String> {
     let db = db.inner().clone();
     blocking(move || {
-        let ids = db.lock().map_err(err)?.all_dmr_ids().map_err(err)?;
+        let ids = db
+            .lock()
+            .map_err(err)?
+            .dmr_ids_from(&sources.unwrap_or_default())
+            .map_err(err)?;
         if ids.is_empty() {
             return Err(
                 "Noch keine DMR-IDs geladen – bitte zuerst die Listen aktualisieren".into(),

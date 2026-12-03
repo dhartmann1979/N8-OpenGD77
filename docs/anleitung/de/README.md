@@ -7,7 +7,7 @@ die Ziffern im Text gehören dazu.
 > Der CPS ist neu und wurde noch **nicht an jeder Hardware getestet**. Vor dem ersten Schreiben oder Flashen immer
 > zuerst den Codeplug lesen und die `.g77`-Datei als Sicherung aufheben.
 
-**Inhalt:** [1 Installieren](#1-installieren) · [2 Gerät suchen](#2-gerät-suchen) · [3 Codeplug lesen](#3-codeplug-lesen) ·
+**Inhalt:** [Schnellstart: die Startseite](#schnellstart-die-startseite) · [1 Installieren](#1-installieren) · [2 Gerät suchen](#2-gerät-suchen) · [3 Codeplug lesen](#3-codeplug-lesen) ·
 [4 Kanäle](#4-kanäle) · [5 Zonen](#5-zonen) · [6 Kontakte und RX-Gruppen](#6-kontakte-und-rx-gruppen) ·
 [7 DMR-IDs und Listen](#7-dmr-ids-und-listen) · [8 Freifunk-Modus](#8-freifunk-modus) · [9 Codeplug schreiben](#9-codeplug-schreiben) ·
 [10 Bootloader-Modus](#10-bootloader-modus) · [11 Firmware flashen](#11-firmware-flashen) · [12 Kommandozeile](#12-kommandozeile-n8gd77) ·
@@ -15,6 +15,25 @@ die Ziffern im Text gehören dazu.
 [Fehlerbehebung](#fehlerbehebung)
 
 ---
+
+## Schnellstart: die Startseite
+
+![Startseite](bilder/00-start.webp)
+
+Der CPS startet in der **einfachen Ansicht**. Alles Wichtige steht auf einer Seite, oben in vier Schritten:
+Funkgerät anstecken und **Vom Gerät lesen**, dein Rufzeichen und deine DMR-ID eintragen, Listen wählen und
+**Aufs Gerät schreiben**.
+
+- **① Meine Frequenzen** – jede Frequenzliste ist ein Knopf: antippen, und die Liste kommt als eigene Zone ins Gerät
+  (grün mit Haken). Nochmal antippen nimmt sie wieder heraus. Darunter deinen Locator eintragen und
+  **Relais in meiner Nähe …** wählen, um FM- und DMR-Relais im Umkreis zu übernehmen.
+- **② Talkgroups** – von FreeRadioID.net und der N8schicht. Nummer oder Name suchen und antippen, oder
+  **Alle Talkgroups übernehmen** (so viele, wie ins Gerät passen). ✕ an einer Talkgroup nimmt sie heraus.
+- **③ DMR-IDs** – Quellen sind **FreeRadioID.net** (enthält auch alle Amateurfunk-IDs) und **Die N8schicht**.
+  **Listen holen** lädt IDs, Talkgroups und Relais aus dem Netz, **IDs ins Gerät** schreibt die DMR-IDs der gewählten
+  Quellen ins Funkgerät.
+- **④ Experte** blendet alle weiteren Funktionen ein: Gerät und Datei, Zonen, Kontakte, RX-Gruppen, Listen & IDs,
+  Sammelbearbeitung, Austausch und eigene Relaislisten. Die folgenden Abschnitte beschreiben diese Ansicht.
 
 ## 1. Installieren
 
@@ -144,8 +163,9 @@ Unter **RX-Gruppen** fasst man Talkgroups zusammen, die ein DMR-Kanal gleichzeit
 
 | Liste | Quelle |
 |---|---|
-| DMR-IDs (Amateurfunk) | RadioID.net |
 | DMR-IDs (FreeRadioID, inkl. Amateurfunk-IDs) | FreeRadioID.net |
+| DMR-IDs der N8schicht | Die N8schicht |
+| DMR-IDs (nur Amateurfunk, nur im Expertenmodus angehakt) | RadioID.net |
 | DMR-Relais und Hotspots | RadioID.net und FreeRadioID (N8schicht-Liste) |
 | FM- und DMR-Relais in Deutschland | repeatermap.de (nur mit eigenem API-Schlüssel) |
 | Talkgroups | FreeRadioID (N8schicht-Liste) |
