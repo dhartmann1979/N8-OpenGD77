@@ -30,6 +30,44 @@
 #include "functions/voicePrompts.h"
 #include <string.h>
 
+#if defined(N8_VOCODER)
+// N8-Vocoder (Laborbau, GPL-3.0, nur selbst bauen): AMBE+2 in Software statt Spender-Codec.
+// Ein 9-Byte-Rahmen (on-air, wie vom HR-C6000) <-> 160 Abtastwerte = zwei Wave-Puffer zu 80 Werten.
+#include "n8vocoder.h"
+
+void codecDecode(uint8_t *indata_ptr, int numbBlocks)
+{
+	int16_t pcm[160];
+
+	for (int idx = 0; idx < numbBlocks; idx++)
+	{
+		n8v_decode(indata_ptr, pcm);
+		indata_ptr += 9;
+
+		soundSetupBuffer();
+		memcpy((uint8_t *)currentWaveBuffer, &pcm[0], WAV_BUFFER_SIZE);
+		soundStoreBuffer();
+
+		soundSetupBuffer();
+		memcpy((uint8_t *)currentWaveBuffer, &pcm[80], WAV_BUFFER_SIZE);
+		soundStoreBuffer();
+	}
+}
+
+void codecEncodeBlock(uint8_t *outdata_ptr)
+{
+	int16_t pcm[160];
+
+	soundRetrieveBuffer();// gets currentWaveBuffer
+	memcpy(&pcm[0], (uint8_t *)currentWaveBuffer, WAV_BUFFER_SIZE);
+	soundRetrieveBuffer();
+	memcpy(&pcm[80], (uint8_t *)currentWaveBuffer, WAV_BUFFER_SIZE);
+
+	n8v_encode(pcm, outdata_ptr);
+}
+
+#else
+
 static uint16_t bitbuffer_encode[72];
 
 void codecDecode(uint8_t *indata_ptr, int numbBlocks)
@@ -170,3 +208,5 @@ void codecEncodeBlock(uint8_t *outdata_ptr)
 		}
 	}
 }
+
+#endif // N8_VOCODER

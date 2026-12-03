@@ -27,6 +27,9 @@
  */
 
 #include "dmr_codec/codec.h"
+#if defined(N8_VOCODER)
+#include "n8vocoder.h"
+#endif
 #include "functions/voicePrompts.h"
 #include <string.h>
 
@@ -728,9 +731,11 @@ static const uint8_t ambebuffer_encode_init_RLE32[] = {
 		0x27, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0c
 };
 
+#if !defined(N8_VOCODER)
 uint8_t ambebuffer_decode[CODEC_DECODE_CONFIG_DATA_LENGTH];
 uint8_t ambebuffer_encode[CODEC_ENCODE_CONFIG_DATA_LENGTH];
 uint8_t ambebuffer_encode_ecc[CODEC_ECC_CONFIG_DATA_LENGTH];
+#endif
 
 
 static const uint32_t CREATOR_DATA_ARRAY[12] = { 0x063A, 0x031D, 0x07B4, 0x03DA, 0x01ED, 0x06CC, 0x0366, 0x01B3, 0x06E3, 0x054B, 0x049F, 0x0475};
@@ -1225,12 +1230,19 @@ static void codecRLE32_Decode(uint8_t *dest, const uint8_t *src, int len)
 
 void codecInitInternalBuffers(void)
 {
+#if defined(N8_VOCODER)
+	// N8-Vocoder (Laborbau): kein Spender-Codec; Encoder/Decoder starten beim naechsten Aufruf neu.
+	n8v_reset();
+	return;
+#endif
+#if !defined(N8_VOCODER)
 	memcpy(ambebuffer_decode, ambebuffer_decode_init, 0x07ec);
 	// 8 bits:  ~44 PITCounters, 1388 bytes, 694 pairs
 	// 16 bits: ~21 PITCounters, 501 bytes,  167 pairs
 	// 32 bits: ~11 PITCounters, 650 bytes,  130 pairs
 	codecRLE32_Decode(ambebuffer_encode, ambebuffer_encode_init_RLE32, 0x2000); // memcpy(ambebuffer_encode, ambebuffer_encode_init, 0x2000);
 	memcpy(ambebuffer_encode_ecc, ambebuffer_encode_ecc_init, 0x0100);
+#endif
 }
 
 void codecInit(bool fromVoicePrompts)
@@ -1247,6 +1259,9 @@ void codecInit(bool fromVoicePrompts)
 
 bool codecIsAvailable(void)
 {
+#if defined(N8_VOCODER)
+	return true;// N8-Vocoder ist eingebaut
+#endif
 	uint32_t *p1 = (uint32_t *)CODEC_LOCATION_1;
 	uint32_t *p2 = (uint32_t *)CODEC_LOCATION_2;
 

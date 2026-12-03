@@ -53,6 +53,16 @@ $(wildcard ../source/usb/*.c)               \
 $(wildcard ../source/user_interface/*.c ) \
 $(wildcard ../lists/*.c)
 
+## N8: VOCODER=n8 baut den N8-Vocoder (GPL-3.0, firmware/n8-vocoder) statt des Spender-Codecs ein.
+## Nur fuer selbst gebaute Firmware: GPL-3.0 und die OpenGD77-Lizenz (nicht kommerziell) vertragen sich nicht,
+## so ein Image darf nicht weitergegeben werden. Standard bleibt VOCODER=ambe (Spender-Codec, Nullen als Platzhalter).
+VOCODER ?= ambe
+ifeq ("$(VOCODER)","n8")
+N8V_DIR := ../../n8-vocoder
+N8V_SRC := $(wildcard $(N8V_DIR)/src/*.cc)
+SRC := $(filter-out ../source/dmr_codec/codec_bin.S,$(SRC))
+endif
+
 OZERO_SOURCES := \
 ../drivers/fsl_dspi.c                                   \
 ../source/SeggerRTT/RTT/SEGGER_RTT.c                    \
@@ -195,6 +205,11 @@ else
 endif
 
 
+ifeq ("$(VOCODER)","n8")
+    DEFINES += -DN8_VOCODER -I../../n8-vocoder/include
+    LINKERSCRIPT = ../linkerscripts/firmware_newlib_n8v.ld
+endif
+
 ifeq ("$(VERBOSE)","1")
 Q := 
 ECHO := @true
@@ -209,6 +224,9 @@ BUILD_DIR ?= ./bin
 ## Replaces both "foo.cpp"-->"foo.o" and "foo.c"-->"foo.o"
 OBJ := $(addprefix $(BUILD_DIR)/,  $(addsuffix .o, $(basename $(ALL_SRC))))
 OZERO_OBJECTS := $(addprefix $(BUILD_DIR)/,  $(addsuffix .o, $(basename $(OZERO_SOURCES))))
+## N8-Vocoder-Objekte liegen im Build-Ordner unter n8v/
+N8V_OBJ := $(patsubst $(N8V_DIR)/src/%.cc,$(BUILD_DIR)/n8v/%.o,$(N8V_SRC))
+OBJ += $(N8V_OBJ)
 
 CFLAGS   := $(ALL_INC) -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb $(CONFIGS) \
             $(DEFINES) $(EXCEPT) -c
@@ -223,6 +241,12 @@ DFLAGS   := -MMD -MP
 LINK_LIBS := $(LIBS)
 
 CC  := arm-none-eabi-gcc
+CXX := arm-none-eabi-g++
+## N8-Vocoder: C++17 ohne Ausnahmen/RTTI, auf Geschwindigkeit (O2) uebersetzt
+CXXFLAGS := $(ALL_INC) -I../../n8-vocoder/include -I../../n8-vocoder/src -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb $(TARGET) \
+            -g3 -ffunction-sections -fdata-sections -fno-common -std=c++17 -fno-exceptions -fno-rtti \
+            -fno-threadsafe-statics -fno-tree-loop-distribute-patterns -O2 -w \
+            -DN8V_MK22 -DN8_FIT_DECIMATE=16 -c
 AS  := arm-none-eabi-as
 CP  := arm-none-eabi-objcopy
 SZ  := arm-none-eabi-size
@@ -273,6 +297,11 @@ $(BUILD_DIR)/%.o: %.s
 	$(Q)$(MKDIR_P) $(dir $@)
 	$(ECHO) "[AS ] $<"
 	$(Q)$(AS)  $(AFLAGS) $< -o $@
+
+$(BUILD_DIR)/n8v/%.o : $(N8V_DIR)/src/%.cc
+	$(Q)$(MKDIR_P) $(dir $@)
+	$(ECHO) "[CXX] $<"
+	$(Q)$(CXX) $(DFLAGS) $(CXXFLAGS) $< -o $@
 
 $(BUILD_DIR)/%.o : %.c
 	$(Q)$(MKDIR_P) $(dir $@)
