@@ -1,0 +1,84 @@
+# N8-DMR-RTX – die eigene N8-Firmware
+
+N8-DMR-RTX ist eine neue Firmware für die MK22-Funkgeräte (GD-77, DM-1801 und später GD-77S, DM-1801A, RD-5R),
+gebaut auf [OpenRTX](https://github.com/OpenRTX/OpenRTX) und komplett unter **GPL-3.0**. Sie enthält **keinen
+OpenGD77-Code**. Dadurch kann sie den freien **N8-Vocoder** (GPL-3.0) als DMR-Sprachcodec mitbringen und ohne
+Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
+
+> [!WARNING]
+> **Vorschau.** Version 0.1 kann FM, aber **noch kein DMR**. DMR mit dem N8-Vocoder folgt in den nächsten Etappen.
+> Bisher nur im Emulator getestet, noch nicht auf echter Hardware.
+
+![Start und S-Meter](../docs/screenshots/n8-dmr-rtx-demo.gif)
+
+## Was schon drin ist (0.1)
+
+- **N8-Design:** animierte Startgrafik (Mondsichel und N8, Abtastkante, Balken), N8-Akzentfarbe auf Farbdisplays,
+  „N8 DMR-RTX“ im Über-Menü.
+- **Deutsche Bedienung:** alle Menüs und Meldungen auf Deutsch. Sprachansagen funktionieren weiter.
+- **Flüssiges S-Meter:** ca. 30 Bilder pro Sekunde, stufenlose Skala statt ganzer S-Stufen, gedämpft wie ein
+  Zeigerinstrument (schnell rauf, weich runter) und mit Spitzenwert-Marke, die kurz stehen bleibt.
+- **Freifunk-Sperre:** Empfangen geht überall. Auf PMR446 (16 Kanäle, FM und DMR) und Freenet (6 Kanäle, nur FM)
+  wird nur auf den zugelassenen Kanälen, nur mit 12,5 kHz und höchstens 500 mW gesendet. Unter
+  *Einstellungen › Funk › Freifunk* lässt sich der Freifunk-Modus einschalten: dann wird außerhalb dieser Kanäle gar
+  nicht gesendet.
+
+## Fahrplan
+
+| Etappe | Inhalt | Stand |
+|---|---|---|
+| 1 | Fundament: OpenRTX-Basis, N8-Design, deutsche Menüs, S-Meter, Freifunk, CI | **fertig (0.1)** |
+| 2 | Weitere Geräte: DM-1801A, RD-5R, GD-77S (ohne Display, mit Sprachansagen) | geplant |
+| 3 | DMR-Empfang: HR-C6000 im DMR-Modus, Zeitschlitze, Color Code, Rufzeichenanzeige, N8-Vocoder-Decoder | geplant |
+| 4 | DMR-Senden: N8-Vocoder-Encoder, TG- und Privatrufe, Freifunk-Sperre für DMR | geplant |
+| 5 | Kompakter Codeplug (weniger TG-/Kontaktplätze) und volle CPS-Unterstützung | geplant |
+| 6 | STM32-Geräte (MD-UV380/390, MD-9600, DM-1701) mit demselben DMR | geplant |
+
+Der DMR-Teil wird nach der öffentlichen ETSI-Norm TS 102 361 und den Datenblättern der Chips neu geschrieben.
+
+## Speicher (GD-77, Version 0.1)
+
+| | belegt | frei |
+|---|---|---|
+| Flash | 185 KB von 494 KB | 309 KB |
+| RAM (statisch) | 8 KB von 128 KB | Rest für Threads und Puffer |
+
+Der N8-Vocoder braucht etwa 103 KB Flash und 48 KB RAM (Zustand, Encoder-Historie, eigener Stack). Er passt also
+mit Luft für den DMR-Protokollstapel. Damit es auch mit DMR-ID-Datenbank passt, bekommt der Codeplug in Etappe 5
+weniger Talkgroup- und Kontaktplätze als OpenGD77.
+
+## Bauen
+
+```sh
+# Firmware (im OpenRTX-Container, braucht arm-miosix-eabi-gcc und meson)
+docker run --rm -v "$PWD":/w -w /w ghcr.io/openrtx/openrtx-devcontainer:latest firmware/build-n8-dmr-rtx.sh all
+
+firmware/build-n8-dmr-rtx.sh test       # Host-Tests (gcc)
+firmware/build-n8-dmr-rtx.sh check      # Herkunftsprüfung: keine OpenGD77-Kennungen im Quellcode
+firmware/build-n8-dmr-rtx.sh emulator   # Linux-Emulator 128x64 (SDL2, libcodec2)
+```
+
+Ergebnis: `dist/firmware/N8-DMR-RTX-GD77.bin` und `N8-DMR-RTX-DM1801.bin`.
+
+## Flashen
+
+Mit dem N8-CPS wie jede andere Firmware: Gerät in den Bootloader-Modus bringen, `N8-DMR-RTX-<Gerät>.bin` wählen,
+flashen. Eine offizielle Firmware als Codec-Spender ist **nicht nötig**. Auf der Kommandozeile:
+
+```sh
+n8gd77 flash N8-DMR-RTX-GD77.bin -r GD77
+n8gd77 sgl N8-DMR-RTX-GD77.bin -r GD77 -o N8-DMR-RTX-GD77.sgl   # für den Hersteller-Updater
+```
+
+Zurück zu OpenGD77 oder zur Hersteller-Firmware geht jederzeit über den Bootloader. Der OpenGD77-Codeplug wird von
+N8-DMR-RTX gelesen, aber noch nicht vollständig genutzt.
+
+## Herkunft und Lizenz
+
+- Grundlage: OpenRTX, Commit `95f7c42` vom 02.12.2026, GPL-3.0-or-later. Die Herkunft ist in der Git-Historie
+  nachvollziehbar (erster Commit = unveränderter Import).
+- Eigene N8-Teile liegen unter `openrtx/src/n8/` und `openrtx/include/n8/` (GPL-3.0-or-later), kleine Anpassungen im
+  OpenRTX-Code sind mit `N8:` kommentiert.
+- Aus der OpenRTX-Kopie entfernt: die Hilfsskripte `bin2sgl.py` und `gd-77_firmware_loader.py`, die von
+  OpenGD77-Autoren stammen. Verschlüsseln und Flashen übernimmt der N8-CPS.
+- Die CI prüft bei jedem Build, dass keine OpenGD77-Urheberkennungen in den Quellen stehen.

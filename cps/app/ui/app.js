@@ -592,6 +592,8 @@ $('btn-pick-fw').addEventListener('click', () => run(async () => {
   state.fwFile = f; setFile('fw-file', f);
   const r = /GD77s/i.test(f) ? 'GD77S' : /GD77/i.test(f) ? 'GD77' : /DM1801/i.test(f) ? 'DM1801' : /RD5R/i.test(f) ? 'RD5R' : null;
   if (r) $('radio').value = r;
+  // Die eigene N8-Firmware bringt den freien N8-Vocoder mit und braucht keinen Hersteller-Codec
+  if (/N8-DMR-RTX/i.test(f)) { state.offFile = null; $('off-file').textContent = 'nicht nötig – N8-DMR-RTX braucht keinen Codec'; }
 }));
 
 $('btn-pick-off').addEventListener('click', () => run(async () => {

@@ -15,6 +15,13 @@ OpenGD77-Firmware und ein plattformübergreifender CPS im N8-Design – ein Proj
 | Baofeng RD-5R / DM-5R Tier 2 | OpenGD77 (MK22) | baut in CI |
 | GD-77, GD-77S, DM-1801, DM-1801A, RD-5R | **N8-OpenGD77-NEXT** – OpenGD77 Stand 2023 (experimentell) | baut in CI |
 | TYT MD-UV380/390, MD-9600, MD-380/390, Baofeng DM-1701 | OpenRTX v0.4.5 (FM + M17, **kein DMR**) | baut in CI |
+| GD-77, DM-1801 | **N8-DMR-RTX** – eigene N8-Firmware (GPL-3.0, ohne OpenGD77-Code), Vorschau mit FM | baut in CI |
+
+**Neu: N8-DMR-RTX.** Die eigene N8-Firmware auf OpenRTX-Basis kommt ohne OpenGD77-Code und ohne Hersteller-Codec aus
+und bekommt den freien N8-Vocoder für DMR. Version 0.1 bringt Startgrafik im N8-Design, deutsche Menüs, ein flüssiges
+S-Meter und die Freifunk-Sperre, DMR folgt. Details: [firmware/N8-DMR-RTX.md](firmware/N8-DMR-RTX.md).
+
+![N8-DMR-RTX](docs/screenshots/n8-dmr-rtx-demo.gif)
 
 Der öffentlich verfügbare OpenGD77-Quellcode deckt nur die MK22-Geräte ab. Die STM32-Varianten
 von OpenGD77 wurden nie als Quellcode veröffentlicht (siehe [UPSTREAM.md](UPSTREAM.md)), deshalb
@@ -44,6 +51,8 @@ Fertige Firmware und den N8-CPS für Windows, macOS und Linux (x64/arm64) gibt e
 firmware/opengd77/   OpenGD77-Quellcode (GPLv2), Stand open-ham/OpenGD77 @ b843c1f
 firmware/opengd77-next/  OpenGD77 Stand 2023 (BSD-3 + nicht kommerziell), larsks/OpenGD77 @ 032641d
 firmware/openrtx/    OpenRTX (GPLv3) als Submodul, v0.4.5
+firmware/n8-dmr-rtx/ N8-DMR-RTX: eigene N8-Firmware (GPLv3) auf OpenRTX-Basis
+firmware/build-n8-dmr-rtx.sh  Build, Tests und Herkunftsprüfung für N8-DMR-RTX
 firmware/build.sh    Build-Skript für alle MK22-Geräte
 firmware/build-openrtx.sh  Build für die STM32-Geräte
 cps/                 N8-CPS (Rust/Tauri, SQLite)

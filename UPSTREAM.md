@@ -27,6 +27,15 @@
   nach `.bss` statt `.data`, eigener Ersatz für `atof`, Typfehler in `satellite.h`, Piepton-Warteschleife.
 - Codec-Spender ist die offizielle GD-77-Firmware 4.3.6, siehe [docs/CODEC.md](docs/CODEC.md).
 
+## N8-DMR-RTX
+
+- Quelle: <https://github.com/OpenRTX/OpenRTX>, Commit `95f7c42` (02.12.2026), Ordner `firmware/n8-dmr-rtx/`.
+- Lizenz: GPL-3.0-or-later (einzelne Teile unter anderen freien Lizenzen, siehe `firmware/n8-dmr-rtx/LICENSES`).
+- Enthält **keinen OpenGD77-Code**. Die beiden OpenRTX-Hilfsskripte von OpenGD77-Autoren (`bin2sgl.py`,
+  `gd-77_firmware_loader.py`) wurden entfernt. Die CI prüft das bei jedem Build.
+- N8-Änderungen: `openrtx/src/n8/`, `openrtx/include/n8/`, deutsche Texte, mit `N8:` markierte Stellen.
+  Details: [firmware/N8-DMR-RTX.md](firmware/N8-DMR-RTX.md).
+
 ## AMBE-Codec
 
 Der DMR-Sprachcodec ist Teil der offiziellen Radioddity-Firmware und urheberrechtlich geschützt.

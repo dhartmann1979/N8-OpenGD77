@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.4.0
+
+### Neu: N8-DMR-RTX, die eigene N8-Firmware (Vorschau)
+- **Ohne OpenGD77-Code und ohne Hersteller-Codec:** neue Firmware auf Basis von OpenRTX (GPL-3.0) für **GD-77 und
+  DM-1801**. Sie kann damit später den freien **N8-Vocoder** für DMR mitbringen und frei verteilt werden.
+- **Startgrafik im N8-Design:** Mondsichel und N8 bauen sich mit Abtastkante auf, darunter ein Balken und das Rufzeichen.
+- **Flüssiges S-Meter:** ca. 30 Bilder pro Sekunde, stufenlos statt ganzer S-Stufen, gedämpft wie ein Zeigerinstrument
+  und mit Spitzenwert-Marke.
+- **Deutsche Menüs**, Sprachansagen funktionieren weiter.
+- **Freifunk-Sperre** neu geschrieben: PMR446 (FM und DMR) und Freenet (nur FM) nur auf den zugelassenen Kanälen, mit
+  12,5 kHz und höchstens 500 mW. Freifunk-Modus unter *Einstellungen › Funk › Freifunk*.
+- **Vorschau: nur FM, noch kein DMR.** Bisher nur im Emulator getestet. Die bisherigen N8-OpenGD77-Firmwares bleiben
+  unverändert im Release.
+- Speicher auf dem GD-77: 185 KB von 494 KB Flash belegt, Platz für Vocoder und DMR ist da.
+- CI baut die Firmware, testet die Freifunk-Sperre und prüft, dass kein OpenGD77-Code enthalten ist.
+
+### N8-CPS
+- Flasht N8-DMR-RTX-Images ohne offizielle Firmware als Codec-Spender und zeigt das beim Auswählen an.
+
+
 ## v0.3.1
 
 ### N8-CPS: Listen und Bänder direkt im Codeplug-Editor

@@ -11,7 +11,8 @@ die Ziffern im Text gehören dazu.
 [4 Kanäle](#4-kanäle) · [5 Zonen](#5-zonen) · [6 Kontakte und RX-Gruppen](#6-kontakte-und-rx-gruppen) ·
 [7 DMR-IDs und Listen](#7-dmr-ids-und-listen) · [8 Freifunk-Modus](#8-freifunk-modus) · [9 Codeplug schreiben](#9-codeplug-schreiben) ·
 [10 Bootloader-Modus](#10-bootloader-modus) · [11 Firmware flashen](#11-firmware-flashen) · [12 Kommandozeile](#12-kommandozeile-n8gd77) ·
-[13 TYT- und DM-1701-Geräte (OpenRTX)](#13-tyt--und-dm-1701-geräte-openrtx) · [Fehlerbehebung](#fehlerbehebung)
+[13 TYT- und DM-1701-Geräte (OpenRTX)](#13-tyt--und-dm-1701-geräte-openrtx) · [14 N8-DMR-RTX](#14-n8-dmr-rtx-eigene-n8-firmware-vorschau) ·
+[Fehlerbehebung](#fehlerbehebung)
 
 ---
 
@@ -216,6 +217,28 @@ Flashen bis zur direkten Unterstützung im CPS mit dem Hersteller-Updater oder m
 [`radio_tool`](https://github.com/v0l/radio_tool): `radio_tool -d 0 -f -i N8-OpenRTX-MD-UV380-390.wrapped.bin`.
 Mehr in [firmware/OPENRTX.md](../../../firmware/OPENRTX.md).
 
+## 14. N8-DMR-RTX (eigene N8-Firmware, Vorschau)
+
+![N8-DMR-RTX: Start und S-Meter](../../screenshots/n8-dmr-rtx-demo.gif)
+
+**N8-DMR-RTX** ist die neue, eigene Firmware für GD-77 und DM-1801. Sie basiert auf OpenRTX, enthält keinen
+OpenGD77-Code und braucht **keinen Hersteller-Codec**. Für DMR bekommt sie später den freien N8-Vocoder.
+Die Vorschau 0.1 kann **nur FM**. Wer DMR braucht, bleibt vorerst bei N8-OpenGD77.
+
+**Flashen:** wie in [11](#11-firmware-flashen), nur ohne offizielle Firmware. `N8-DMR-RTX-GD77.bin` bzw.
+`N8-DMR-RTX-DM1801.bin` aus dem Release wählen, der CPS zeigt bei *② GD-77 .sgl* „nicht nötig“ an, dann
+**③ Firmware flashen**. Zurück zu OpenGD77 geht jederzeit genauso.
+
+| | |
+|---|---|
+| ![Startbild](../../screenshots/n8-dmr-rtx-start.png) | **Startgrafik:** Mondsichel und N8 bauen sich mit einer Abtastkante auf, darunter läuft ein Balken, unten steht dein Rufzeichen. |
+| ![S-Meter](../../screenshots/n8-dmr-rtx-smeter.png) | **S-Meter:** läuft stufenlos mit ca. 30 Bildern pro Sekunde, steigt schnell und fällt weich. Der senkrechte Strich ist der Spitzenwert der letzten gut 1 Sekunde. |
+| ![Menü](../../screenshots/n8-dmr-rtx-menue.png) | **Menü:** mit der grünen Menütaste öffnen, mit ▲/▼ wählen, mit der Menütaste bestätigen, mit der roten Taste zurück. Alles auf Deutsch. |
+| ![Freifunk](../../screenshots/n8-dmr-rtx-freifunk.png) | **Freifunk:** *Einstellungen › Funk › Freifunk*, mit ◄/► umschalten. **AN** = nur auf PMR446- und Freenet-Kanälen senden. Die Kanal-, Bandbreiten- und 500-mW-Grenzen in diesen Bändern gelten immer. |
+| ![Info](../../screenshots/n8-dmr-rtx-info.png) | **Info:** zeigt die Version (z. B. *N8 0.1.0-…*), Akkuspannung und den Empfangspegel in dBm. |
+
+Mehr Technik, Speicherbedarf und den Fahrplan bis DMR gibt es in [firmware/N8-DMR-RTX.md](../../../firmware/N8-DMR-RTX.md).
+
 ## Fehlerbehebung
 
 | Meldung / Problem | Lösung |
@@ -226,6 +249,7 @@ Mehr in [firmware/OPENRTX.md](../../../firmware/OPENRTX.md).
 | *Codec-Bereiche im Image sind nicht leer* | Die gewählte Datei ist keine `-nocodec.bin` aus dem Release, sondern schon gepatcht – dann ohne offizielle Firmware flashen. |
 | *Geräte meldet Fehler bei Befehl 'W'* | Codeplug-Datei passt nicht oder das Gerät hat keine OpenGD77-Firmware. Erst lesen, dann die gelesene Datei schreiben. |
 | *Kanal sendet nicht* (Anzeige „Nur RX“) | Freifunk-Regeln: Kanal liegt außerhalb der erlaubten Freifunk-Kanäle oder der Freifunk-Modus ist an, siehe [8](#8-freifunk-modus). |
+| N8-DMR-RTX: *kein DMR* | Die Vorschau kann nur FM. DMR mit dem N8-Vocoder kommt in einer der nächsten Versionen. |
 | *Listen aktualisieren: Fehler* | Internetverbindung prüfen; die übrigen Listen werden trotzdem geladen. |
 | macOS: „App ist beschädigt“ | Im Terminal `xattr -cr "/Applications/N8 OpenGD77 CPS.app"` und erneut starten. |
 
