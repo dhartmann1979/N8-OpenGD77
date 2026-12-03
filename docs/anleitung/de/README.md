@@ -68,9 +68,11 @@ Fenster zugeht. Über **Datei öffnen …** und **Speichern unter …** lassen s
 ![Kanäle](bilder/03-kanaele.webp)
 
 - **① Aus Frequenzliste** – fertige Kanäle zum Ankreuzen: PMR446 (FM und DMR für FreeRadioID), Freenet, 2-m- und
-  70-cm-Simplex, DMR-Simplex sowie ISS und APRS. Leistung, Raster und Betriebsart sind schon richtig gesetzt.
-- **② Aus Relaisliste** – Relais und Hotspots von RadioID.net und FreeRadioID suchen (Rufzeichen, Ort, Land oder Netz)
-  und als Kanal übernehmen. Ablage und Colorcode kommen aus der Liste. Die Liste wird unter [7](#7-dmr-ids-und-listen) geladen.
+  70-cm-Simplex, DMR-Simplex, das komplette 2-m- und 70-cm-Relaisraster (FM und DMR, mit Ablage), Satelliten (ISS,
+  SO-50, AO-91, PO-101) und APRS sowie deine eigenen Listen. Leistung, Raster und Betriebsart sind schon richtig gesetzt.
+- **② Aus Relaisliste** – analoge (FM) und digitale (DMR) Relais suchen, nach Rufzeichen, Ort, Land oder Netz oder im
+  Umkreis um deinen Locator, und als Kanal übernehmen. Ablage, CTCSS-Ton und Colorcode kommen aus der Liste. Die Listen
+  werden unter [7](#7-dmr-ids-und-listen) geladen.
 - **③ Aus Bandplan** – je gewähltem Band einen Kanal am Bandanfang anlegen; die genaue Frequenz stellst du danach im
   Kanal-Editor ein. Reine Empfangsbereiche werden automatisch „nur Empfang“.
 - **④ Neuer Kanal** legt einen leeren Kanal an.
@@ -84,8 +86,29 @@ Mit **③ zusätzlich als Zone anlegen** landen die Kanäle gleich in einer neue
 
 ![Aus Relaisliste](bilder/13-relaisliste.webp)
 
-In der Relaisliste **①** das Band wählen (2 m, 70 cm oder alle) und **②** nach Rufzeichen, Ort, Land oder Netz suchen.
-Mit **③** wird aus den Treffern gleich eine Zone (Name = Suchbegriff oder Band), **④** übernimmt sie.
+In der Relaisliste **①** das Band wählen, **②** FM, DMR oder beides und **③** den Umkreis um deinen Locator (25 bis
+200 km oder überall). Die Treffer sind nach Entfernung sortiert; ins Suchfeld passen Rufzeichen, Ort, Land oder Netz.
+Mit **④** wird aus den Treffern gleich eine Zone, **⑤** übernimmt sie. FM-Relais bekommen ihren CTCSS-Ton als Sendeton.
+
+### Kanalliste bearbeiten
+
+![Mehrfachauswahl](bilder/15-mehrfachauswahl.webp)
+
+Über der Tabelle filterst du nach **① Betriebsart** (FM oder DMR) und **② Band**; ein Klick auf eine Spaltenüberschrift
+sortiert. Mit den Kästchen links markierst du Kanäle (Umschalt-Klick markiert einen Bereich, Strg-Klick einzelne). Für
+alle markierten Kanäle gleichzeitig **③**: Leistung, Betriebsart, Zeitschlitz, Colorcode und „nur Empfang“ setzen, in eine
+Zone legen, duplizieren, löschen oder **als eigene Liste** speichern (Name aus dem Feld unter *Listen & IDs › Eigene
+Frequenzlisten*, sonst „Auswahl“ mit Datum). **Neu nummerieren** unten rechts schließt Lücken, Zonen werden angepasst.
+
+**④ Austausch …**
+
+- **Kanäle als CSV exportieren** – Tabelle für Excel/LibreOffice (Semikolon, deutsche Spaltennamen).
+- **Kanäle aus CSV einlesen** – liest die eigene CSV und auch fremde Listen, z. B. aus CHIRP oder einer Relaisliste: Spalten
+  wie *Name, Frequency/RX, TX oder Offset, Mode, Tone* werden erkannt. Was nicht passt, meldet der CPS.
+- **Codeplug für qdmr (RT3S, MD-UV380, AnyTone …)** – schreibt eine qdmr-Datei (`.yaml`). Damit kommen dieselben Kanäle,
+  Zonen und Kontakte mit [qdmr](https://dm3mat.darc.de/qdmr/) auf Geräte mit Herstellerfirmware, etwa das **Retevis RT3S**.
+  Freifunk-Kanäle (PMR446, Freenet) stehen dort immer auf „nur Empfang“, weil die Herstellerfirmware 500 mW nicht
+  garantieren kann. Mit der N8-Firmware auf dem RT3S kommt der direkte Codeplug später.
 
 ![Kanal bearbeiten](bilder/04-kanal-bearbeiten.webp)
 
@@ -123,7 +146,8 @@ Unter **RX-Gruppen** fasst man Talkgroups zusammen, die ein DMR-Kanal gleichzeit
 |---|---|
 | DMR-IDs (Amateurfunk) | RadioID.net |
 | DMR-IDs (FreeRadioID, inkl. Amateurfunk-IDs) | FreeRadioID.net |
-| Relais und Hotspots | RadioID.net und FreeRadioID (N8schicht-Liste) |
+| DMR-Relais und Hotspots | RadioID.net und FreeRadioID (N8schicht-Liste) |
+| FM- und DMR-Relais in Deutschland | repeatermap.de (nur mit eigenem API-Schlüssel) |
 | Talkgroups | FreeRadioID (N8schicht-Liste) |
 
 Alles landet in der lokalen Datenbank und steht danach auch ohne Internet bereit.
@@ -132,6 +156,21 @@ Alles landet in der lokalen Datenbank und steht danach auch ohne Internet bereit
 Rufzeichen (etwa 21.800 Einträge) zeigt. Passen nicht alle IDs hinein, werden die bevorzugten ID-Anfänge zuerst genommen
 (voreingestellt: Deutschland, Österreich, Schweiz). **③ DMR-IDs schreiben** überträgt die Liste; das Gerät startet danach
 neu und zeigt bei jedem Durchgang Rufzeichen und Namen.
+
+### Relaislisten und eigene Listen
+
+![Relais- und eigene Listen](bilder/16-relais-und-eigene-listen.webp)
+
+- **① Locator** (z. B. `JO62QM`) – dein Standort für die Umkreissuche in der Relaisliste.
+- **② API-Schlüssel repeatermap.de** – analoge Relais gibt es nicht als freie Liste. repeatermap.de liefert FM- und
+  DMR-Relais für Deutschland mit CTCSS und Standort; den Schlüssel bekommst du beim Betreiber der Seite. Danach lädt
+  **Jetzt aktualisieren** diese Liste mit.
+- **③** zeigt, welche Relaislisten in der Datenbank sind, ✕ entfernt eine.
+- **④ CSV einlesen** – eigene Relaislisten, z. B. vom Distrikt oder OV. Erkannt werden Spalten wie *Rufzeichen, Ausgabe,
+  Eingabe oder Ablage, CTCSS, Art, Ort, Locator oder Breite/Länge*. C4FM-, D-Star- und andere Relais, die das Gerät
+  nicht kann, werden übersprungen.
+- **⑤ Eigene Frequenzlisten** – aus markierten Kanälen oder einer CSV. Sie erscheinen unter *Aus Frequenzliste* als
+  „Eigene: …“.
 
 Darunter steht der **Bandplan** für 2 m, 70 cm und die lizenzfreien Bänder mit dem Hinweis, wo gesendet werden darf.
 

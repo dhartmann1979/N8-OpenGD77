@@ -56,6 +56,14 @@ Er ist weder im Repository noch in Releases enthalten. Siehe [docs/CODEC.md](doc
   GPL-2.0-or-later ist, werden die ausgelieferten CPS-Programme als Ganzes unter **GPL-3.0** weitergegeben.
 - Es wird nur Firmware übertragen, die der Nutzer selbst auswählt; Hersteller-Firmware ist nicht enthalten.
 
+### Relaislisten und Austausch
+
+- repeatermap.de: FM- und DMR-Relais über deren API (`/api/v1/repeaters.php`, Kopfzeile `X-API-Token`), nur mit dem eigenen Schlüssel des Nutzers; die
+  Daten werden nur lokal gespeichert und nicht mit dem CPS verteilt.
+- qdmr-Export: das YAML-Codeplugformat von [qdmr](https://github.com/hmatuschek/qdmr) (Hannes Matuschek DM3MAT,
+  GPL-3.0) als Dateiformat; es wird kein qdmr-Code verwendet.
+- Relaisraster 2 m/70 cm nach IARU-Region-1-Bandplan.
+
 ### Allgemein
 
 Der Upstream-CPS (OpenGD77CPS) trägt keine Lizenz und basiert auf dekompiliertem Code des

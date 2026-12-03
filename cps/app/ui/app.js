@@ -18,7 +18,8 @@ function setFile(id, path) {
 }
 window.n8SetFile = setFile;
 
-const state = { fwFile: null, offFile: null, busy: false, view: null, zone: 0, group: 0, presets: [], bands: [], editing: null };
+const state = { fwFile: null, offFile: null, busy: false, view: null, zone: 0, group: 0, presets: [], bands: [], editing: null,
+  sel: new Set(), sort: { key: 'number', dir: 1 }, settings: { locator: '', repeatermap_token: '' } };
 const cp = () => state.view.codeplug;
 
 function toast(text, kind = 'ok') {
@@ -112,22 +113,168 @@ function toneText(c) {
 
 function powerText(p) { return p === 0 ? 'Grundeinst.' : state.view.power_levels[p - 1]; }
 
-function renderChannels() {
+function bandGroup(hz) { const b = bandOf(hz); return b ? b.name.split(':')[0].trim() : ''; }
+
+function visibleChannels() {
   const q = $('ch-filter').value.trim().toLowerCase();
-  const rows = cp().channels.filter((c) => !q || c.name.toLowerCase().includes(q) || mhz(c.rx_hz).includes(q));
+  const mode = $('ch-mode-filter').value;
+  const band = $('ch-band-filter').value;
+  const { key, dir } = state.sort;
+  const val = (c) => (key === 'band' ? bandGroup(c.rx_hz) : key === 'name' ? c.name.toLowerCase() : c[key]);
+  return cp().channels
+    .filter((c) => (!q || c.name.toLowerCase().includes(q) || mhz(c.rx_hz).includes(q) || mhz(c.tx_hz).includes(q))
+      && (!mode || c.mode === mode) && (!band || bandGroup(c.rx_hz) === band))
+    .sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : a.number - b.number) * dir; });
+}
+
+function renderChannels() {
+  const rows = visibleChannels();
+  const known = new Set(cp().channels.map((c) => c.number));
+  state.sel.forEach((n) => { if (!known.has(n)) state.sel.delete(n); });
+  // Bandfilter mit den Baendern, die im Codeplug vorkommen
+  const bf = $('ch-band-filter'); const cur = bf.value;
+  const groups = [...new Set(cp().channels.map((c) => bandGroup(c.rx_hz) || ''))].filter(Boolean).sort();
+  bf.innerHTML = '<option value="">Alle Bänder</option>' + groups.map((g) => `<option>${esc(g)}</option>`).join('');
+  bf.value = groups.includes(cur) ? cur : '';
   $('ch-table').tBodies[0].innerHTML = rows.map((c) => {
     const notes = state.view.notes[c.number] || [];
     const hint = c.rx_only ? '<span class="tag">nur RX</span>' : '';
-    return `<tr data-n="${c.number}" class="${notes.length ? 'warn' : ''}"><td>${c.number}</td><td>${esc(c.name)}</td>
-      <td class="num">${mhz(c.rx_hz)}</td><td class="num">${mhz(c.tx_hz)}</td><td class="dim">${esc(bandOf(c.rx_hz)?.name || '')}</td><td>${c.mode.toUpperCase()}</td>
+    return `<tr data-n="${c.number}" class="${notes.length ? 'warn' : ''} ${state.sel.has(c.number) ? 'picked' : ''}"><td class="sel"><input type="checkbox" data-n="${c.number}" ${state.sel.has(c.number) ? 'checked' : ''}></td><td>${c.number}</td><td>${esc(c.name)}</td>
+      <td class="num">${mhz(c.rx_hz)}</td><td class="num">${mhz(c.tx_hz)}</td><td class="dim">${esc(bandOf(c.rx_hz)?.name || '')}</td><td><span class="tag ${c.mode}">${c.mode.toUpperCase()}</span></td>
       <td>${esc(powerText(c.power))}</td><td>${esc(toneText(c))}</td><td>${hint}${notes.map((n) => `<div class="small">${esc(n)}</div>`).join('')}</td></tr>`;
   }).join('');
+  document.querySelectorAll('#ch-table th[data-sort]').forEach((th) => {
+    th.classList.toggle('asc', th.dataset.sort === state.sort.key && state.sort.dir > 0);
+    th.classList.toggle('desc', th.dataset.sort === state.sort.key && state.sort.dir < 0);
+  });
+  $('ch-all').checked = rows.length > 0 && rows.every((c) => state.sel.has(c.number));
+  $('ch-count').textContent = `${rows.length} von ${cp().channels.length} Kanälen · ${1024 - cp().channels.length} frei`;
   $('ch-empty').classList.toggle('hidden', cp().channels.length > 0);
+  renderBulk();
 }
+
+function renderBulk() {
+  const n = state.sel.size;
+  $('ch-bulk').classList.toggle('hidden', n === 0);
+  $('ch-sel-count').textContent = `${n} ausgewählt`;
+  $('bulk-power').innerHTML = '<option value="">Leistung …</option><option value="0">Grundeinstellung</option>'
+    + state.view.power_levels.map((p, i) => `<option value="${i + 1}">${p}</option>`).join('');
+  $('bulk-cc').innerHTML = '<option value="">Color Code …</option>' + [...Array(16).keys()].map((i) => `<option value="${i}">CC ${i}</option>`).join('');
+  $('bulk-zone').innerHTML = '<option value="">In Zone …</option>' + cp().zones.map((z, i) => `<option value="${i}">${esc(z.name)}</option>`).join('')
+    + '<option value="new">Neue Zone …</option>';
+}
+
+function selected() { return cp().channels.filter((c) => state.sel.has(c.number)); }
+
 $('ch-filter').addEventListener('input', renderChannels);
+$('ch-mode-filter').addEventListener('change', renderChannels);
+$('ch-band-filter').addEventListener('change', renderChannels);
+document.querySelectorAll('#ch-table th[data-sort]').forEach((th) => th.addEventListener('click', () => {
+  state.sort = { key: th.dataset.sort, dir: state.sort.key === th.dataset.sort ? -state.sort.dir : 1 };
+  renderChannels();
+}));
+$('ch-all').addEventListener('change', (e) => {
+  visibleChannels().forEach((c) => (e.target.checked ? state.sel.add(c.number) : state.sel.delete(c.number)));
+  renderChannels();
+});
+$('bulk-none').addEventListener('click', () => { state.sel.clear(); renderChannels(); });
+
+// Sammelaenderung: gilt fuer alle markierten Kanaele
+function bulkSet(id, apply) {
+  $(id).addEventListener('change', async (e) => {
+    const v = e.target.value; e.target.value = '';
+    if (v === '' || !state.sel.size) return;
+    await apply(v);
+    changed(true);
+  });
+}
+bulkSet('bulk-power', (v) => selected().forEach((c) => { c.power = +v; }));
+bulkSet('bulk-mode', (v) => selected().forEach((c) => { c.mode = v; }));
+bulkSet('bulk-ts', (v) => selected().forEach((c) => { c.timeslot = +v; }));
+bulkSet('bulk-cc', (v) => selected().forEach((c) => { c.color_code = +v; }));
+bulkSet('bulk-rxonly', (v) => selected().forEach((c) => { c.rx_only = v === '1'; }));
+bulkSet('bulk-zone', async (v) => {
+  let z = cp().zones[+v];
+  if (v === 'new') {
+    if (cp().zones.length >= 68) return toast('Höchstens 68 Zonen', 'bad');
+    z = { name: `Zone ${cp().zones.length + 1}`, channels: [] };
+    cp().zones.push(z);
+  }
+  const add = selected().map((c) => c.number).filter((n) => !z.channels.includes(n));
+  const room = 80 - z.channels.length;
+  z.channels.push(...add.slice(0, room));
+  toast(add.length > room ? `Zone „${z.name}“ ist voll (80), ${add.length - room} nicht aufgenommen` : `${Math.min(add.length, room)} Kanäle in „${z.name}“`, add.length > room ? 'bad' : 'ok');
+});
+$('bulk-dup').addEventListener('click', () => {
+  const copies = selected().map((c) => ({ ...c, name: `${c.name.slice(0, 14)} 2` }));
+  state.sel.clear();
+  addChannels(copies, null);
+});
+$('bulk-del').addEventListener('click', () => run(async () => {
+  const n = state.sel.size;
+  if (!await dialog.confirm(`${n} Kanäle löschen? Sie werden auch aus allen Zonen entfernt.`, { title: 'Kanäle löschen', kind: 'warning' })) return;
+  cp().channels = cp().channels.filter((c) => !state.sel.has(c.number));
+  cp().zones.forEach((z) => { z.channels = z.channels.filter((x) => !state.sel.has(x)); });
+  state.sel.clear();
+  await changed(true);
+  return `${n} Kanäle gelöscht`;
+}));
+$('bulk-list').addEventListener('click', () => run(async () => {
+  const name = ($('ul-name').value || '').trim() || `Auswahl ${new Date().toISOString().slice(0, 10)}`;
+  const items = selected().map((c, i) => ({ id: i, list: name, name: c.name, rx_hz: c.rx_hz, tx_hz: c.tx_hz, dmr: c.mode === 'dmr',
+    tone: c.tx_tone, rx_only: c.rx_only, note: '' }));
+  state.presets = await invoke('save_user_list', { list: name, items });
+  return `Eigene Liste „${name}“ mit ${items.length} Einträgen gespeichert`;
+}));
+$('btn-ch-renumber').addEventListener('click', () => run(async () => {
+  if (!await dialog.confirm('Alle Kanäle lückenlos ab 1 nummerieren (Reihenfolge bleibt)? Zonen werden angepasst.', { title: 'Neu nummerieren' })) return;
+  const map = new Map();
+  cp().channels.sort((a, b) => a.number - b.number).forEach((c, i) => { map.set(c.number, i + 1); c.number = i + 1; });
+  cp().zones.forEach((z) => { z.channels = z.channels.map((n) => map.get(n)).filter(Boolean); });
+  state.sel.clear();
+  await changed(true);
+  return 'Kanäle neu nummeriert';
+}));
+
+// Austausch: CSV und qdmr
+$('ch-exchange').addEventListener('change', (e) => {
+  const v = e.target.value; e.target.value = '';
+  if (v === 'csv-export') run(async () => {
+    await changed(true);
+    const f = await dialog.save({ defaultPath: `${cp().callsign || 'kanaele'}.csv`, filters: [{ name: 'CSV', extensions: ['csv'] }] });
+    return f ? invoke('export_channels_csv', { file: f }) : null;
+  });
+  if (v === 'csv-import') run(async () => {
+    await changed(true);
+    const f = await dialog.open({ filters: [{ name: 'CSV', extensions: ['csv', 'txt'] }] });
+    if (!f) return;
+    const r = await invoke('read_channels_csv', { file: f });
+    addChannels(r.channels.map((c) => { const { number, ...rest } = c; return rest; }), null);
+    if (r.notes.length) toast(`${r.channels.length} Kanäle übernommen, ${r.notes.length} Zeilen übersprungen: ${r.notes.slice(0, 3).join('; ')}`, 'bad');
+  });
+  if (v === 'qdmr') run(async () => {
+    await changed(true);
+    const f = await dialog.save({ defaultPath: `${cp().callsign || 'codeplug'}-qdmr.yaml`, filters: [{ name: 'qdmr-Codeplug', extensions: ['yaml'] }] });
+    return f ? invoke('export_qdmr', { file: f }) : null;
+  });
+});
+let lastPicked = null;
 $('ch-table').addEventListener('click', (e) => {
   const tr = e.target.closest('tr[data-n]');
-  if (tr) editChannel(cp().channels.find((c) => c.number === +tr.dataset.n));
+  if (!tr) return;
+  const n = +tr.dataset.n;
+  if (e.target.matches('input[type=checkbox]') || e.ctrlKey || e.metaKey || e.shiftKey) {
+    if (e.shiftKey && lastPicked !== null) {
+      // Bereich zwischen letzter und aktueller Auswahl markieren
+      const vis = visibleChannels().map((c) => c.number);
+      const [a, b] = [vis.indexOf(lastPicked), vis.indexOf(n)].sort((x, y) => x - y);
+      vis.slice(a, b + 1).forEach((x) => state.sel.add(x));
+    } else if (state.sel.has(n)) state.sel.delete(n); else state.sel.add(n);
+    lastPicked = n;
+    renderChannels();
+    return;
+  }
+  editChannel(cp().channels.find((c) => c.number === n));
 });
 
 function freeChannelNumber() {
@@ -268,6 +415,8 @@ function openPick(cfg) {
   $('pick-list').classList.toggle('hidden', !cfg.lists);
   $('pick-filter').value = '';
   $('pick-zone').checked = false;
+  $('pick-mode').classList.toggle('hidden', !cfg.mode);
+  if (!cfg.mode) $('pick-radius').classList.add('hidden');
   $('pick-table').tHead.innerHTML = `<tr><th><input type="checkbox" id="pick-all"></th>${cfg.head.map((h) => `<th>${h}</th>`).join('')}</tr>`;
   $('pick-all').addEventListener('change', (e) => $('pick-table').querySelectorAll('tbody input').forEach((i) => { i.checked = e.target.checked; }));
   refreshPick();
@@ -282,6 +431,8 @@ async function refreshPick() {
 let pickTimer = null;
 $('pick-filter').addEventListener('input', () => { clearTimeout(pickTimer); pickTimer = setTimeout(refreshPick, 200); });
 $('pick-list').addEventListener('change', refreshPick);
+$('pick-mode').addEventListener('change', refreshPick);
+$('pick-radius').addEventListener('change', refreshPick);
 $('pick-table').addEventListener('click', (e) => {
   const tr = e.target.closest('tbody tr');
   if (tr && e.target.tagName !== 'INPUT') { const cb = tr.querySelector('input'); cb.checked = !cb.checked; }
@@ -317,7 +468,7 @@ function addChannels(list, zoneName) {
 }
 
 $('btn-ch-preset').addEventListener('click', async () => {
-  if (!state.presets.length) state.presets = await invoke('presets');
+  state.presets = await invoke('presets');
   const lists = [...new Set(state.presets.map((p) => p.list))];
   openPick({
     title: 'Aus Frequenzliste', lists, head: ['Name', 'RX MHz', 'TX MHz', 'Art', 'Hinweis'],
@@ -338,18 +489,24 @@ $('btn-ch-rptr').addEventListener('click', async () => {
     if (g) { g.from_hz = Math.min(g.from_hz, x.from_hz); g.to_hz = Math.max(g.to_hz, x.to_hz); } else bands.push({ name, from_hz: x.from_hz, to_hz: x.to_hz });
   }
   const ALL = 'Alle Bänder';
+  const loc = state.settings.locator;
+  $('pick-radius').classList.toggle('hidden', !loc);
   openPick({
-    title: 'Aus Relaisliste (Rufzeichen, Ort, Land oder Netz suchen)', head: ['Rufzeichen', 'Ort', 'Land', 'RX MHz', 'TX MHz', 'Band', 'CC', 'Netz'],
-    lists: [ALL, ...bands.map((b) => b.name)],
+    title: loc ? `Aus Relaisliste (Umkreis um ${loc})` : 'Aus Relaisliste (Rufzeichen, Ort, Land oder Netz suchen)',
+    head: ['Rufzeichen', 'Ort', 'Art', 'RX MHz', 'TX MHz', 'Ton / CC', 'Band', ...(loc ? ['km'] : []), 'Quelle'],
+    lists: [ALL, ...bands.map((b) => b.name)], mode: true,
     zoneName: () => $('pick-filter').value.trim() || ($('pick-list').value === ALL ? 'Relais' : `Relais ${$('pick-list').value}`),
     items: async (list, q) => {
       const b = bands.find((x) => x.name === list);
-      const all = await invoke('repeaters', { query: q });
+      const query = { text: q, mode: $('pick-mode').value, near: null, radius_km: loc ? +$('pick-radius').value : 0 };
+      const all = await invoke('find_repeaters', { query, locator: loc || '' });
       return b ? all.filter((r) => r.rx_hz >= b.from_hz && r.rx_hz <= b.to_hz) : all;
     },
-    row: (r) => [r.callsign, r.city, r.country, mhz(r.rx_hz), mhz(r.tx_hz), bandOf(r.rx_hz)?.name || '', r.color_code, `${r.network} (${r.source})`],
+    row: (r) => [r.callsign, r.city || r.country, r.mode.toUpperCase(), mhz(r.rx_hz), mhz(r.tx_hz), r.mode === 'dmr' ? `CC${r.color_code}` : (r.tone || '–'),
+      bandOf(r.rx_hz)?.name.split(':')[0] || '', ...(loc ? [r.distance_km == null ? '?' : Math.round(r.distance_km)] : []), r.network ? `${r.network} (${r.source})` : r.source],
     add: (items, zone) => addChannels(items.map((r) => ({ name: `${r.callsign} ${r.city}`.slice(0, 16).trim(), rx_hz: r.rx_hz, tx_hz: r.tx_hz,
-      mode: 'dmr', color_code: r.color_code, timeslot: 1, power: ffBand(r.tx_hz) ? 3 : 0 })), zone),
+      mode: r.mode === 'fm' ? 'fm' : 'dmr', tx_tone: r.mode === 'fm' ? r.tone : '', color_code: r.color_code, timeslot: 1,
+      power: ffBand(r.tx_hz) ? 3 : 0 })), zone),
   });
 });
 
@@ -510,7 +667,54 @@ $('grp-members').addEventListener('click', (e) => listAction(e, cp().rx_groups[s
 
 // ------------------------------------------------------------------ Listen und IDs
 
+async function loadSettings() { state.settings = await invoke('get_settings'); $('set-locator').value = state.settings.locator || ''; $('set-rmtoken').value = state.settings.repeatermap_token || ''; }
+function bindSetting(id, key, transform = (v) => v) {
+  $(id).addEventListener('change', () => run(async () => {
+    const v = transform($(id).value.trim());
+    await invoke('set_setting', { key, value: v });
+    state.settings[key] = v; $(id).value = v;
+    return 'Gespeichert';
+  }));
+}
+bindSetting('set-locator', 'locator', (v) => v.toUpperCase());
+bindSetting('set-rmtoken', 'repeatermap_token');
+
+async function loadSources() {
+  const src = await invoke('repeater_sources');
+  $('src-table').tBodies[0].innerHTML = src.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="num">${c.toLocaleString('de-DE')}</td>
+    <td><button class="icon" data-src="${esc(n)}" title="Liste entfernen">✕</button></td></tr>`).join('') || '<tr><td colspan="3" class="dim">Noch keine Relais – „Jetzt aktualisieren“ oder CSV einlesen</td></tr>';
+  state.presets = await invoke('presets');
+  const lists = {};
+  state.presets.filter((p) => p.list.startsWith('Eigene: ')).forEach((p) => { lists[p.list] = (lists[p.list] || 0) + 1; });
+  $('ul-table').tBodies[0].innerHTML = Object.entries(lists).map(([n, c]) => `<tr><td>${esc(n.slice(8))}</td><td class="num">${c}</td>
+    <td><button class="icon" data-ul="${esc(n)}" title="Liste löschen">✕</button></td></tr>`).join('') || '<tr><td colspan="3" class="dim">Noch keine eigenen Listen</td></tr>';
+}
+$('src-table').addEventListener('click', (e) => { const b = e.target.closest('button[data-src]'); if (b) run(async () => {
+  if (!await dialog.confirm(`Relaisliste „${b.dataset.src}“ entfernen?`, { title: 'Relaisliste' })) return;
+  const msg = await invoke('delete_repeater_source', { source: b.dataset.src }); await loadSources(); return msg; }); });
+$('ul-table').addEventListener('click', (e) => { const b = e.target.closest('button[data-ul]'); if (b) run(async () => {
+  if (!await dialog.confirm(`Eigene Liste „${b.dataset.ul.slice(8)}“ löschen?`, { title: 'Eigene Liste' })) return;
+  state.presets = await invoke('delete_user_list', { list: b.dataset.ul }); await loadSources(); return 'Liste gelöscht'; }); });
+$('btn-src-import').addEventListener('click', () => run(async () => {
+  const f = await dialog.open({ filters: [{ name: 'CSV', extensions: ['csv', 'txt'] }] });
+  if (!f) return;
+  const msg = await invoke('import_repeaters_csv', { file: f, source: $('src-name').value });
+  await loadSources(); return msg;
+}));
+$('btn-ul-import').addEventListener('click', () => run(async () => {
+  const name = $('ul-name').value.trim();
+  if (!name) { $('ul-name').focus(); return 'Bitte zuerst einen Namen für die Liste eingeben'; }
+  const f = await dialog.open({ filters: [{ name: 'CSV', extensions: ['csv', 'txt'] }] });
+  if (!f) return;
+  const r = await invoke('read_channels_csv', { file: f });
+  const items = r.channels.map((c, i) => ({ id: i, list: name, name: c.name, rx_hz: c.rx_hz, tx_hz: c.tx_hz, dmr: c.mode === 'dmr', tone: c.tx_tone, rx_only: c.rx_only, note: '' }));
+  state.presets = await invoke('save_user_list', { list: name, items });
+  await loadSources();
+  return `Eigene Liste „${name}“ mit ${items.length} Einträgen angelegt`;
+}));
+
 async function loadLists() {
+  await Promise.all([loadSettings(), loadSources()]);
   const s = await invoke('id_stats');
   $('id-stats').innerHTML = `<dt>DMR-IDs gesamt</dt><dd>${s.total.toLocaleString('de-DE')}</dd>
     <dt>davon FreeRadioID</dt><dd>${s.freeradioid.toLocaleString('de-DE')}</dd><dt>davon RadioID</dt><dd>${s.radioid.toLocaleString('de-DE')}</dd>`;
@@ -637,6 +841,7 @@ $('btn-flash').addEventListener('click', () => run(async () => {
     + stm.map((r) => `<option value="stm:${r.id}">${esc(r.name)}</option>`).join('') + '</optgroup>';
   radioChanged();
   await loadBands().catch(() => {});
+  await loadSettings().catch(() => {});
   setView(await invoke('get_codeplug'));
   setBusy(false);
   searchTg().catch(() => {});

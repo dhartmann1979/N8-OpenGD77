@@ -144,3 +144,16 @@ dialog:not([open]) { display: none !important; }
 .split.left-wide { grid-template-columns: 3fr 2fr; }
 #ct-table td:nth-child(2) { min-width: 140px; } #ct-table td:nth-child(3) { width: 120px; } #ct-table td:nth-child(4) { width: 110px; } #ct-table td:nth-child(5) { width: 64px; }
 #pick-table th:first-child, #pick-table td:first-child { width: 32px; }
+
+/* Kanalliste: Auswahl, Sortierung, Sammelaenderung */
+.tbl th.sel, .tbl td.sel { width: 28px; }
+.tbl.sortable th[data-sort] { cursor: pointer; }
+.tbl.sortable th[data-sort]:hover { color: var(--text); }
+.tbl.sortable th.asc::after { content: " ▲"; font-size: 10px; }
+.tbl.sortable th.desc::after { content: " ▼"; font-size: 10px; }
+.tbl tr.picked { background: rgba(90, 200, 250, 0.14); }
+.toolbar.bulk { padding: 8px 10px; border: 1px solid rgba(90, 200, 250, 0.35); border-radius: var(--radius-sm); background: rgba(90, 200, 250, 0.08); }
+.toolbar select { padding: 6px 8px; }
+.btn.small { padding: 4px 10px; font-size: 12.5px; }
+.tag.fm { background: rgba(126, 240, 160, 0.15); }
+.tag.dmr { background: rgba(90, 200, 250, 0.18); }

@@ -17,10 +17,21 @@ pub const FREERADIOID_TALKGROUPS: &str =
 const USER_AGENT: &str = concat!("N8-OpenGD77-CPS/", env!("CARGO_PKG_VERSION"));
 const LIMIT: u64 = 256 * 1024 * 1024;
 
+/// FM- und DMR-Relais in Deutschland (API-Schluessel auf Anfrage beim Betreiber).
+pub const REPEATERMAP: &str = "https://repeatermap.de/api/v1/repeaters.php";
+
 /// Text von einer Adresse laden.
 pub fn fetch(url: &str) -> Result<String> {
-    let mut resp = ureq::get(url)
-        .header("User-Agent", USER_AGENT)
+    fetch_with(url, &[])
+}
+
+/// Text laden, mit zusaetzlichen Kopfzeilen (z. B. API-Schluessel).
+pub fn fetch_with(url: &str, headers: &[(&str, &str)]) -> Result<String> {
+    let mut req = ureq::get(url).header("User-Agent", USER_AGENT);
+    for (k, v) in headers {
+        req = req.header(*k, *v);
+    }
+    let mut resp = req
         .config()
         .timeout_connect(Some(std::time::Duration::from_secs(20)))
         .timeout_global(Some(std::time::Duration::from_secs(300)))
@@ -58,6 +69,15 @@ pub fn update_all(store: &Store, mut progress: impl FnMut(&str)) -> Report {
     step("Relais FreeRadioID", &|| {
         store.import_repeaters("FreeRadioID", &fetch(FREERADIOID_REPEATERS)?)
     });
+    // repeatermap.de (FM- und DMR-Relais in DL) braucht einen eigenen API-Schluessel des Nutzers
+    if let Ok(Some(token)) = store.setting("repeatermap_token") {
+        if !token.trim().is_empty() {
+            step("Relais repeatermap.de (FM + DMR)", &|| {
+                store
+                    .import_repeatermap(&fetch_with(REPEATERMAP, &[("X-API-Token", token.trim())])?)
+            });
+        }
+    }
     step("Talkgroups FreeRadioID", &|| {
         store.import_talkgroups("FreeRadioID", &fetch(FREERADIOID_TALKGROUPS)?)
     });

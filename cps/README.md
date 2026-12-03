@@ -12,12 +12,14 @@ Windows, macOS und Linux, jeweils x64 und arm64.
 | `app/` | Tauri-Oberfläche (Rust + HTML/CSS im N8-Glasdesign) |
 | `packaging/` | udev-Regel für Linux |
 
-## Funktionen (Version 0.1)
+## Funktionen
 
 - Codeplug lesen, als `.g77` (128 KiB) speichern und zurückschreiben
 - N8-Firmware flashen; der AMBE-Codec wird dabei lokal aus der offiziellen GD-77-Firmware 3.1.1 eingesetzt
 - STM32-Geräte (DM-1701, MD-UV380/390, MD-9600, MD-380/390) per USB-DFU flashen: `.wrapped.bin` oder rohes Image
-- Kanal-, Zonen- und Kontakt-Editor folgen
+- Kanal-, Zonen-, Kontakt- und RX-Gruppen-Editor; Filter, Sortierung, Mehrfachauswahl
+- Frequenz-, Band- und Relaislisten (FM und DMR), eigene Listen, Umkreissuche
+- CSV-Import/-Export und qdmr-Export für Geräte mit Herstellerfirmware (z. B. Retevis RT3S)
 
 ## Kommandozeile
 

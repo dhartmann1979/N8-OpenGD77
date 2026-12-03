@@ -278,7 +278,79 @@ pub fn presets() -> Vec<Preset> {
     );
     issr.tone = "67.0";
     v.push(issr);
+    // FM-Satelliten: RX = Downlink, TX = Uplink (Doppler nicht beruecksichtigt)
+    for (name, down, up, tone, note) in [
+        (
+            "SO-50",
+            436_795_000,
+            145_850_000,
+            "67.0",
+            "Uplink 67,0 Hz; Doppler beachten",
+        ),
+        (
+            "AO-91",
+            145_960_000,
+            435_250_000,
+            "67.0",
+            "Uplink 67,0 Hz; nur bei Sonnenlicht",
+        ),
+        (
+            "PO-101",
+            145_900_000,
+            437_500_000,
+            "141.3",
+            "Uplink 141,3 Hz; nach Plan aktiv",
+        ),
+        (
+            "ISS APRS",
+            145_825_000,
+            145_825_000,
+            "",
+            "Daten, nur Empfang",
+        ),
+    ] {
+        let mut s = p("Satellit und APRS", name, down, up, false, note);
+        s.tone = tone;
+        s.rx_only = name == "ISS APRS";
+        v.push(s);
+    }
+    // Relais-Raster DL: Ausgabe (RX) und Eingabe (TX) mit Standardablage; Ton bitte je Relais setzen
+    for k in 0..16u32 {
+        let out = 145_600_000 + k * 12_500;
+        v.push(p(
+            "2 m Relais-Raster (FM)",
+            format!("R2m {}", fmt_mhz(out)),
+            out,
+            out - 600_000,
+            false,
+            "Ablage -600 kHz; Ton des Relais eintragen",
+        ));
+    }
+    for k in 0..=74u32 {
+        let out = 438_650_000 + k * 12_500;
+        v.push(p(
+            "70 cm Relais-Raster (FM)",
+            format!("R70 {}", fmt_mhz(out)),
+            out,
+            out - 7_600_000,
+            false,
+            "Ablage -7,6 MHz; Ton des Relais eintragen",
+        ));
+        v.push(p(
+            "70 cm Relais-Raster (DMR)",
+            format!("D70 {}", fmt_mhz(out)),
+            out,
+            out - 7_600_000,
+            true,
+            "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+        ));
+    }
     v
+}
+
+fn fmt_mhz(hz: u32) -> String {
+    let s = format!("{:.4}", hz as f64 / 1e6);
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
 /// Mitgelieferte FreeRadioID-Talkgroups (Schnappschuss der N8schicht-Liste).

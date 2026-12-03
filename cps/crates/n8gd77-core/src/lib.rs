@@ -14,6 +14,7 @@ pub mod codec;
 pub mod codeplug;
 pub mod dfu;
 pub mod dmrid;
+pub mod exchange;
 pub mod freifunk;
 pub mod model;
 pub mod plug;

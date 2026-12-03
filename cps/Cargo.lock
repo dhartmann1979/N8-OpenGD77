@@ -2109,7 +2109,7 @@ dependencies = [
 
 [[package]]
 name = "n8-opengd77-cps"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "n8gd77-core",
  "n8gd77-store",
@@ -2122,7 +2122,7 @@ dependencies = [
 
 [[package]]
 name = "n8gd77-cli"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -2131,7 +2131,7 @@ dependencies = [
 
 [[package]]
 name = "n8gd77-core"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "hidapi",
  "nusb",
@@ -2142,7 +2142,7 @@ dependencies = [
 
 [[package]]
 name = "n8gd77-store"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "n8gd77-core",
  "rusqlite",

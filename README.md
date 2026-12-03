@@ -43,7 +43,10 @@ Fertige Firmware und den N8-CPS für Windows, macOS und Linux (x64/arm64) gibt e
 
 - Firmware flashen (AMBE-Codec wird lokal aus der offiziellen Firmware eingesetzt).
 - Codeplug lesen, bearbeiten und schreiben: Kanäle, Zonen, Kontakte, RX-Gruppen – gespeichert in einer SQLite-Datenbank.
-- Fertige Frequenzlisten (PMR446, Freenet, Simplex, DMR-Simplex), Bandplan, Relais von RadioID und FreeRadioID.
+- Kanaleditor mit Filtern, Sortierung und Mehrfachauswahl (Leistung, Art, Zeitschlitz, Colorcode, Zone für viele Kanäle auf einmal).
+- Fertige Frequenzlisten (PMR446, Freenet, Simplex, DMR-Simplex, 2-m- und 70-cm-Relaisraster, Satelliten), eigene Listen, Bandplan.
+- Relaislisten analog und digital: DMR von RadioID und FreeRadioID, FM und DMR von repeatermap.de (eigener Schlüssel), eigene CSV; Umkreissuche per Locator.
+- Austausch: Kanäle als CSV, fremde Listen (z. B. CHIRP) einlesen, Codeplug für qdmr (Retevis RT3S, MD-UV380, AnyTone).
 - DMR-IDs von FreeRadioID.net und RadioID.net laden und ins Gerät schreiben.
 - **Freifunk-Modus:** senden nur auf PMR446 und Freenet mit höchstens 0,5 W, empfangen überall – auch in der Firmware fest verankert.
 

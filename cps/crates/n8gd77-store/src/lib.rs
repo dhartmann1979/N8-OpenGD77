@@ -25,7 +25,10 @@ pub enum Error {
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-const SCHEMA_VERSION: i64 = 1;
+const SCHEMA_VERSION: i64 = 2;
+
+/// Vorsilbe eigener Frequenzlisten in der Listenauswahl.
+pub const USER_LIST_PREFIX: &str = "Eigene: ";
 
 const SCHEMA: &str = r#"
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -53,7 +56,11 @@ CREATE TABLE IF NOT EXISTS talkgroups (id INTEGER NOT NULL, network TEXT NOT NUL
     PRIMARY KEY (network, id));
 CREATE TABLE IF NOT EXISTS repeaters (id INTEGER PRIMARY KEY, source TEXT NOT NULL, callsign TEXT NOT NULL,
     rx_hz INTEGER NOT NULL, tx_hz INTEGER NOT NULL, color_code INTEGER NOT NULL, city TEXT NOT NULL,
-    country TEXT NOT NULL, network TEXT NOT NULL);
+    country TEXT NOT NULL, network TEXT NOT NULL, mode TEXT NOT NULL DEFAULT 'dmr', tone TEXT NOT NULL DEFAULT '',
+    lat REAL, lon REAL);
+CREATE TABLE IF NOT EXISTS user_presets (id INTEGER PRIMARY KEY AUTOINCREMENT, list TEXT NOT NULL, name TEXT NOT NULL,
+    rx_hz INTEGER NOT NULL, tx_hz INTEGER NOT NULL, dmr INTEGER NOT NULL, tone TEXT NOT NULL,
+    rx_only INTEGER NOT NULL, note TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS repeaters_country ON repeaters (country);
 CREATE TABLE IF NOT EXISTS dmr_ids (id INTEGER PRIMARY KEY, callsign TEXT NOT NULL, name TEXT NOT NULL,
     source TEXT NOT NULL);
@@ -94,12 +101,88 @@ pub struct Talkgroup {
 pub struct Repeater {
     pub source: String,
     pub callsign: String,
+    /// Empfangsfrequenz des Geraets (= Ausgabe des Relais)
     pub rx_hz: u32,
+    /// Sendefrequenz des Geraets (= Eingabe des Relais)
     pub tx_hz: u32,
     pub color_code: u8,
     pub city: String,
     pub country: String,
     pub network: String,
+    /// "fm" oder "dmr"
+    #[serde(default = "default_mode")]
+    pub mode: String,
+    /// CTCSS/DCS fuer FM-Relais ("" = keiner)
+    #[serde(default)]
+    pub tone: String,
+    #[serde(default)]
+    pub lat: Option<f64>,
+    #[serde(default)]
+    pub lon: Option<f64>,
+    /// Entfernung zum eigenen Standort in km (nur bei Umkreissuche)
+    #[serde(default)]
+    pub distance_km: Option<f64>,
+}
+
+fn default_mode() -> String {
+    "dmr".into()
+}
+
+/// Suchfilter fuer Relais.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RepeaterQuery {
+    /// Rufzeichen, Ort, Land oder Netz
+    #[serde(default)]
+    pub text: String,
+    /// "", "fm" oder "dmr"
+    #[serde(default)]
+    pub mode: String,
+    /// Eigener Standort (Breite, Laenge) und Umkreis in km; 0 = ohne Begrenzung
+    #[serde(default)]
+    pub near: Option<(f64, f64)>,
+    #[serde(default)]
+    pub radius_km: f64,
+}
+
+/// Entfernung zweier Punkte auf der Erde in km (Haversine).
+pub fn distance_km(a: (f64, f64), b: (f64, f64)) -> f64 {
+    let (la1, lo1, la2, lo2) = (
+        a.0.to_radians(),
+        a.1.to_radians(),
+        b.0.to_radians(),
+        b.1.to_radians(),
+    );
+    let h = ((la2 - la1) / 2.0).sin().powi(2)
+        + la1.cos() * la2.cos() * ((lo2 - lo1) / 2.0).sin().powi(2);
+    2.0 * 6371.0 * h.sqrt().asin()
+}
+
+/// Maidenhead-Locator (4 oder 6 Stellen, z. B. "JO62QM") in Breite/Laenge der Feldmitte.
+pub fn locator_to_latlon(loc: &str) -> Option<(f64, f64)> {
+    let l: Vec<char> = loc.trim().to_ascii_uppercase().chars().collect();
+    if l.len() < 4 || !l.len().is_multiple_of(2) || l.len() > 8 {
+        return None;
+    }
+    let a = |c: char, base: char, n: u32| -> Option<f64> {
+        let v = (c as u32).checked_sub(base as u32)?;
+        (v < n).then_some(v as f64)
+    };
+    let mut lon = a(l[0], 'A', 18)? * 20.0 - 180.0 + a(l[2], '0', 10)? * 2.0;
+    let mut lat = a(l[1], 'A', 18)? * 10.0 - 90.0 + a(l[3], '0', 10)?;
+    let (mut w, mut h) = (2.0, 1.0);
+    if l.len() >= 6 {
+        w /= 24.0;
+        h /= 24.0;
+        lon += a(l[4], 'A', 24)? * w;
+        lat += a(l[5], 'A', 24)? * h;
+    }
+    if l.len() == 8 {
+        w /= 10.0;
+        h /= 10.0;
+        lon += a(l[6], '0', 10)? * w;
+        lat += a(l[7], '0', 10)? * h;
+    }
+    Some((lat + h / 2.0, lon + w / 2.0))
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -142,6 +225,21 @@ impl Store {
         conn.pragma_update(None, "journal_mode", "WAL").ok();
         conn.pragma_update(None, "foreign_keys", "ON")?;
         conn.execute_batch(SCHEMA)?;
+        // Aeltere Datenbanken: neue Spalten der Relaisliste nachruesten
+        let cols: Vec<String> = conn
+            .prepare("PRAGMA table_info(repeaters)")?
+            .query_map([], |r| r.get::<_, String>(1))?
+            .collect::<std::result::Result<_, _>>()?;
+        for (col, def) in [
+            ("mode", "TEXT NOT NULL DEFAULT 'dmr'"),
+            ("tone", "TEXT NOT NULL DEFAULT ''"),
+            ("lat", "REAL"),
+            ("lon", "REAL"),
+        ] {
+            if !cols.iter().any(|c| c == col) {
+                conn.execute_batch(&format!("ALTER TABLE repeaters ADD COLUMN {col} {def}"))?;
+            }
+        }
         let store = Store { conn };
         let version: i64 = store
             .setting("schema")?
@@ -464,12 +562,17 @@ impl Store {
         Ok(v)
     }
 
+    /// Mitgelieferte Frequenzlisten, danach die eigenen (Listenname mit [`USER_LIST_PREFIX`]).
     pub fn presets(&self) -> Result<Vec<Preset>> {
-        let mut st = self
-            .conn
-            .prepare("SELECT id, list, name, rx_hz, tx_hz, dmr, tone, rx_only, note FROM presets ORDER BY id")?;
+        let mut st = self.conn.prepare(
+            "SELECT * FROM (
+               SELECT id, list, name, rx_hz, tx_hz, dmr, tone, rx_only, note FROM presets
+               UNION ALL
+               SELECT -id, ?1 || list, name, rx_hz, tx_hz, dmr, tone, rx_only, note FROM user_presets)
+             ORDER BY id < 0, CASE WHEN id < 0 THEN list ELSE '' END, abs(id)",
+        )?;
         let v = st
-            .query_map([], |r| {
+            .query_map([USER_LIST_PREFIX], |r| {
                 Ok(Preset {
                     id: r.get(0)?,
                     list: r.get(1)?,
@@ -514,33 +617,114 @@ impl Store {
         Ok(n)
     }
 
+    /// Eigene Frequenzliste anlegen oder ersetzen.
+    pub fn save_user_list(&self, list: &str, items: &[Preset]) -> Result<usize> {
+        let list = list.trim().trim_start_matches(USER_LIST_PREFIX).trim();
+        if list.is_empty() {
+            return Err(Error::Other(
+                "Bitte einen Namen fuer die Liste angeben".into(),
+            ));
+        }
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute("DELETE FROM user_presets WHERE list = ?1", [list])?;
+        for p in items {
+            tx.execute(
+                "INSERT INTO user_presets (list, name, rx_hz, tx_hz, dmr, tone, rx_only, note)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                params![list, p.name, p.rx_hz, p.tx_hz, p.dmr, p.tone, p.rx_only, p.note],
+            )?;
+        }
+        tx.commit()?;
+        Ok(items.len())
+    }
+
+    /// Eigene Frequenzliste loeschen.
+    pub fn delete_user_list(&self, list: &str) -> Result<usize> {
+        let list = list.trim().trim_start_matches(USER_LIST_PREFIX).trim();
+        Ok(self
+            .conn
+            .execute("DELETE FROM user_presets WHERE list = ?1", [list])?)
+    }
+
     /// Relais einer Quelle ersetzen (Format `{"rptrs": [...]}` von RadioID bzw. FreeRadioID).
     pub fn import_repeaters(&self, source: &str, json: &str) -> Result<usize> {
-        let list = parse_repeaters(source, json)?;
+        self.replace_repeaters(source, &parse_repeaters(source, json)?)
+    }
+
+    /// Relais von repeatermap.de ersetzen (Format `{"repeaters": [...]}`, FM und DMR).
+    pub fn import_repeatermap(&self, json: &str) -> Result<usize> {
+        self.replace_repeaters("repeatermap.de", &parse_repeatermap(json)?)
+    }
+
+    /// Eigene Relaisliste aus CSV ersetzen. Liefert Anzahl und Hinweise zu uebersprungenen Zeilen.
+    pub fn import_repeaters_csv(&self, source: &str, csv: &str) -> Result<(usize, Vec<String>)> {
+        let (list, notes) = parse_repeaters_csv(source, csv);
+        if list.is_empty() {
+            return Err(Error::Other(format!(
+                "Keine Relais erkannt. {}",
+                notes.first().cloned().unwrap_or_default()
+            )));
+        }
+        Ok((self.replace_repeaters(source, &list)?, notes))
+    }
+
+    /// Quellen der Relaisliste mit Anzahl.
+    pub fn repeater_sources(&self) -> Result<Vec<(String, usize)>> {
+        let mut st = self
+            .conn
+            .prepare("SELECT source, COUNT(*) FROM repeaters GROUP BY source ORDER BY source")?;
+        let v = st
+            .query_map([], |r| Ok((r.get(0)?, r.get::<_, i64>(1)? as usize)))?
+            .collect::<std::result::Result<_, _>>()?;
+        Ok(v)
+    }
+
+    pub fn delete_repeater_source(&self, source: &str) -> Result<usize> {
+        Ok(self
+            .conn
+            .execute("DELETE FROM repeaters WHERE source = ?1", [source])?)
+    }
+
+    fn replace_repeaters(&self, source: &str, list: &[Repeater]) -> Result<usize> {
         let tx = self.conn.unchecked_transaction()?;
         tx.execute("DELETE FROM repeaters WHERE source = ?1", [source])?;
-        for r in &list {
+        for r in list {
             tx.execute(
-                "INSERT INTO repeaters (source, callsign, rx_hz, tx_hz, color_code, city, country, network)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-                params![r.source, r.callsign, r.rx_hz, r.tx_hz, r.color_code, r.city, r.country, r.network],
+                "INSERT INTO repeaters (source, callsign, rx_hz, tx_hz, color_code, city, country, network, mode, tone, lat, lon)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+                params![source, r.callsign, r.rx_hz, r.tx_hz, r.color_code, r.city, r.country, r.network,
+                    r.mode, r.tone, r.lat, r.lon],
             )?;
         }
         tx.commit()?;
         Ok(list.len())
     }
 
-    /// Relais suchen (Rufzeichen, Ort, Land, Netz); nur Frequenzen, die das Geraet kann.
+    /// Relais suchen (Rufzeichen, Ort, Land, Netz); nur Frequenzen, die die Geraete koennen.
     pub fn repeaters(&self, query: &str, limit: usize) -> Result<Vec<Repeater>> {
-        let like = format!("%{}%", query.trim());
+        self.find_repeaters(
+            &RepeaterQuery {
+                text: query.into(),
+                ..Default::default()
+            },
+            limit,
+        )
+    }
+
+    /// Relais mit Filter nach Art (FM/DMR) und Umkreis um den eigenen Standort (sortiert nach Entfernung).
+    pub fn find_repeaters(&self, q: &RepeaterQuery, limit: usize) -> Result<Vec<Repeater>> {
+        let like = format!("%{}%", q.text.trim());
+        let fetch = if q.near.is_some() { 50_000 } else { limit };
         let mut st = self.conn.prepare(
-            "SELECT source, callsign, rx_hz, tx_hz, color_code, city, country, network FROM repeaters
+            "SELECT source, callsign, rx_hz, tx_hz, color_code, city, country, network, mode, tone, lat, lon
+             FROM repeaters
              WHERE (callsign LIKE ?1 OR city LIKE ?1 OR country LIKE ?1 OR network LIKE ?1)
-               AND ((rx_hz BETWEEN 136000000 AND 174000000) OR (rx_hz BETWEEN 400000000 AND 470000000))
-             ORDER BY country, city, callsign LIMIT ?2",
+               AND (?2 = '' OR mode = ?2)
+               AND ((rx_hz BETWEEN 136000000 AND 174000000) OR (rx_hz BETWEEN 400000000 AND 480000000))
+             ORDER BY country, city, callsign LIMIT ?3",
         )?;
-        let v = st
-            .query_map(params![like, limit as i64], |r| {
+        let mut v: Vec<Repeater> = st
+            .query_map(params![like, q.mode.trim(), fetch as i64], |r| {
                 Ok(Repeater {
                     source: r.get(0)?,
                     callsign: r.get(1)?,
@@ -550,9 +734,30 @@ impl Store {
                     city: r.get(5)?,
                     country: r.get(6)?,
                     network: r.get(7)?,
+                    mode: r.get(8)?,
+                    tone: r.get(9)?,
+                    lat: r.get(10)?,
+                    lon: r.get(11)?,
+                    distance_km: None,
                 })
             })?
             .collect::<std::result::Result<_, _>>()?;
+        if let Some(me) = q.near {
+            for r in &mut v {
+                if let (Some(la), Some(lo)) = (r.lat, r.lon) {
+                    r.distance_km = Some(distance_km(me, (la, lo)));
+                }
+            }
+            if q.radius_km > 0.0 {
+                v.retain(|r| r.distance_km.is_some_and(|d| d <= q.radius_km));
+            }
+            v.sort_by(|a, b| {
+                a.distance_km
+                    .unwrap_or(f64::MAX)
+                    .total_cmp(&b.distance_km.unwrap_or(f64::MAX))
+            });
+            v.truncate(limit);
+        }
         Ok(v)
     }
 
@@ -728,9 +933,164 @@ pub fn parse_repeaters(source: &str, json: &str) -> Result<Vec<Repeater>> {
             city: r.city.trim().to_string(),
             country: r.country.trim().to_string(),
             network: r.ipsc_network.trim().to_string(),
+            mode: "dmr".into(),
+            tone: String::new(),
+            lat: None,
+            lon: None,
+            distance_km: None,
         });
     }
     Ok(out)
+}
+
+/// Relaisliste von repeatermap.de lesen (`{"repeaters": [{call, mode, rx, tx, lat, lon, qth}]}`).
+/// Nur FM und DMR, denn mehr koennen die Geraete nicht.
+pub fn parse_repeatermap(json: &str) -> Result<Vec<Repeater>> {
+    let v: serde_json::Value = serde_json::from_str(json)?;
+    let list = v
+        .get("repeaters")
+        .and_then(|l| l.as_array())
+        .ok_or_else(|| Error::Other("repeatermap.de: unerwartete Antwort".into()))?;
+    let num = |x: Option<&serde_json::Value>| -> Option<f64> {
+        match x? {
+            serde_json::Value::Number(n) => n.as_f64(),
+            serde_json::Value::String(s) => s.trim().replace(',', ".").parse().ok(),
+            _ => None,
+        }
+    };
+    let text =
+        |x: Option<&serde_json::Value>| x.and_then(|s| s.as_str()).unwrap_or("").trim().to_string();
+    let mut out = Vec::new();
+    for r in list {
+        let mode = text(r.get("mode")).to_ascii_lowercase();
+        if mode != "fm" && mode != "dmr" {
+            continue;
+        }
+        let (Some(rx), Some(tx)) = (num(r.get("rx")), num(r.get("tx"))) else {
+            continue;
+        };
+        let (rx, tx) = ((rx * 1e6).round() as i64, (tx * 1e6).round() as i64);
+        if rx <= 0 || tx <= 0 || rx > u32::MAX as i64 || tx > u32::MAX as i64 {
+            continue;
+        }
+        // Empfangen wird auf der Relais-Ausgabe; in DL liegt die Ausgabe ueber der Eingabe
+        let (rx, tx) = if rx < tx && matches!(tx - rx, 600_000 | 7_600_000) {
+            (tx, rx)
+        } else {
+            (rx, tx)
+        };
+        let tone = n8gd77_core::exchange::normalize_tone(&text(r.get("ctcss")).replace("Hz", ""));
+        out.push(Repeater {
+            source: "repeatermap.de".into(),
+            callsign: text(r.get("call")).to_ascii_uppercase(),
+            rx_hz: rx as u32,
+            tx_hz: tx as u32,
+            color_code: num(r.get("cc")).map(|c| c as u8).unwrap_or(1).min(15),
+            city: text(r.get("qth")),
+            country: "Germany".into(),
+            network: text(r.get("network")),
+            mode,
+            tone,
+            lat: num(r.get("lat")).filter(|v| *v != 0.0),
+            lon: num(r.get("lon")).filter(|v| *v != 0.0),
+            distance_km: None,
+        });
+    }
+    Ok(out)
+}
+
+/// Eigene Relaisliste aus CSV lesen (Spalten werden am Namen erkannt, deutsch oder englisch).
+pub fn parse_repeaters_csv(source: &str, csv: &str) -> (Vec<Repeater>, Vec<String>) {
+    use n8gd77_core::exchange::{
+        column, guess_separator, normalize_tone, parse_freq, split_csv_line,
+    };
+    let csv = csv.trim_start_matches('\u{feff}');
+    let mut lines = csv.lines().filter(|l| !l.trim().is_empty());
+    let Some(head) = lines.next() else {
+        return (Vec::new(), vec!["Datei ist leer".into()]);
+    };
+    let sep = guess_separator(head);
+    let h = split_csv_line(head, sep);
+    let col = |n: &[&str]| column(&h, n);
+    let c_call = col(&["rufzeichen", "callsign", "call", "name"]);
+    let c_rx = col(&[
+        "ausgabe",
+        "output",
+        "rx",
+        "rx mhz",
+        "frequency",
+        "frequenz",
+        "downlink",
+    ]);
+    let c_tx = col(&["eingabe", "input", "tx", "tx mhz", "uplink"]);
+    let c_off = col(&["ablage", "offset", "shift"]);
+    let c_tone = col(&["ctcss", "ton", "tone", "subton", "pl"]);
+    let c_mode = col(&["art", "mode", "betriebsart", "typ", "type"]);
+    let c_city = col(&["ort", "qth", "city", "standort", "location"]);
+    let c_country = col(&["land", "country"]);
+    let c_cc = col(&["cc", "color code", "colorcode"]);
+    let c_lat = col(&["lat", "latitude", "breite"]);
+    let c_lon = col(&["lon", "lng", "longitude", "laenge", "länge"]);
+    let c_loc = col(&["locator", "loc", "qth-locator"]);
+    let c_net = col(&["netz", "network", "netzwerk"]);
+    let Some(c_rx) = c_rx else {
+        return (
+            Vec::new(),
+            vec!["Spalte fuer die Ausgabe-/Empfangsfrequenz fehlt".into()],
+        );
+    };
+    let mut out = Vec::new();
+    let mut notes = Vec::new();
+    for (i, line) in lines.enumerate() {
+        let f = split_csv_line(line, sep);
+        let get = |c: Option<usize>| c.and_then(|c| f.get(c)).map(|s| s.as_str()).unwrap_or("");
+        let Some(rx) = parse_freq(get(Some(c_rx))) else {
+            notes.push(format!("Zeile {}: Frequenz fehlt", i + 2));
+            continue;
+        };
+        let tx = parse_freq(get(c_tx)).unwrap_or_else(|| {
+            let o = get(c_off).replace(',', ".").parse::<f64>().unwrap_or(0.0);
+            let o = if o.abs() < 1000.0 { o * 1e6 } else { o };
+            (rx as f64 + o).round().max(0.0) as u32
+        });
+        let mode_s = get(c_mode).to_ascii_lowercase();
+        let digital_other = [
+            "c4fm", "ysf", "fusion", "d-star", "dstar", "tetra", "p25", "nxdn", "m17", "dpmr",
+        ];
+        let mode = if mode_s.contains("dmr") && !mode_s.contains("dpmr") {
+            "dmr"
+        } else if digital_other.iter().any(|d| mode_s.contains(d)) {
+            continue;
+        } else if mode_s.is_empty() || mode_s.contains("fm") || mode_s.contains("analog") {
+            "fm"
+        } else {
+            // D-Star, C4FM, TETRA … koennen die Geraete nicht
+            continue;
+        };
+        let num = |s: &str| s.trim().replace(',', ".").parse::<f64>().ok();
+        let (mut lat, mut lon) = (num(get(c_lat)), num(get(c_lon)));
+        if lat.is_none() {
+            if let Some((la, lo)) = locator_to_latlon(get(c_loc)) {
+                (lat, lon) = (Some(la), Some(lo));
+            }
+        }
+        out.push(Repeater {
+            source: source.to_string(),
+            callsign: get(c_call).to_ascii_uppercase(),
+            rx_hz: rx,
+            tx_hz: tx,
+            color_code: get(c_cc).parse::<u8>().unwrap_or(1).min(15),
+            city: get(c_city).to_string(),
+            country: get(c_country).to_string(),
+            network: get(c_net).to_string(),
+            mode: mode.into(),
+            tone: normalize_tone(get(c_tone)),
+            lat,
+            lon,
+            distance_km: None,
+        });
+    }
+    (out, notes)
 }
 
 #[cfg(test)]
@@ -807,5 +1167,72 @@ mod tests {
         let st = s.id_stats().unwrap();
         assert_eq!((st.total, st.radioid, st.freeradioid), (2, 1, 1));
         assert_eq!(s.find_ids("dl1", 5).unwrap()[0].id, 2_621_234);
+    }
+
+    #[test]
+    fn analog_repeaters_lists_and_distance() {
+        let s = Store::open_in_memory().unwrap();
+        let rm = r#"{"repeaters":[
+            {"call":"db0abc","mode":"FM","rx":145.075,"tx":145.675,"lat":52.4,"lon":13.06,"qth":"Potsdam"},
+            {"call":"DB0DMR","mode":"DMR","rx":438.4,"tx":430.8,"lat":48.1,"lon":11.6,"qth":"Muenchen"},
+            {"call":"DB0DS","mode":"D-STAR","rx":439.5,"tx":431.9}]}"#;
+        assert_eq!(s.import_repeatermap(rm).unwrap(), 2);
+        let csv = "Rufzeichen;Ausgabe;Ablage;CTCSS;Art;Ort;Locator\nDM0XY;438,825;-7,6;77.0;FM;Berlin;JO62QM\nDB0C4;439,0;-7,6;;C4FM;Ort;JO62\n";
+        assert_eq!(s.import_repeaters_csv("Eigene Liste", csv).unwrap().0, 1);
+        let fm = s
+            .find_repeaters(
+                &RepeaterQuery {
+                    mode: "fm".into(),
+                    ..Default::default()
+                },
+                50,
+            )
+            .unwrap();
+        assert_eq!(fm.len(), 2);
+        let pdm = fm.iter().find(|r| r.callsign == "DB0ABC").unwrap();
+        assert_eq!((pdm.rx_hz, pdm.tx_hz), (145_675_000, 145_075_000));
+        let xy = fm.iter().find(|r| r.callsign == "DM0XY").unwrap();
+        assert_eq!((xy.tx_hz, xy.tone.as_str()), (431_225_000, "77.0"));
+        // Umkreis 100 km um Berlin: Muenchen faellt heraus, sortiert nach Entfernung
+        let near = s
+            .find_repeaters(
+                &RepeaterQuery {
+                    near: Some((52.52, 13.40)),
+                    radius_km: 100.0,
+                    ..Default::default()
+                },
+                50,
+            )
+            .unwrap();
+        assert_eq!(near.len(), 2);
+        assert_eq!(near[0].callsign, "DM0XY");
+        assert!(near[1].distance_km.unwrap() < 40.0);
+        assert_eq!(s.repeater_sources().unwrap().len(), 2);
+
+        // Eigene Frequenzliste
+        let p = s.presets().unwrap();
+        assert!(p.iter().any(|x| x.list == "70 cm Relais-Raster (FM)"
+            && x.rx_hz == 438_650_000
+            && x.tx_hz == 431_050_000));
+        let mine = vec![p[0].clone()];
+        s.save_user_list("Urlaub", &mine).unwrap();
+        let p = s.presets().unwrap();
+        assert_eq!(p.last().unwrap().list, "Eigene: Urlaub");
+        s.delete_user_list("Eigene: Urlaub").unwrap();
+        assert!(!s
+            .presets()
+            .unwrap()
+            .iter()
+            .any(|x| x.list.starts_with(USER_LIST_PREFIX)));
+    }
+
+    #[test]
+    fn locator() {
+        let (la, lo) = locator_to_latlon("JO62QM").unwrap();
+        assert!(
+            (la - 52.52).abs() < 0.05 && (lo - 13.375).abs() < 0.05,
+            "{la} {lo}"
+        );
+        assert!(locator_to_latlon("ZZ99").is_none());
     }
 }

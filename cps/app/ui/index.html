@@ -84,17 +84,40 @@
   <section id="tab-channels" class="tab hidden">
     <div class="toolbar">
       <input id="ch-filter" placeholder="Suchen …" spellcheck="false">
+      <select id="ch-mode-filter" title="Art"><option value="">FM + DMR</option><option value="fm">nur FM</option><option value="dmr">nur DMR</option></select>
+      <select id="ch-band-filter" title="Band"><option value="">Alle Bänder</option></select>
       <span class="grow"></span>
       <button class="btn" id="btn-ch-preset">Aus Frequenzliste</button>
       <button class="btn" id="btn-ch-rptr">Aus Relaisliste</button>
       <button class="btn" id="btn-ch-band">Aus Bandplan</button>
       <button class="btn primary" id="btn-ch-new">Neuer Kanal</button>
+      <select id="ch-exchange" class="btn-like" title="Austausch mit anderen Programmen">
+        <option value="">Austausch …</option>
+        <option value="csv-export">Kanäle als CSV speichern</option>
+        <option value="csv-import">Kanäle aus CSV hinzufügen</option>
+        <option value="qdmr">Codeplug für qdmr (RT3S / MD-UV380) speichern</option>
+      </select>
+    </div>
+    <div class="toolbar bulk hidden" id="ch-bulk">
+      <b id="ch-sel-count"></b>
+      <select id="bulk-power"><option value="">Leistung …</option></select>
+      <select id="bulk-mode"><option value="">Art …</option><option value="fm">FM</option><option value="dmr">DMR</option></select>
+      <select id="bulk-ts"><option value="">Zeitschlitz …</option><option value="1">TS 1</option><option value="2">TS 2</option></select>
+      <select id="bulk-cc"><option value="">Color Code …</option></select>
+      <select id="bulk-rxonly"><option value="">Nur Empfang …</option><option value="1">an</option><option value="0">aus</option></select>
+      <select id="bulk-zone"><option value="">In Zone …</option></select>
+      <span class="grow"></span>
+      <button class="btn" id="bulk-dup">Duplizieren</button>
+      <button class="btn" id="bulk-list">Als eigene Liste</button>
+      <button class="btn" id="bulk-del">Löschen</button>
+      <button class="btn" id="bulk-none">Auswahl aufheben</button>
     </div>
     <div class="card table-card">
-      <table class="tbl" id="ch-table">
-        <thead><tr><th>Nr.</th><th>Name</th><th>RX MHz</th><th>TX MHz</th><th>Band</th><th>Art</th><th>Leistung</th><th>Ton / CC·TS</th><th>Hinweis</th></tr></thead>
+      <table class="tbl sortable" id="ch-table">
+        <thead><tr><th class="sel"><input type="checkbox" id="ch-all" title="Alle sichtbaren auswählen"></th><th data-sort="number">Nr.</th><th data-sort="name">Name</th><th data-sort="rx_hz">RX MHz</th><th data-sort="tx_hz">TX MHz</th><th data-sort="band">Band</th><th data-sort="mode">Art</th><th data-sort="power">Leistung</th><th>Ton / CC·TS</th><th>Hinweis</th></tr></thead>
         <tbody></tbody>
       </table>
+      <div class="row small dim"><span id="ch-count"></span><span class="grow"></span><button class="btn small" id="btn-ch-renumber" title="Kanäle lückenlos ab 1 nummerieren, Zonen werden angepasst">Neu nummerieren</button></div>
       <p class="dim small empty" id="ch-empty">Noch keine Kanäle. Lies das Gerät aus oder füge Kanäle aus den Frequenzlisten hinzu.</p>
     </div>
   </section>
@@ -181,6 +204,27 @@
           <input id="id-prefer" value="262, 263, 264, 232, 228" spellcheck="false">
         </label>
         <div class="row"><button class="btn primary" id="btn-write-ids">DMR-IDs schreiben</button></div>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <div class="card">
+        <h2>Relaislisten (analog + digital)</h2>
+        <p class="dim small">DMR-Relais kommen von RadioID.net und FreeRadioID. <b>FM- und DMR-Relais</b> in Deutschland liefert
+        <b>repeatermap.de</b> – dafür einen eigenen API-Schlüssel beim Betreiber anfragen und hier eintragen. Eigene Listen
+        (z. B. eine Relaisliste deines Distrikts) lassen sich als CSV einlesen.</p>
+        <label>Eigener Locator (für die Umkreissuche)
+          <input id="set-locator" placeholder="z. B. JO62QM" maxlength="8" spellcheck="false"></label>
+        <label>API-Schlüssel repeatermap.de
+          <input id="set-rmtoken" type="password" placeholder="optional" spellcheck="false" autocomplete="off"></label>
+        <table class="tbl small" id="src-table"><thead><tr><th>Quelle</th><th>Relais</th><th></th></tr></thead><tbody></tbody></table>
+        <div class="row"><input id="src-name" placeholder="Name der Liste, z. B. Distrikt Y" style="flex:1"><button class="btn" id="btn-src-import">CSV einlesen …</button></div>
+      </div>
+      <div class="card">
+        <h2>Eigene Frequenzlisten</h2>
+        <p class="dim small">Eigene Listen erscheinen unter „Aus Frequenzliste“. Anlegen: Kanäle markieren und „Als eigene Liste“
+        wählen, oder eine CSV-Datei (Spalten Name, RX MHz, TX MHz, Art, TX-Ton) einlesen.</p>
+        <table class="tbl small" id="ul-table"><thead><tr><th>Liste</th><th>Einträge</th><th></th></tr></thead><tbody></tbody></table>
+        <div class="row"><input id="ul-name" placeholder="Name der neuen Liste" style="flex:1"><button class="btn" id="btn-ul-import">CSV einlesen …</button></div>
       </div>
     </div>
     <div class="card table-card" style="margin-top:14px">
@@ -281,7 +325,9 @@
   <!-- Auswahl aus Listen -->
   <dialog id="pick-dialog" class="card wide">
     <div class="toolbar"><h2 id="pick-title">Auswählen</h2><span class="grow"></span>
-      <select id="pick-list"></select><input id="pick-filter" placeholder="Suchen …"></div>
+      <select id="pick-list"></select><select id="pick-mode" class="hidden"><option value="">FM + DMR</option><option value="fm">nur FM (analog)</option><option value="dmr">nur DMR (digital)</option></select>
+      <select id="pick-radius" class="hidden" title="Umkreis um den eigenen Locator"><option value="0">überall</option><option value="25">25 km</option><option value="50" selected>50 km</option><option value="100">100 km</option><option value="200">200 km</option></select>
+      <input id="pick-filter" placeholder="Suchen …"></div>
     <div class="pick-body"><table class="tbl" id="pick-table"><thead></thead><tbody></tbody></table></div>
     <div class="row end">
       <span class="dim small" id="pick-count"></span>

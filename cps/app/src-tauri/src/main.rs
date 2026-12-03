@@ -4,7 +4,7 @@
 use n8gd77_core::{
     bootloader::Bootloader, codec, cps, dfu, dmrid, freifunk, model::Radio, plug::Codeplug, tyt,
 };
-use n8gd77_store::{Band, IdStats, Preset, Repeater, Store, Talkgroup};
+use n8gd77_store::{Band, IdStats, Preset, Repeater, RepeaterQuery, Store, Talkgroup};
 use serde::Serialize;
 use std::{
     collections::BTreeMap,
@@ -292,6 +292,143 @@ fn repeaters(db: State<Db>, query: String) -> CmdResult<Vec<Repeater>> {
     db.lock().map_err(err)?.repeaters(&query, 300).map_err(err)
 }
 
+/// Relais mit Filter (FM/DMR) und Umkreissuche um den eigenen Locator.
+#[tauri::command]
+fn find_repeaters(
+    db: State<Db>,
+    mut query: RepeaterQuery,
+    locator: String,
+) -> CmdResult<Vec<Repeater>> {
+    let store = db.lock().map_err(err)?;
+    if query.near.is_none() && !locator.trim().is_empty() {
+        query.near = Some(
+            n8gd77_store::locator_to_latlon(&locator).ok_or("Locator ungueltig, z. B. JO62QM")?,
+        );
+    }
+    store.find_repeaters(&query, 2000).map_err(err)
+}
+
+#[tauri::command]
+fn repeater_sources(db: State<Db>) -> CmdResult<Vec<(String, usize)>> {
+    db.lock().map_err(err)?.repeater_sources().map_err(err)
+}
+
+#[tauri::command]
+fn delete_repeater_source(db: State<Db>, source: String) -> CmdResult<String> {
+    let n = db
+        .lock()
+        .map_err(err)?
+        .delete_repeater_source(&source)
+        .map_err(err)?;
+    Ok(format!("{n} Relais aus „{source}“ entfernt"))
+}
+
+#[tauri::command]
+fn import_repeaters_csv(db: State<Db>, file: PathBuf, source: String) -> CmdResult<String> {
+    let text = fs::read_to_string(&file).map_err(err)?;
+    let source = if source.trim().is_empty() {
+        "Eigene Liste".to_string()
+    } else {
+        source.trim().to_string()
+    };
+    let (n, notes) = db
+        .lock()
+        .map_err(err)?
+        .import_repeaters_csv(&source, &text)
+        .map_err(err)?;
+    Ok(format!(
+        "{n} Relais als „{source}“ importiert{}",
+        if notes.is_empty() {
+            String::new()
+        } else {
+            format!(", {} Zeilen uebersprungen", notes.len())
+        }
+    ))
+}
+
+/// Erlaubte Einstellungen der Oberflaeche.
+const UI_SETTINGS: [&str; 2] = ["locator", "repeatermap_token"];
+
+#[tauri::command]
+fn get_settings(db: State<Db>) -> CmdResult<BTreeMap<String, String>> {
+    let store = db.lock().map_err(err)?;
+    let mut m = BTreeMap::new();
+    for k in UI_SETTINGS {
+        m.insert(
+            k.to_string(),
+            store.setting(k).map_err(err)?.unwrap_or_default(),
+        );
+    }
+    Ok(m)
+}
+
+#[tauri::command]
+fn set_setting(db: State<Db>, key: String, value: String) -> CmdResult<()> {
+    if !UI_SETTINGS.contains(&key.as_str()) {
+        return Err(format!("Unbekannte Einstellung {key}"));
+    }
+    db.lock()
+        .map_err(err)?
+        .set_setting(&key, value.trim())
+        .map_err(err)
+}
+
+#[tauri::command]
+fn save_user_list(db: State<Db>, list: String, items: Vec<Preset>) -> CmdResult<Vec<Preset>> {
+    let store = db.lock().map_err(err)?;
+    store.save_user_list(&list, &items).map_err(err)?;
+    store.presets().map_err(err)
+}
+
+#[tauri::command]
+fn delete_user_list(db: State<Db>, list: String) -> CmdResult<Vec<Preset>> {
+    let store = db.lock().map_err(err)?;
+    store.delete_user_list(&list).map_err(err)?;
+    store.presets().map_err(err)
+}
+
+#[derive(Serialize)]
+struct CsvChannels {
+    channels: Vec<n8gd77_core::plug::Channel>,
+    notes: Vec<String>,
+}
+
+/// Kanaele aus einer CSV-Datei lesen (die Oberflaeche nummeriert und fuegt sie ein).
+#[tauri::command]
+fn read_channels_csv(db: State<Db>, file: PathBuf) -> CmdResult<CsvChannels> {
+    let text = fs::read_to_string(&file).map_err(err)?;
+    let cp = db.lock().map_err(err)?.load_codeplug().map_err(err)?;
+    let (channels, notes) = n8gd77_core::exchange::channels_from_csv(&text, &cp);
+    if channels.is_empty() {
+        return Err(format!(
+            "Keine Kanaele erkannt. {}",
+            notes.first().cloned().unwrap_or_default()
+        ));
+    }
+    Ok(CsvChannels { channels, notes })
+}
+
+#[tauri::command]
+fn export_channels_csv(db: State<Db>, file: PathBuf) -> CmdResult<String> {
+    let cp = db.lock().map_err(err)?.load_codeplug().map_err(err)?;
+    fs::write(&file, n8gd77_core::exchange::channels_to_csv(&cp)).map_err(err)?;
+    Ok(format!(
+        "{} Kanaele gespeichert: {}",
+        cp.channels.len(),
+        file.display()
+    ))
+}
+
+/// Codeplug fuer qdmr (z. B. RT3S/MD-UV380 mit Hersteller-Firmware), mit Freifunk-Regeln.
+#[tauri::command]
+fn export_qdmr(db: State<Db>, file: PathBuf) -> CmdResult<String> {
+    let store = db.lock().map_err(err)?;
+    let cp = store.load_codeplug().map_err(err)?;
+    let ff = store.freifunk_mode().map_err(err)?;
+    fs::write(&file, n8gd77_core::exchange::to_qdmr_yaml(&cp, ff)).map_err(err)?;
+    Ok(format!("qdmr-Codeplug gespeichert: {}", file.display()))
+}
+
 #[tauri::command]
 fn id_stats(db: State<Db>) -> CmdResult<IdStats> {
     db.lock().map_err(err)?.id_stats().map_err(err)
@@ -308,7 +445,7 @@ async fn update_lists(app: AppHandle, db: State<'_, Db>) -> CmdResult<Vec<(Strin
     let db = db.inner().clone();
     blocking(move || {
         let store = db.lock().map_err(err)?;
-        let steps = 5.0;
+        let steps = 6.0;
         let mut i = 0.0;
         let report = n8gd77_store::net::update_all(&store, |name| {
             let _ = app.emit(
@@ -394,6 +531,17 @@ fn main() {
             presets,
             talkgroups,
             repeaters,
+            find_repeaters,
+            repeater_sources,
+            delete_repeater_source,
+            import_repeaters_csv,
+            get_settings,
+            set_setting,
+            save_user_list,
+            delete_user_list,
+            read_channels_csv,
+            export_channels_csv,
+            export_qdmr,
             id_stats,
             find_ids,
             update_lists,

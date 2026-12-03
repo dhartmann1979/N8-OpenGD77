@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.5.0
+
+### N8-CPS: Kanaleditor, Frequenz-, Band- und Relaislisten
+- **Kanaleditor:** Filter nach FM/DMR und Band, Sortieren per Klick auf die Spalte, Mehrfachauswahl (Umschalt/Strg).
+  Für viele Kanäle auf einmal Leistung, Art, Zeitschlitz, Colorcode und „nur Empfang“ setzen, in eine Zone legen,
+  duplizieren, löschen oder als eigene Liste speichern. „Neu nummerieren“ schließt Lücken.
+- **Relaislisten analog und digital:** neben RadioID und FreeRadioID (DMR) jetzt auch FM- und DMR-Relais von
+  **repeatermap.de** (mit eigenem API-Schlüssel) und eigene Relaislisten als CSV, z. B. vom Distrikt. FM-Relais bringen
+  ihren CTCSS-Ton mit.
+- **Umkreissuche:** eigenen Locator eintragen, Relais im Umkreis von 25 bis 200 km nach Entfernung sortiert.
+- **Neue Frequenzlisten:** komplettes 2-m- und 70-cm-Relaisraster (FM und DMR, mit Ablage), Satelliten SO-50, AO-91,
+  PO-101 und ISS-APRS. **Eigene Listen** aus markierten Kanälen oder einer CSV.
+- **Austausch:** Kanäle als CSV exportieren und einlesen, fremde Listen (z. B. CHIRP) werden erkannt.
+- **Retevis RT3S / MD-UV380 und andere:** Codeplug als **qdmr-Datei** exportieren, um dieselben Kanäle mit
+  Herstellerfirmware zu nutzen. Freifunk-Kanäle stehen dort immer auf „nur Empfang“. Der direkte Codeplug für die
+  N8-Firmware auf dem RT3S folgt.
+- Datenbank wird automatisch auf das neue Format gebracht, nichts geht verloren.
+- Handbuch und Screenshots aktualisiert.
+
 ## v0.4.2
 
 ### N8-DMR-RTX 0.2: Retevis RT3S im N8-Farbdesign
