@@ -21,6 +21,10 @@ const LIMIT: u64 = 256 * 1024 * 1024;
 pub fn fetch(url: &str) -> Result<String> {
     let mut resp = ureq::get(url)
         .header("User-Agent", USER_AGENT)
+        .config()
+        .timeout_connect(Some(std::time::Duration::from_secs(20)))
+        .timeout_global(Some(std::time::Duration::from_secs(300)))
+        .build()
         .call()
         .map_err(|e| Error::Other(format!("{url}: {e}")))?;
     resp.body_mut()

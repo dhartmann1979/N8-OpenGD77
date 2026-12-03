@@ -2,7 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use n8gd77_core::{
-    bootloader::Bootloader, codec, cps, dmrid, freifunk, model::Radio, plug::Codeplug,
+    bootloader::Bootloader, codec, cps, dfu, dmrid, freifunk, model::Radio, plug::Codeplug, tyt,
 };
 use n8gd77_store::{Band, IdStats, Preset, Repeater, Store, Talkgroup};
 use serde::Serialize;
@@ -27,6 +27,15 @@ struct ProgressEvent {
 struct DeviceInfo {
     cps_ports: Vec<String>,
     bootloader: Option<String>,
+    /// STM32-Geraet im DFU-Bootloader (0483:df11), mit Modellkennung, falls lesbar.
+    dfu: Option<String>,
+}
+
+#[derive(Serialize)]
+struct StmRadioInfo {
+    id: tyt::StmRadio,
+    name: &'static str,
+    artifact: &'static str,
 }
 
 #[derive(Serialize)]
@@ -122,9 +131,15 @@ async fn scan_devices() -> CmdResult<DeviceInfo> {
             }),
             Err(_) => None,
         };
+        let dfu = match dfu::open() {
+            Ok(mut d) => Some(d.identify().unwrap_or_else(|_| "STM32-DFU".into())),
+            Err(n8gd77_core::Error::NotFound(_)) => None,
+            Err(e) => Some(format!("STM32-DFU, kein Zugriff: {e}")),
+        };
         Ok(DeviceInfo {
             cps_ports,
             bootloader,
+            dfu,
         })
     })
     .await
@@ -150,6 +165,32 @@ async fn flash_firmware(
         let bl = Bootloader::open().map_err(err)?;
         bl.flash(radio, &img, &mut progress(&app)).map_err(err)?;
         Ok(format!("{} erfolgreich geflasht", radio.name()))
+    })
+    .await
+}
+
+#[tauri::command]
+fn stm_radios() -> Vec<StmRadioInfo> {
+    tyt::StmRadio::ALL
+        .into_iter()
+        .map(|r| StmRadioInfo {
+            id: r,
+            name: r.name(),
+            artifact: r.artifact(),
+        })
+        .collect()
+}
+
+#[tauri::command]
+async fn flash_stm32(app: AppHandle, radio: tyt::StmRadio, image: PathBuf) -> CmdResult<String> {
+    blocking(move || {
+        let fw = tyt::prepare(&fs::read(&image).map_err(err)?, radio).map_err(err)?;
+        let mut d = dfu::open().map_err(err)?;
+        d.flash(&fw, &mut progress(&app)).map_err(err)?;
+        Ok(format!(
+            "{} erfolgreich geflasht – Geraet aus- und wieder einschalten",
+            radio.name()
+        ))
     })
     .await
 }
@@ -340,6 +381,8 @@ fn main() {
             radios,
             scan_devices,
             flash_firmware,
+            stm_radios,
+            flash_stm32,
             get_codeplug,
             save_codeplug,
             set_freifunk,

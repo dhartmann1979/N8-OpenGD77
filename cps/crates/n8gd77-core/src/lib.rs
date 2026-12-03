@@ -7,15 +7,18 @@
 //! - [`plug`]: Kanaele, Zonen, Kontakte und RX-Gruppen lesen und schreiben
 //! - [`freifunk`]: Sende-Regeln fuer PMR446 und Freenet
 //! - [`dmrid`]: DMR-ID-Datenbank fuer das Geraet
+//! - [`tyt`] / [`dfu`]: Firmware fuer STM32-Geraete (DM-1701, MD-UV380 …) ueber USB-DFU
 //! - [`bootloader`] / [`cps`]: Geraetezugriff (Feature `hardware`)
 
 pub mod codec;
 pub mod codeplug;
+pub mod dfu;
 pub mod dmrid;
 pub mod freifunk;
 pub mod model;
 pub mod plug;
 pub mod sgl;
+pub mod tyt;
 
 #[cfg(feature = "hardware")]
 pub mod bootloader;

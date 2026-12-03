@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.4.1
+
+### N8-CPS: STM32-Geräte flashen
+- **DM-1701, MD-UV380/390, MD-9600 und MD-380/390 direkt im CPS flashen** über ihren Hersteller-Bootloader
+  (USB-DFU `0483:df11`). Bisher erkannte der CPS diese Geräte nicht.
+- Nimmt die `N8-OpenRTX-<Gerät>.wrapped.bin` aus dem Release oder ein rohes Image ab `0x0800C000` (z. B. eine eigene
+  OpenDM1701-Datei), das lokal mit dem Modellschlüssel verschlüsselt wird.
+- Sicher: Der Bootloader wird nie gelöscht, nur die belegten Sektoren werden gelöscht, eine Datei für ein anderes
+  Modell wird abgelehnt. Der CPS zeigt die Modellkennung des Bootloaders an.
+- Linux: udev-Regel für `0483:df11`. Windows: WinUSB-Treiber per Zadig (einmalig).
+- Kommandozeile: `n8gd77 flash-stm <datei> -r DM1701`.
+
+### Prüfung und Korrekturen
+- Codeplug-Prüfung vor dem Schreiben erweitert: fehlende oder zu große Frequenzen, Zonen mit nicht vorhandenen Kanälen
+  (konnten Zonen vorzeitig beenden), Kanäle mit fehlendem Kontakt oder fehlender RX-Gruppe, RX-Gruppen mit fehlenden
+  Kontakten werden gemeldet statt still falsch geschrieben.
+- Listen-Downloads (DMR-IDs, Relais, Talkgroups) mit Zeitlimits, der CPS hängt bei schlechter Verbindung nicht mehr.
+- Handbuch: neuer Ablauf für STM32-Geräte und Fehlerbehebung.
+
 ## v0.4.0
 
 ### Neu: N8-DMR-RTX, die eigene N8-Firmware (Vorschau)

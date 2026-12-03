@@ -25,7 +25,8 @@ S-Meter und die Freifunk-Sperre, DMR folgt. Details: [firmware/N8-DMR-RTX.md](fi
 
 Der öffentlich verfügbare OpenGD77-Quellcode deckt nur die MK22-Geräte ab. Die STM32-Varianten
 von OpenGD77 wurden nie als Quellcode veröffentlicht (siehe [UPSTREAM.md](UPSTREAM.md)), deshalb
-laufen diese Geräte mit [OpenRTX](firmware/OPENRTX.md).
+laufen diese Geräte mit [OpenRTX](firmware/OPENRTX.md). Der N8-CPS flasht sie ab v0.4.1 direkt über ihren
+USB-DFU-Bootloader (`0483:df11`) – auch eine selbst besorgte OpenDM1701-Datei.
 
 ## Download
 

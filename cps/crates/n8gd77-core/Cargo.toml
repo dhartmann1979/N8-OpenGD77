@@ -8,10 +8,11 @@ license.workspace = true
 [features]
 default = ["hardware"]
 # Zugriff auf echte Geraete (USB-HID-Bootloader und serielle CPS-Schnittstelle)
-hardware = ["dep:hidapi", "dep:serialport"]
+hardware = ["dep:hidapi", "dep:serialport", "dep:nusb"]
 
 [dependencies]
 thiserror.workspace = true
 serde.workspace = true
 hidapi = { workspace = true, optional = true }
 serialport = { workspace = true, optional = true }
+nusb = { version = "0.2", optional = true }

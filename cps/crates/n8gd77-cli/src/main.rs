@@ -2,7 +2,7 @@
 
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
-use n8gd77_core::{bootloader::Bootloader, codec, codeplug, cps, model::Radio, sgl};
+use n8gd77_core::{bootloader::Bootloader, codec, codeplug, cps, dfu, model::Radio, sgl, tyt};
 use std::{fs, io::Write, path::PathBuf};
 
 #[derive(Parser)]
@@ -45,6 +45,14 @@ enum Cmd {
         /// Offizielle Firmware, falls das Image noch keinen Codec enthaelt
         #[arg(long)]
         official: Option<PathBuf>,
+    },
+    /// Firmware auf ein STM32-Geraet flashen (DM-1701, MD-UV380/390, MD-9600, MD-380/390; USB-DFU 0483:df11).
+    /// Nimmt einen TYT-Container (.wrapped.bin) oder ein rohes Image ab 0x0800C000.
+    FlashStm {
+        image: PathBuf,
+        /// DM1701, MDUV380, MD9600 oder MD380
+        #[arg(short, long)]
+        radio: tyt::StmRadio,
     },
     /// Codeplug vom Geraet lesen
     Read {
@@ -126,6 +134,26 @@ fn main() -> Result<()> {
             let bl = Bootloader::open()?;
             eprintln!("Flashe {} ...", radio.name());
             bl.flash(radio, &img, &mut bar)?;
+        }
+        Cmd::FlashStm { image, radio } => {
+            let fw = tyt::prepare(&fs::read(&image)?, radio)?;
+            let mut d = dfu::open()?;
+            match d.identify() {
+                Ok(m) => eprintln!("Bootloader meldet: {m}"),
+                Err(e) => eprintln!("Modellkennung nicht lesbar ({e}), flashe trotzdem"),
+            }
+            eprintln!(
+                "Flashe {} ({} KiB, {}) ...",
+                radio.name(),
+                fw.len() / 1024,
+                if fw.container {
+                    "TYT-Container"
+                } else {
+                    "rohes Image"
+                }
+            );
+            d.flash(&fw, &mut bar)?;
+            eprintln!("Fertig. Geraet aus- und wieder einschalten.");
         }
         Cmd::Read { out, port } => {
             let mut c = open_cps(port)?;

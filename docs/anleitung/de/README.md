@@ -213,8 +213,27 @@ Dateien mit eingesetztem Codeplug-Codec (`patch`, `sgl`) sind nur für den eigen
 Für **TYT MD-UV380/390, MD-9600, MD-380/390 und Baofeng DM-1701** gibt es keinen öffentlichen OpenGD77-Quellcode. Diese
 Geräte bekommen **OpenRTX** (`N8-OpenRTX-<Gerät>.wrapped.bin` im Release). OpenRTX kann **FM und M17, aber kein DMR**.
 
-Flashen bis zur direkten Unterstützung im CPS mit dem Hersteller-Updater oder mit
-[`radio_tool`](https://github.com/v0l/radio_tool): `radio_tool -d 0 -f -i N8-OpenRTX-MD-UV380-390.wrapped.bin`.
+**Flashen direkt im CPS** (ab v0.4.1), Reiter **Firmware**:
+
+![STM32-Gerät flashen](bilder/14-stm32-flashen.webp)
+
+1. Gerät ausschalten, **PTT und die Taste darüber** gedrückt halten und einschalten. Das Gerät meldet sich am Rechner als
+   `0483:df11` „STM Device in DFU Mode“, der CPS zeigt oben **Bootloader: STM32 …**.
+2. Unter **1 · Gerät** das Modell aus der Gruppe **STM32** wählen (DM-1701, MD-UV380/390, MD-9600, MD-380/390).
+   Beim Wählen der Datei erkennt der CPS das Modell am Dateinamen.
+3. Unter **2 · N8-Firmware** die Datei wählen: am besten `N8-OpenRTX-<Gerät>.wrapped.bin` aus dem Release. Ein rohes
+   Image ab `0x0800C000` (z. B. eine selbst besorgte OpenDM1701-Datei) geht auch – der CPS verschlüsselt es lokal mit dem
+   Schlüssel des Modells. Eine offizielle Firmware ist hier nicht nötig.
+4. **Firmware flashen**, warten, bis „Fertig“ erscheint, dann das Gerät aus- und wieder einschalten.
+
+Der Bootloader (0x08000000–0x0800BFFF) wird **nie** gelöscht – geht etwas schief, einfach erneut in den Bootloader-Modus
+und noch einmal flashen. Eine Datei für ein anderes Modell lehnt der CPS ab.
+
+* **Linux:** Die udev-Regel des Pakets gibt `0483:df11` frei. Nach dem Update das Gerät einmal neu anstecken.
+* **Windows:** Einmalig mit [Zadig](https://zadig.akeo.ie/) für „STM32 BOOTLOADER“ den Treiber **WinUSB** installieren.
+
+Kommandozeile: `n8gd77 flash-stm N8-OpenRTX-DM-1701.wrapped.bin -r DM1701`.
+
 Mehr in [firmware/OPENRTX.md](../../../firmware/OPENRTX.md).
 
 ## 14. N8-DMR-RTX (eigene N8-Firmware, Vorschau)
@@ -244,6 +263,8 @@ Mehr Technik, Speicherbedarf und den Fahrplan bis DMR gibt es in [firmware/N8-DM
 | Meldung / Problem | Lösung |
 |---|---|
 | *CPS: kein Gerät* | Gerät eingeschaltet und **nicht** im Bootloader? Kabel prüfen (manche Kabel laden nur). Linux: Gerät nach der Installation neu anstecken. |
+| *Kein STM32-Gerät im Bootloader-Modus (USB 0483:df11)* | DM-1701/MD-UV380: aus, PTT + Taste darüber halten, einschalten. Linux: Gerät nach der Installation neu anstecken; Windows: WinUSB per Zadig. |
+| *Die Datei ist für …, gewählt ist …* | Firmware passt nicht zum gewählten STM32-Modell – passende `.wrapped.bin` nehmen. |
 | *Kein Funkgerät im Bootloader-Modus* | Tastenkombination aus [10](#10-bootloader-modus) wiederholen; Linux: udev-Regel installiert? |
 | *Offizielle Firmware passt nicht* | Es muss genau die **GD-77 V3.1.1** als `.sgl` sein – auch für DM-1801 und RD-5R. |
 | *Codec-Bereiche im Image sind nicht leer* | Die gewählte Datei ist keine `-nocodec.bin` aus dem Release, sondern schon gepatcht – dann ohne offizielle Firmware flashen. |

@@ -545,6 +545,7 @@ async function scan() {
   const boot = $('chip-boot');
   boot.textContent = `Bootloader: ${d.bootloader ?? '–'}`;
   boot.className = `chip ${d.bootloader ? 'warn' : ''}`;
+  if (d.dfu) { boot.textContent = `Bootloader: ${d.bootloader ? d.bootloader + ' · ' : ''}STM32 ${d.dfu}`; boot.className = 'chip warn'; }
   const sel = $('port');
   const cur = sel.value;
   sel.innerHTML = '<option value="">automatisch</option>' + d.cps_ports.map((p) => `<option>${esc(p)}</option>`).join('');
@@ -587,14 +588,29 @@ $('btn-export').addEventListener('click', () => run(async () => {
 // ------------------------------------------------------------------ Firmware
 
 $('btn-pick-fw').addEventListener('click', () => run(async () => {
-  const f = await dialog.open({ filters: [{ name: 'N8-Firmware', extensions: ['bin'] }] });
+  const f = await dialog.open({ filters: [{ name: 'Firmware', extensions: ['bin'] }] });
   if (!f) return;
   state.fwFile = f; setFile('fw-file', f);
-  const r = /GD77s/i.test(f) ? 'GD77S' : /GD77/i.test(f) ? 'GD77' : /DM1801/i.test(f) ? 'DM1801' : /RD5R/i.test(f) ? 'RD5R' : null;
-  if (r) $('radio').value = r;
+  const n = f.split(/[\\/]/).pop();
+  const r = /GD77s/i.test(n) ? 'GD77S' : /GD77/i.test(n) ? 'GD77' : /DM1801/i.test(n) ? 'DM1801' : /RD5R/i.test(n) ? 'RD5R'
+    : /DM-?1701/i.test(n) ? 'stm:DM1701' : /MD-?UV3[89]0/i.test(n) ? 'stm:MDUV380' : /MD-?9600/i.test(n) ? 'stm:MD9600'
+    : /MD-?3[89]0/i.test(n) ? 'stm:MD380' : null;
+  if (r) { $('radio').value = r; radioChanged(); }
   // Die eigene N8-Firmware bringt den freien N8-Vocoder mit und braucht keinen Hersteller-Codec
-  if (/N8-DMR-RTX/i.test(f)) { state.offFile = null; $('off-file').textContent = 'nicht nötig – N8-DMR-RTX braucht keinen Codec'; }
+  if (/N8-DMR-RTX/i.test(n)) { state.offFile = null; $('off-file').textContent = 'nicht nötig – N8-DMR-RTX braucht keinen Codec'; }
 }));
+
+const STM_HINT = 'STM32-Bootloader: Gerät aus, PTT und die Taste darüber halten und einschalten (LED blinkt). '
+  + 'Unter Windows einmalig den WinUSB-Treiber für „STM32 BOOTLOADER“ (0483:df11) mit Zadig installieren. '
+  + 'Der Bootloader selbst wird nie überschrieben.';
+const MK22_HINT = $('boot-hint').textContent;
+function radioChanged() {
+  const stm = $('radio').value.startsWith('stm:');
+  $('card-official').classList.toggle('hidden', stm);
+  $('fw-banner').hidden = stm; $('fw-banner-stm').hidden = !stm;
+  $('boot-hint').textContent = stm ? STM_HINT : MK22_HINT;
+}
+$('radio').addEventListener('change', radioChanged);
 
 $('btn-pick-off').addEventListener('click', () => run(async () => {
   const f = await dialog.open({ filters: [{ name: 'Offizielle Firmware', extensions: ['sgl'] }] });
@@ -606,6 +622,7 @@ $('btn-flash').addEventListener('click', () => run(async () => {
   const radio = $('radio').value;
   const ok = await dialog.confirm(`Firmware auf ${$('radio').selectedOptions[0].text} flashen?\nDas Gerät muss im Bootloader-Modus sein. Nicht trennen!`, { title: 'Firmware flashen', kind: 'warning' });
   if (!ok) return;
+  if (radio.startsWith('stm:')) return invoke('flash_stm32', { radio: radio.slice(4), image: state.fwFile });
   return invoke('flash_firmware', { radio, image: state.fwFile, official: state.offFile });
 }));
 
@@ -614,7 +631,11 @@ $('btn-flash').addEventListener('click', () => run(async () => {
 (async () => {
   try { $('app-version').textContent = await T.app.getVersion(); } catch (_) {}
   const radios = await invoke('radios');
-  $('radio').innerHTML = radios.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
+  const stm = await invoke('stm_radios');
+  $('radio').innerHTML = '<optgroup label="OpenGD77 (MK22)">' + radios.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('')
+    + '</optgroup><optgroup label="STM32 – OpenRTX / OpenDM1701 (USB-DFU)">'
+    + stm.map((r) => `<option value="stm:${r.id}">${esc(r.name)}</option>`).join('') + '</optgroup>';
+  radioChanged();
   await loadBands().catch(() => {});
   setView(await invoke('get_codeplug'));
   setBusy(false);

@@ -13,7 +13,7 @@
       <img src="icon-256.png" alt="">
       <div>
         <h1>N8 OpenGD77 CPS</h1>
-        <div class="sub">Firmware &amp; Codeplug für GD-77, GD-77S, DM-1801, RD-5R · Die N8schicht</div>
+        <div class="sub">Firmware &amp; Codeplug für GD-77, GD-77S, DM-1801, RD-5R · Firmware für DM-1701, MD-UV380/390, MD-9600 · Die N8schicht</div>
       </div>
     </div>
     <div class="chips">
@@ -192,7 +192,11 @@
 
   <!-- Firmware -->
   <section id="tab-firmware" class="tab hidden">
-    <div class="banner info">
+    <div class="banner info" id="fw-banner-stm" hidden>
+      <span>STM32-Geräte (DM-1701, MD-UV380/390, MD-9600, MD-380/390) bekommen <b>N8-OpenRTX</b> (FM + M17) oder eine
+      selbst gewählte Firmware. Eine offizielle Firmware ist dafür nicht nötig.</span>
+    </div>
+    <div class="banner info" id="fw-banner">
       <span>Die N8-Firmware enthält keinen AMBE-Codec. Er wird beim Flashen <b>lokal</b> aus der offiziellen
       GD-77-Firmware eingesetzt, die du selbst beim Hersteller herunterlädst: <b>3.1.1</b> für N8-OpenGD77,
       <b>4.3.6</b> für die experimentelle N8-OpenGD77-NEXT.</span>
@@ -201,14 +205,14 @@
       <div class="card">
         <h2>1 · Gerät</h2>
         <select id="radio"></select>
-        <p class="dim small">Bootloader-Modus: Gerät aus, Tastenkombination laut Handbuch halten (GD-77: die beiden Tasten unter der PTT) und einschalten.</p>
+        <p class="dim small" id="boot-hint">Bootloader-Modus: Gerät aus, Tastenkombination laut Handbuch halten (GD-77: die beiden Tasten unter der PTT) und einschalten.</p>
       </div>
       <div class="card">
         <h2>2 · N8-Firmware</h2>
         <div class="file" id="fw-file">Keine Datei gewählt</div>
         <button class="btn" id="btn-pick-fw">Image wählen …</button>
       </div>
-      <div class="card">
+      <div class="card" id="card-official">
         <h2>3 · Offizielle Firmware</h2>
         <div class="file" id="off-file">Keine Datei gewählt</div>
         <button class="btn" id="btn-pick-off">GD-77 .sgl wählen (3.1.1 / 4.3.6) …</button>

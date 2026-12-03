@@ -7,7 +7,7 @@ Windows, macOS und Linux, jeweils x64 und arm64.
 
 | Ordner | Inhalt |
 |---|---|
-| `crates/n8gd77-core` | Kernbibliothek: SGL-Container, Codec-Einbau, Bootloader-Flash (USB-HID), serielle CPS-Schnittstelle, Codeplug-Layout |
+| `crates/n8gd77-core` | Kernbibliothek: SGL-Container, Codec-Einbau, Bootloader-Flash (USB-HID für MK22, USB-DFU für STM32), serielle CPS-Schnittstelle, Codeplug-Layout |
 | `crates/n8gd77-cli` | Kommandozeile `n8gd77` |
 | `app/` | Tauri-Oberfläche (Rust + HTML/CSS im N8-Glasdesign) |
 | `packaging/` | udev-Regel für Linux |
@@ -16,6 +16,7 @@ Windows, macOS und Linux, jeweils x64 und arm64.
 
 - Codeplug lesen, als `.g77` (128 KiB) speichern und zurückschreiben
 - N8-Firmware flashen; der AMBE-Codec wird dabei lokal aus der offiziellen GD-77-Firmware 3.1.1 eingesetzt
+- STM32-Geräte (DM-1701, MD-UV380/390, MD-9600, MD-380/390) per USB-DFU flashen: `.wrapped.bin` oder rohes Image
 - Kanal-, Zonen- und Kontakt-Editor folgen
 
 ## Kommandozeile
@@ -25,6 +26,7 @@ n8gd77 list
 n8gd77 read -o mein.g77
 n8gd77 write mein.g77
 n8gd77 flash N8-OpenGD77-GD77-nocodec.bin -r GD77 --official GD-77_V3.1.1.sgl
+n8gd77 flash-stm N8-OpenRTX-DM-1701.wrapped.bin -r DM1701
 ```
 
 ## Bauen

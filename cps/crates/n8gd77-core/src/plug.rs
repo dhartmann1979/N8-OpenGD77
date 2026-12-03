@@ -130,6 +130,9 @@ pub struct Codeplug {
 
 // ---------------------------------------------------------------- Hilfsfunktionen
 
+/// Hoechste Frequenz, die 8 BCD-Stellen in 10-Hz-Schritten fassen.
+const FREQ_MAX_HZ: u32 = 999_999_990;
+
 fn bcd_to_u32(mut v: u32) -> Option<u32> {
     let mut out = 0u32;
     let mut mul = 1u32;
@@ -430,6 +433,31 @@ impl Codeplug {
                     c.number
                 ));
             }
+            // 8 BCD-Stellen in 10-Hz-Schritten: hoechstens 999,9999 MHz.
+            if c.rx_hz == 0 || c.rx_hz > FREQ_MAX_HZ {
+                errors.push(format!(
+                    "Kanal {}: Empfangsfrequenz fehlt oder ist zu gross",
+                    c.name
+                ));
+            }
+            if !c.rx_only && (c.tx_hz == 0 || c.tx_hz > FREQ_MAX_HZ) {
+                errors.push(format!(
+                    "Kanal {}: Sendefrequenz fehlt oder ist zu gross",
+                    c.name
+                ));
+            }
+            if c.contact != 0 && !self.contacts.iter().any(|k| k.number == c.contact) {
+                errors.push(format!(
+                    "Kanal {}: Kontakt {} gibt es nicht",
+                    c.name, c.contact
+                ));
+            }
+            if c.rx_group != 0 && !self.rx_groups.iter().any(|g| g.number == c.rx_group) {
+                errors.push(format!(
+                    "Kanal {}: RX-Gruppe {} gibt es nicht",
+                    c.name, c.rx_group
+                ));
+            }
         }
         if self.zones.len() > ZONES_MAX {
             errors.push(format!("Hoechstens {ZONES_MAX} Zonen moeglich"));
@@ -440,6 +468,11 @@ impl Codeplug {
                     "Zone {}: hoechstens {ZONE_CHANNELS} Kanaele",
                     z.name
                 ));
+            }
+            for &n in &z.channels {
+                if !self.channels.iter().any(|c| c.number == n) {
+                    errors.push(format!("Zone {}: Kanal {n} gibt es nicht", z.name));
+                }
             }
         }
         let mut seen = std::collections::HashSet::new();
@@ -464,6 +497,11 @@ impl Codeplug {
                     "RX-Gruppe {}: hoechstens {RX_GROUP_CONTACTS} Kontakte",
                     g.name
                 ));
+            }
+            for &n in &g.contacts {
+                if !self.contacts.iter().any(|k| k.number == n) {
+                    errors.push(format!("RX-Gruppe {}: Kontakt {n} gibt es nicht", g.name));
+                }
             }
         }
         if self.dmr_id > 16_777_215 {

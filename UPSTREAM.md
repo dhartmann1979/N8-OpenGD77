@@ -48,5 +48,15 @@ Er ist weder im Repository noch in Releases enthalten. Siehe [docs/CODEC.md](doc
 
 ## CPS
 
+### STM32-Flashen (DM-1701, MD-UV380/390, MD-9600, MD-380/390)
+
+- Containerformat, Ablauf des TYT-DFU-Bootloaders und die XOR-Schlüsseltabellen (`cps/crates/n8gd77-core/src/data/tyt/`)
+  stammen aus [radio_tool](https://github.com/v0l/radio_tool) von Kieran Harkin (v0l), Stand `69b3303`, Lizenz
+  **GPL-3.0**. Die Module `tyt.rs` und `dfu.rs` stehen deshalb unter GPL-3.0-or-later; da der CPS
+  GPL-2.0-or-later ist, werden die ausgelieferten CPS-Programme als Ganzes unter **GPL-3.0** weitergegeben.
+- Es wird nur Firmware übertragen, die der Nutzer selbst auswählt; Hersteller-Firmware ist nicht enthalten.
+
+### Allgemein
+
 Der Upstream-CPS (OpenGD77CPS) trägt keine Lizenz und basiert auf dekompiliertem Code des
 offiziellen Radioddity-CPS. Er wird deshalb **nicht** übernommen. Der N8-CPS ist eine Neuentwicklung.
