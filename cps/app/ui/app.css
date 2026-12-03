@@ -73,6 +73,7 @@ select option { background: #0b1224; }
 .row.end { justify-content: flex-end; margin-top: 16px; }
 .file { font-family: var(--mono); font-size: 12.5px; color: var(--text-dim); background: rgba(0, 0, 0, 0.2); border-radius: var(--radius-sm);
   padding: 8px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.file bdi { direction: ltr; unicode-bidi: isolate; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
 .kv dt { color: var(--text-dim); } .kv dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 

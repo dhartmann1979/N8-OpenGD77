@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "N8 OpenGD77 CPS",
-  "version": "0.1.0",
-  "identifier": "de.n8schicht.opengd77cps",
+  "version": "0.2.0",
+  "identifier": "de.dien8schicht.n8_opengd77_cps",
   "build": {
     "frontendDist": "../ui"
   },

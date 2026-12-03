@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=N8 OpenGD77 CPS
+GenericName=Funkgeräte-Programmierung
+GenericName[en]=Radio programming software
+Comment=Codeplug und Firmware für OpenGD77-Funkgeräte im Die-N8schicht-Design
+Comment[en]=Codeplug and firmware for OpenGD77 radios in Die N8schicht design
+Exec=n8-opengd77-cps
+TryExec=n8-opengd77-cps
+Icon=de.dien8schicht.n8_opengd77_cps
+Terminal=false
+SingleMainWindow=true
+Categories=Utility;HamRadio;
+Keywords=OpenGD77;GD-77;DM-1801;RD-5R;DMR;CPS;Codeplug;Firmware;Amateurfunk;N8schicht;
+StartupNotify=true
+StartupWMClass=n8-opengd77-cps

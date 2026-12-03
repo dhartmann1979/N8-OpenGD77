@@ -54,8 +54,8 @@ jobs:
       - name: Dateien sammeln
         run: |
           mkdir -p upload
-          find artifacts -type f \( -name '*-nocodec.bin' -o -name 'N8-OpenRTX-*.wrapped.bin' -o -name '*.deb' -o -name '*.rpm' \
-            -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' -o -name '99-n8-opengd77.rules' \) -exec cp {} upload/ \;
+          find artifacts -type f \( -name '*-nocodec.bin' -o -name 'N8-OpenRTX-*.wrapped.bin' -o -name 'n8-opengd77-cps*.deb' -o -name 'n8-opengd77-cps*.rpm' \
+            -o -name 'n8-opengd77-cps*.pkg.tar.zst' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' -o -name '99-n8-opengd77.rules' \) -exec cp {} upload/ \;
           # CLI je Plattform eindeutig benennen
           for d in artifacts/N8-OpenGD77-CPS-*; do
             t=${d##*/N8-OpenGD77-CPS-}

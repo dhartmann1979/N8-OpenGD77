@@ -1,0 +1,55 @@
+# N8 OpenGD77 CPS – Linux-Pakete (DEB, RPM, Arch) mit nfpm (goreleaser/nfpm).
+# Aufruf über cps/packaging/linux/build-packages.sh, nicht direkt.
+#   N8_VERSION  Version (z. B. 0.1.1)
+#   N8_ARCH     amd64 oder arm64
+#   N8_BIN      Ordner mit n8-opengd77-cps und n8gd77
+name: n8-opengd77-cps
+arch: ${N8_ARCH}
+platform: linux
+version: ${N8_VERSION}
+release: 1
+section: hamradio
+priority: optional
+maintainer: Die N8schicht <pakete@auf-der-nachtschicht.de>
+vendor: Die N8schicht
+homepage: https://github.com/dhartmann1979/N8-OpenGD77
+license: GPL-2.0-or-later
+description: |-
+  CPS und Firmware-Flasher für OpenGD77 im Die-N8schicht-Design.
+  Codeplug lesen und schreiben, OpenGD77-Firmware für GD-77, GD-77S, DM-1801 und RD-5R flashen
+  (AMBE-Codec wird lokal aus der offiziellen Firmware eingesetzt). Mit Kommandozeile n8gd77.
+
+overrides:
+  deb:
+    depends:
+      - libwebkit2gtk-4.1-0
+      - libgtk-3-0 | libgtk-3-0t64
+      - libudev1
+  rpm:
+    depends: [webkit2gtk4.1, gtk3, systemd-libs]
+  archlinux:
+    depends: [webkit2gtk-4.1, gtk3, systemd-libs]
+
+contents:
+  - src: ${N8_BIN}/n8-opengd77-cps
+    dst: /usr/bin/n8-opengd77-cps
+    file_info: { mode: 0755 }
+  - src: ${N8_BIN}/n8gd77
+    dst: /usr/bin/n8gd77
+    file_info: { mode: 0755 }
+  - src: cps/packaging/linux/de.dien8schicht.n8_opengd77_cps.desktop
+    dst: /usr/share/applications/de.dien8schicht.n8_opengd77_cps.desktop
+  - src: cps/packaging/linux/de.dien8schicht.n8_opengd77_cps.metainfo.xml
+    dst: /usr/share/metainfo/de.dien8schicht.n8_opengd77_cps.metainfo.xml
+  - src: cps/packaging/linux/icons/hicolor
+    dst: /usr/share/icons/hicolor
+    type: tree
+  # Bootloader (HID) und serielle CPS-Schnittstelle ohne root
+  - src: cps/packaging/99-n8-opengd77.rules
+    dst: /usr/lib/udev/rules.d/99-n8-opengd77.rules
+  - src: LICENSE
+    dst: /usr/share/licenses/n8-opengd77-cps/LICENSE
+
+scripts:
+  postinstall: cps/packaging/linux/postinstall.sh
+  postremove: cps/packaging/linux/postremove.sh

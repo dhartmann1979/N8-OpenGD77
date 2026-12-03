@@ -22,7 +22,12 @@ laufen diese Geräte mit [OpenRTX](firmware/OPENRTX.md).
 ## Download
 
 Fertige Firmware und den N8-CPS für Windows, macOS und Linux (x64/arm64) gibt es unter
-[Releases](https://github.com/dhartmann1979/N8-OpenGD77/releases).
+[Releases](https://github.com/dhartmann1979/N8-OpenGD77/releases). Unter Linux kommt der CPS als Paket
+`n8-opengd77-cps` auch über die [N8-Paketquelle](https://dhartmann1979.github.io/adn-frn-server/) (apt, dnf, pacman).
+
+**Handbuch:** [docs/anleitung/de](docs/anleitung/de/README.md)
+
+![N8 OpenGD77 CPS](docs/screenshots/cps-firmware.png)
 
 ## Aufbau
 

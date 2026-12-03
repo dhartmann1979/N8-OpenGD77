@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.2.0
+
+### N8-CPS
+- **N8-Paketquelle:** eigene Linux-Pakete `n8-opengd77-cps` als DEB (amd64, arm64), RPM (x86_64, aarch64) und Arch-Paket
+  (x86_64) – mit Startmenü-Eintrag, Icons in allen Größen, AppStream-Beschreibung und udev-Regel.
+- **Handbuch** mit Schritt-für-Schritt-Bildern: [docs/anleitung/de](docs/anleitung/de/README.md).
+- Info-Seite mit Version und Impressum.
+- Dateipfade werden vorne gekürzt, damit der Dateiname sichtbar bleibt (vorher rutschte der Schrägstrich ans Ende).
+- App-Kennung auf `de.dien8schicht.n8_opengd77_cps` vereinheitlicht (wie die anderen N8-Programme).
+
 ## v0.1.1
 
 ### Firmware (OpenGD77)
