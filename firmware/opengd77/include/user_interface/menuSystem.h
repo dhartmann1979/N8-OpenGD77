@@ -249,7 +249,7 @@ enum QUICK_FUNCTIONS {  FUNC_START_SCANNING = QUICKKEY_MENUVALUE(0, 0, 1),
 
 typedef struct
 {
-	int 					currentItemIndex;
+	int32_t 				currentItemIndex;
 	int 					startIndex;
 	int 					endIndex;
 	int 					lightTimer;

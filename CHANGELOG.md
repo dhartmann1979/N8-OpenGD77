@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.1
+
+### Firmware (OpenGD77)
+- Fehler behoben: PIN-Eingabe in der Meldungsbox nutzte `sprintf` mit überlappenden Puffern (undefiniertes Verhalten).
+- Fehler behoben: USB-Deskriptor berechnete die Anzahl der Schnittstellen-Einstellungen mit dem falschen Typ.
+- Fehler behoben: `isalpha()` mit vorzeichenbehaftetem `char` im Hotspot-Modus (undefiniertes Verhalten bei Umlauten).
+- Alle 57 Compiler-Warnungen je Gerät beseitigt (Formatangaben, Zeigertypen); die CI lässt keine neuen Warnungen mehr zu.
+
 ## v0.1.0
 
 Erste Vorabversion von N8-OpenGD77. **Noch nicht an echter Hardware getestet.**

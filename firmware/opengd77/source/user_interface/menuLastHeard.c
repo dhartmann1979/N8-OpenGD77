@@ -371,8 +371,8 @@ static void displayTalkerAlias(uint8_t y, char *text, uint32_t time, uint32_t no
 
 	// Do TG and Time stuff first as its always needed for the Voice prompts
 
-	snprintf(tg_Buffer, 17, "%s %u", (isPC ? currentLanguage->pc : currentLanguage->tg), tg);// PC or TG
-	snprintf(timeBuffer, 6, "%d", (((now - time) / 1000U) / 60U));// Time
+	snprintf(tg_Buffer, 17, "%s %lu", (isPC ? currentLanguage->pc : currentLanguage->tg), tg);// PC or TG
+	snprintf(timeBuffer, 6, "%lu", (((now - time) / 1000U) / 60U));// Time
 
 	if (itemIsSelected && (nonVolatileSettings.audioPromptMode >= AUDIO_PROMPT_MODE_VOICE_LEVEL_1))
 	{
@@ -461,7 +461,7 @@ static void displayTalkerAlias(uint8_t y, char *text, uint32_t time, uint32_t no
 			voicePromptsAppendString(chomp(buffer));
 			voicePromptsAppendString("  ");
 
-			snprintf(buffer, 37, "%d ", tg);
+			snprintf(buffer, 37, "%lu ", tg);
 			if (isPC)
 			{
 				voicePromptsAppendLanguageString(&currentLanguage->private_call);

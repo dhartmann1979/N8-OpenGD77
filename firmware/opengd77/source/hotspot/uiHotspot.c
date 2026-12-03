@@ -613,11 +613,11 @@ static void updateScreen(uint8_t rxCommandState)
 		{
 			if ((trxTalkGroupOrPcId & 0xFF000000) == 0)
 			{
-				snprintf(buffer, bufferLen, "%s %d", currentLanguage->tg, trxTalkGroupOrPcId & 0x00FFFFFF);
+				snprintf(buffer, bufferLen, "%s %lu", currentLanguage->tg, trxTalkGroupOrPcId & 0x00FFFFFF);
 			}
 			else
 			{
-				snprintf(buffer, bufferLen, "%s %d", currentLanguage->pc, trxTalkGroupOrPcId & 0x00FFFFFF);
+				snprintf(buffer, bufferLen, "%s %lu", currentLanguage->pc, trxTalkGroupOrPcId & 0x00FFFFFF);
 			}
 		}
 
@@ -645,7 +645,7 @@ static void updateScreen(uint8_t rxCommandState)
 				}
 				else
 				{
-					snprintf(buffer, bufferLen, "ID: %d", rxedDMR_LC.srcId);
+					snprintf(buffer, bufferLen, "ID: %lu", rxedDMR_LC.srcId);
 				}
 			}
 
@@ -653,11 +653,11 @@ static void updateScreen(uint8_t rxCommandState)
 
 			if (rxedDMR_LC.FLCO == 0)
 			{
-				snprintf(buffer, bufferLen, "%s %d", currentLanguage->tg, rxedDMR_LC.dstId);
+				snprintf(buffer, bufferLen, "%s %lu", currentLanguage->tg, rxedDMR_LC.dstId);
 			}
 			else
 			{
-				snprintf(buffer, bufferLen, "%s %d", currentLanguage->pc, rxedDMR_LC.dstId);
+				snprintf(buffer, bufferLen, "%s %lu", currentLanguage->pc, rxedDMR_LC.dstId);
 			}
 
 			ucPrintCentered(32, buffer, FONT_SIZE_3);
@@ -2098,7 +2098,7 @@ static uint8_t setQSOInfo(volatile const uint8_t *data, uint8_t length)
 
 			for (uint8_t i = 0; i < len; i++)
 			{
-				if (isalpha(QSOInfo[i]))
+				if (isalpha((unsigned char)QSOInfo[i]))
 				{
 					onlyDigits = false;
 					break;

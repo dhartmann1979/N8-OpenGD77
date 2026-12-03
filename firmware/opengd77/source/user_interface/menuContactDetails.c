@@ -458,13 +458,13 @@ static void handleEvent(uiEvent_t *ev)
 									}
 									else
 									{
-										snprintf(buf, bufferLen, "%s %d", currentLanguage->pc, tmpContact.tgNumber);
+										snprintf(buf, bufferLen, "%s %lu", currentLanguage->pc, tmpContact.tgNumber);
 										codeplugUtilConvertStringToBuf(buf, tmpContact.name, 16);
 									}
 								}
 								else
 								{
-									snprintf(buf, bufferLen, "%s %d", currentLanguage->tg, tmpContact.tgNumber);
+									snprintf(buf, bufferLen, "%s %lu", currentLanguage->tg, tmpContact.tgNumber);
 									codeplugUtilConvertStringToBuf(buf, tmpContact.name, 16);
 								}
 							}

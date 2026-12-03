@@ -514,7 +514,7 @@ static void updateLHItem(LinkItem_t *item)
 		}
 		else
 		{
-			snprintf(item->talkgroup, 17, "%s %d", currentLanguage->tg, (item->talkGroupOrPcId & 0x00FFFFFF));
+			snprintf(item->talkgroup, 17, "%s %lu", currentLanguage->tg, (item->talkGroupOrPcId & 0x00FFFFFF));
 		}
 
 		switch (nonVolatileSettings.contactDisplayPriority)
@@ -2163,7 +2163,7 @@ void uiUtilityBuildTgOrPCDisplayName(char *nameBuf, int bufferLen)
 		contactIndex = codeplugContactIndexByTGorPC(id, CONTACT_CALLTYPE_TG, &contact, (manTS ? manTS : (trxGetDMRTimeSlot() + 1)));
 		if (contactIndex == -1)
 		{
-			snprintf(nameBuf, bufferLen, "%s %d", currentLanguage->tg, (trxTalkGroupOrPcId & 0x00FFFFFF));
+			snprintf(nameBuf, bufferLen, "%s %lu", currentLanguage->tg, (trxTalkGroupOrPcId & 0x00FFFFFF));
 		}
 		else
 		{
@@ -2190,7 +2190,7 @@ void uiUtilityBuildTgOrPCDisplayName(char *nameBuf, int bufferLen)
 				}
 				else
 				{
-					snprintf(nameBuf, bufferLen, "ID:%d", id);
+					snprintf(nameBuf, bufferLen, "ID:%lu", id);
 				}
 			}
 		}

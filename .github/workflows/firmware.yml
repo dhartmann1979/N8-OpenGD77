@@ -29,11 +29,12 @@ jobs:
       - name: Firmware bauen (ohne AMBE-Codec)
         run: firmware/build.sh ${{ matrix.radio }} 2>&1 | tee build.log
 
-      - name: Warnungen zaehlen
+      - name: Keine Compiler-Warnungen im eigenen Code
         run: |
-          n=$(grep -c "warning:" build.log || true)
+          n=$(grep "warning:" build.log | grep -vc "newlib" || true)
           echo "### ${{ matrix.radio }}: $n Compiler-Warnungen" >> "$GITHUB_STEP_SUMMARY"
           arm-none-eabi-size dist/firmware/N8-OpenGD77-${{ matrix.radio }}.elf >> "$GITHUB_STEP_SUMMARY"
+          if [ "$n" -gt 0 ]; then grep "warning:" build.log | grep -v newlib; exit 1; fi
 
       - name: Sicherstellen, dass kein Codec im Image steckt
         run: python3 firmware/check_nocodec.py dist/firmware/N8-OpenGD77-${{ matrix.radio }}-nocodec.bin

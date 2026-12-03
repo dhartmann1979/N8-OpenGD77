@@ -227,10 +227,17 @@ static void updateScreen(bool forceRedraw)
 						(DISPLAY_SIZE_Y - (((DISPLAY_SIZE_Y / 8) - 1) * 3)) - FONT_SIZE_3_HEIGHT - 2, true);
 			}
 
-			for (uint8_t i = 0; i < SAFE_MIN(uiDataGlobal.MessageBox.pinLength, FREQ_ENTER_DIGITS_MAX); i++)
+			// N8: sprintf(pinStr, "%s%c", pinStr, ...) ist undefiniertes Verhalten (ueberlappende Puffer)
+			uint8_t pinLen = SAFE_MIN(uiDataGlobal.MessageBox.pinLength, FREQ_ENTER_DIGITS_MAX);
+			if (pinLen > (sizeof(pinStr) - 1))
 			{
-				sprintf(pinStr, "%s%c", pinStr, uiDataGlobal.FreqEnter.digits[i]);
+				pinLen = (sizeof(pinStr) - 1);
 			}
+			for (uint8_t i = 0; i < pinLen; i++)
+			{
+				pinStr[i] = uiDataGlobal.FreqEnter.digits[i];
+			}
+			pinStr[pinLen] = 0;
 
 			ucPrintCentered(DISPLAY_Y_POS_RX_FREQ, pinStr, FONT_SIZE_3);
 

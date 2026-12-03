@@ -633,7 +633,7 @@ void uiChannelModeUpdateScreen(int txTimeSecs)
 				{
 					uint32_t PCorTG = ((nonVolatileSettings.overrideTG != 0) ? nonVolatileSettings.overrideTG : currentContactData.tgNumber);
 
-					snprintf(nameBuf, nameBufferLen, "%s %d",
+					snprintf(nameBuf, nameBufferLen, "%s %lu",
 							(((PCorTG >> 24) == PC_CALL_FLAG) ? currentLanguage->pc : currentLanguage->tg),
 							(PCorTG & 0xFFFFFF));
 				}
