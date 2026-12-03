@@ -1,0 +1,17 @@
+[package]
+name = "n8gd77-core"
+description = "Kernfunktionen des N8-CPS: Firmware-Aufbereitung, Flashen, Codeplug-Zugriff"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["hardware"]
+# Zugriff auf echte Geraete (USB-HID-Bootloader und serielle CPS-Schnittstelle)
+hardware = ["dep:hidapi", "dep:serialport"]
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+hidapi = { workspace = true, optional = true }
+serialport = { workspace = true, optional = true }

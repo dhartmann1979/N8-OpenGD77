@@ -1,0 +1,6 @@
+# N8 OpenGD77 CPS – USB-Zugriff ohne root
+# Hersteller-Bootloader (Firmware flashen)
+SUBSYSTEM=="usb", ATTRS{idVendor}=="15a2", ATTRS{idProduct}=="0073", MODE="0666", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="15a2", ATTRS{idProduct}=="0073", MODE="0666", TAG+="uaccess"
+# OpenGD77-Firmware (serielle CPS-Schnittstelle)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1fc9", ATTRS{idProduct}=="0094", MODE="0666", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"

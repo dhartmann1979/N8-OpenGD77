@@ -1,0 +1,45 @@
+# N8 OpenGD77 CPS
+
+Plattformübergreifender CPS und Firmware-Flasher für OpenGD77 im N8-Design.
+Windows, macOS und Linux, jeweils x64 und arm64.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `crates/n8gd77-core` | Kernbibliothek: SGL-Container, Codec-Einbau, Bootloader-Flash (USB-HID), serielle CPS-Schnittstelle, Codeplug-Layout |
+| `crates/n8gd77-cli` | Kommandozeile `n8gd77` |
+| `app/` | Tauri-Oberfläche (Rust + HTML/CSS im N8-Glasdesign) |
+| `packaging/` | udev-Regel für Linux |
+
+## Funktionen (Version 0.1)
+
+- Codeplug lesen, als `.g77` (128 KiB) speichern und zurückschreiben
+- N8-Firmware flashen; der AMBE-Codec wird dabei lokal aus der offiziellen GD-77-Firmware 3.1.1 eingesetzt
+- Kanal-, Zonen- und Kontakt-Editor folgen
+
+## Kommandozeile
+
+```sh
+n8gd77 list
+n8gd77 read -o mein.g77
+n8gd77 write mein.g77
+n8gd77 flash N8-OpenGD77-GD77-nocodec.bin -r GD77 --official GD-77_V3.1.1.sgl
+```
+
+## Bauen
+
+```sh
+cargo test --workspace
+cd app && npm ci && npx tauri build
+```
+
+Linux braucht `libudev-dev libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev`.
+
+## Hinweise
+
+- Das Flash- und Codeplug-Protokoll ist aus der quelloffenen Firmware bzw. dem OpenGD77-FirmwareLoader übernommen,
+  aber noch **nicht an echter Hardware getestet**.
+- Windows: Der Bootloader nutzt den Standard-HID-Treiber, ein Zadig-Treiber ist nicht nötig.
+  Für die serielle Schnittstelle der OpenGD77-Firmware genügt der Windows-CDC-Treiber.
+- Linux: `packaging/99-n8-opengd77.rules` nach `/etc/udev/rules.d/` kopieren (das .deb macht das automatisch).

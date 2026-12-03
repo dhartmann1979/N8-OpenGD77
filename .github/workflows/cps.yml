@@ -1,0 +1,84 @@
+name: CPS
+
+on:
+  push:
+    branches: [main]
+    tags: ["cps-v*"]
+    paths: ["cps/**", ".github/workflows/cps.yml"]
+  pull_request:
+    paths: ["cps/**", ".github/workflows/cps.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Tests und Clippy
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: cps } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy, rustfmt }
+      - name: Systempakete
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libudev-dev libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: cps }
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+
+  build:
+    name: ${{ matrix.name }}
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x64,     os: ubuntu-22.04,     target: x86_64-unknown-linux-gnu,  bundles: "deb,rpm,appimage" }
+          - { name: Linux arm64,   os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, bundles: "deb,rpm,appimage" }
+          - { name: macOS x64,     os: macos-15,         target: x86_64-apple-darwin,       bundles: "app,dmg" }
+          - { name: macOS arm64,   os: macos-15,         target: aarch64-apple-darwin,      bundles: "app,dmg" }
+          - { name: Windows x64,   os: windows-latest,   target: x86_64-pc-windows-msvc,    bundles: "nsis,msi" }
+          - { name: Windows arm64, os: windows-latest,   target: aarch64-pc-windows-msvc,   bundles: "nsis" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target }}" }
+      - name: Systempakete (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libudev-dev libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libayatana-appindicator3-dev patchelf xdg-utils
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: cps, key: "${{ matrix.target }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Tauri-CLI installieren
+        working-directory: cps/app
+        run: npm ci
+      - name: CPS bauen
+        working-directory: cps/app
+        shell: bash
+        run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - name: Kommandozeile bauen
+        working-directory: cps
+        run: cargo build --release -p n8gd77-cli --target ${{ matrix.target }}
+      - name: Artefakte sammeln
+        shell: bash
+        run: |
+          out=dist/N8-OpenGD77-CPS-${{ matrix.target }}
+          mkdir -p "$out"
+          b=cps/target/${{ matrix.target }}/release
+          find "$b/bundle" -maxdepth 2 -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' \) -exec cp {} "$out/" \;
+          cp "$b/n8gd77" "$out/" 2>/dev/null || cp "$b/n8gd77.exe" "$out/"
+          cp cps/packaging/99-n8-opengd77.rules "$out/"
+          ls -la "$out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: N8-OpenGD77-CPS-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error

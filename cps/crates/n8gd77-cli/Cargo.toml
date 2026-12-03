@@ -1,0 +1,15 @@
+[package]
+name = "n8gd77-cli"
+description = "Kommandozeile des N8-CPS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "n8gd77"
+path = "src/main.rs"
+
+[dependencies]
+n8gd77-core = { path = "../n8gd77-core" }
+clap.workspace = true
+anyhow.workspace = true
