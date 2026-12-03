@@ -81,7 +81,7 @@ jobs:
           b=cps/target/${{ matrix.target }}/release
           cps/packaging/linux/build-packages.sh "$b" "$(tr -d ' \n' < VERSION)" "${{ matrix.deb_arch }}" pakete
           dpkg-deb -c pakete/*.deb | grep -q './usr/bin/n8-opengd77-cps'
-          dpkg-deb -c pakete/*.deb | grep -q 'applications/de.dien8schicht.n8_opengd77_cps.desktop'
+          dpkg-deb -c pakete/*.deb | grep -q 'applications/de.dien8schicht.n8-opengd77-cps.desktop'
       - name: Artefakte sammeln
         shell: bash
         run: |

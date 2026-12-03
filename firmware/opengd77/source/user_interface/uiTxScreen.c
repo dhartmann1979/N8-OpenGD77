@@ -20,6 +20,7 @@
 #include "functions/sound.h"
 #include "user_interface/menuSystem.h"
 #include "user_interface/uiUtilities.h"
+#include "functions/freifunk.h"
 #include "user_interface/uiLocalisation.h"
 
 #include "interfaces/clockManager.h"
@@ -74,7 +75,9 @@ menuStatus_t menuTxScreen(uiEvent_t *ev, bool isFirstRun)
 			updateScreen();
 		}
 
-		if (((currentChannelData->flag4 & 0x04) == 0x00) && ((nonVolatileSettings.txFreqLimited == BAND_LIMITS_NONE) || trxCheckFrequencyInAmateurBand(currentChannelData->txFreq)))
+		if (((currentChannelData->flag4 & 0x04) == 0x00) &&
+				(freifunkIsChannel(currentChannelData->txFreq) || (!freifunkIsModeActive() && ((nonVolatileSettings.txFreqLimited == BAND_LIMITS_NONE) || trxCheckFrequencyInAmateurBand(currentChannelData->txFreq)))) &&
+				freifunkTxAllowed(currentChannelData->txFreq, trxGetMode(), trxGetBandwidthIs25kHz()))
 		{
 			nextSecondPIT = PITCounter + PIT_COUNTS_PER_SECOND;
 			timeInSeconds = currentChannelData->tot * 15;

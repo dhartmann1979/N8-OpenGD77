@@ -87,3 +87,59 @@ select option { background: #0b1224; }
 .toast { position: fixed; right: 20px; top: 92px; max-width: 420px; border-radius: var(--radius-md); padding: 12px 16px; z-index: 60; }
 .toast.ok { border-color: rgba(48, 209, 88, 0.5); background: rgba(48, 209, 88, 0.18); }
 .toast.bad { border-color: rgba(255, 69, 58, 0.5); background: rgba(255, 69, 58, 0.2); }
+
+/* --- v0.3.0: Editor --- */
+input:not([type=checkbox]) { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+  padding: 8px 10px; color: var(--text); min-width: 0; user-select: text; }
+input:focus, select:focus { outline: 2px solid rgba(90, 200, 250, 0.45); outline-offset: 1px; }
+.chip.toggle { cursor: pointer; color: var(--text); }
+.chip.ff-on { background: rgba(48, 209, 88, 0.22); color: #7ef0a0; border-color: rgba(48, 209, 88, 0.45); }
+.btn.danger { background: rgba(255, 69, 58, 0.18); border-color: rgba(255, 69, 58, 0.45); }
+.banner.ff { background: linear-gradient(135deg, rgba(48, 209, 88, 0.22), rgba(10, 132, 255, 0.1)); border: 1px solid rgba(48, 209, 88, 0.45); }
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.toolbar h2 { margin: 0; }
+.grow { flex: 1; }
+#tab-channels > .toolbar input { width: 260px; }
+.steps { margin: 0; padding-left: 20px; line-height: 1.7; }
+.table-card { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl th { text-align: left; color: var(--text-dim); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; background: rgba(20, 26, 45, 0.92); }
+.tbl td { padding: 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: top; }
+.tbl tbody tr { cursor: pointer; }
+.tbl tbody tr:hover { background: rgba(90, 200, 250, 0.08); }
+.tbl tr.warn td:last-child { color: #ffe36a; }
+.tbl tr.ff td:first-child { color: #7ef0a0; font-weight: 650; }
+.tbl td input, .tbl td select { padding: 4px 8px; width: 100%; }
+.num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+.tag { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); margin-right: 4px; }
+.empty { padding: 12px 0; }
+.split { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 14px; align-items: start; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two h3 { margin: 0 0 6px; font-size: 13px; color: var(--text-dim); }
+.two input { width: 100%; margin-bottom: 6px; }
+@media (max-width: 900px) { .split, .two { grid-template-columns: 1fr; } }
+.list { list-style: none; margin: 0; padding: 0; max-height: 58vh; overflow-y: auto; border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.15); }
+.list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); cursor: pointer; }
+.list li:hover { background: rgba(90, 200, 250, 0.08); }
+.list li.sel { background: rgba(90, 200, 250, 0.18); }
+.list li.dim { cursor: default; }
+.acts button, button.icon { background: none; border: 0; color: var(--text-dim); cursor: pointer; padding: 2px 5px; border-radius: 6px; }
+.acts button:hover, button.icon:hover { color: var(--text); background: rgba(255, 255, 255, 0.1); }
+#tg-filter, #id-filter { width: 100%; }
+.report { margin: 0; padding-left: 18px; }
+.report li.bad { color: #ff8a80; }
+dialog.card { color: var(--text); background: rgba(16, 22, 40, 0.97); max-width: min(860px, calc(100vw - 32px)); width: 860px; padding: 20px 22px; }
+dialog.card.wide { width: 1100px; max-width: calc(100vw - 32px); }
+dialog::backdrop { background: rgba(3, 6, 15, 0.6); backdrop-filter: blur(4px); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 14px; }
+.form-grid .wide { grid-column: span 2; }
+.form-grid label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+#ch-form:not(.is-dmr) .dmr, #ch-form.is-dmr .fm { display: none; }
+.notes { margin: 12px 0 0; padding-left: 18px; color: #ffe36a; }
+.notes:empty { display: none; }
+.pick-body { max-height: 60vh; overflow: auto; margin: 6px 0; }
+#pick-filter { width: 260px; }
+dialog:not([open]) { display: none !important; }
+.split.left-wide { grid-template-columns: 3fr 2fr; }
+#ct-table td:nth-child(2) { min-width: 140px; } #ct-table td:nth-child(3) { width: 120px; } #ct-table td:nth-child(4) { width: 110px; } #ct-table td:nth-child(5) { width: 64px; }
+#pick-table th:first-child, #pick-table td:first-child { width: 32px; }

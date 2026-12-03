@@ -37,10 +37,10 @@ contents:
   - src: ${N8_BIN}/n8gd77
     dst: /usr/bin/n8gd77
     file_info: { mode: 0755 }
-  - src: cps/packaging/linux/de.dien8schicht.n8_opengd77_cps.desktop
-    dst: /usr/share/applications/de.dien8schicht.n8_opengd77_cps.desktop
-  - src: cps/packaging/linux/de.dien8schicht.n8_opengd77_cps.metainfo.xml
-    dst: /usr/share/metainfo/de.dien8schicht.n8_opengd77_cps.metainfo.xml
+  - src: cps/packaging/linux/de.dien8schicht.n8-opengd77-cps.desktop
+    dst: /usr/share/applications/de.dien8schicht.n8-opengd77-cps.desktop
+  - src: cps/packaging/linux/de.dien8schicht.n8-opengd77-cps.metainfo.xml
+    dst: /usr/share/metainfo/de.dien8schicht.n8-opengd77-cps.metainfo.xml
   - src: cps/packaging/linux/icons/hicolor
     dst: /usr/share/icons/hicolor
     type: tree

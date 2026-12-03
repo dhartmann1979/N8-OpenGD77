@@ -15,6 +15,7 @@ pub enum Radio {
 }
 
 /// Bootloader-spezifische Kennungen, aus den Herstellerdateien bzw. per USB-Mitschnitt ermittelt.
+#[cfg_attr(not(feature = "hardware"), allow(dead_code))]
 pub(crate) struct BootloaderIds {
     /// Antwort auf die Kennungsabfrage ("DV01" ...).
     pub model_tag: &'static [u8; 4],

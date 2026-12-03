@@ -27,7 +27,15 @@ Fertige Firmware und den N8-CPS für Windows, macOS und Linux (x64/arm64) gibt e
 
 **Handbuch:** [docs/anleitung/de](docs/anleitung/de/README.md)
 
-![N8 OpenGD77 CPS](docs/screenshots/cps-firmware.png)
+![N8 OpenGD77 CPS](docs/screenshots/cps-kanaele.png)
+
+## Der N8-CPS kann
+
+- Firmware flashen (AMBE-Codec wird lokal aus der offiziellen Firmware eingesetzt).
+- Codeplug lesen, bearbeiten und schreiben: Kanäle, Zonen, Kontakte, RX-Gruppen – gespeichert in einer SQLite-Datenbank.
+- Fertige Frequenzlisten (PMR446, Freenet, Simplex, DMR-Simplex), Bandplan, Relais von RadioID und FreeRadioID.
+- DMR-IDs von FreeRadioID.net und RadioID.net laden und ins Gerät schreiben.
+- **Freifunk-Modus:** senden nur auf PMR446 und Freenet mit höchstens 0,5 W, empfangen überall – auch in der Firmware fest verankert.
 
 ## Aufbau
 
@@ -36,7 +44,7 @@ firmware/opengd77/   OpenGD77-Quellcode (GPLv2), Stand open-ham/OpenGD77 @ b843c
 firmware/openrtx/    OpenRTX (GPLv3) als Submodul, v0.4.5
 firmware/build.sh    Build-Skript für alle MK22-Geräte
 firmware/build-openrtx.sh  Build für die STM32-Geräte
-cps/                 N8-CPS (Rust/Tauri)
+cps/                 N8-CPS (Rust/Tauri, SQLite)
 tools/               Hilfswerkzeuge und Upstream-Referenzen
 docs/                Benutzerhandbuch, Codec-Hinweise, Roadmap
 ```

@@ -17,6 +17,7 @@
       </div>
     </div>
     <div class="chips">
+      <button class="chip toggle" id="chip-ff" title="Freifunk-Modus: nur auf PMR446 und Freenet senden, höchstens 0,5 W. Empfangen geht überall.">Freifunk: aus</button>
       <span class="chip" id="chip-cps">CPS: –</span>
       <span class="chip" id="chip-boot">Bootloader: –</span>
       <button class="btn" id="btn-scan">Geräte suchen</button>
@@ -24,41 +25,171 @@
   </header>
 
   <nav class="tabs" role="tablist">
-    <button class="active" data-tab="codeplug">Codeplug</button>
+    <button class="active" data-tab="device">Gerät</button>
+    <button data-tab="channels">Kanäle</button>
+    <button data-tab="zones">Zonen</button>
+    <button data-tab="contacts">Kontakte</button>
+    <button data-tab="groups">RX-Gruppen</button>
+    <button data-tab="lists">Listen &amp; IDs</button>
     <button data-tab="firmware">Firmware</button>
     <button data-tab="about">Info</button>
   </nav>
 
-  <section id="tab-codeplug" class="tab">
+  <!-- Geraet -->
+  <section id="tab-device" class="tab">
+    <div class="banner ff hidden" id="ff-banner">
+      <b>Freifunk-Modus ist an.</b> Gesendet wird nur auf PMR446 (16 Kanäle, FM und DMR) und Freenet (6 Kanäle, nur FM)
+      mit höchstens 500 mW. Alle anderen Kanäle werden beim Schreiben auf „nur Empfang“ gesetzt – auch die N8-Firmware
+      sperrt dann das Senden außerhalb dieser Kanäle, selbst im VFO. Empfangen geht überall.
+    </div>
     <div class="grid">
       <div class="card">
-        <h2>Vom Gerät lesen</h2>
-        <p class="dim">Funkgerät normal einschalten und per USB verbinden.</p>
+        <h2>Funkgerät</h2>
+        <p class="dim">Gerät normal einschalten und per USB verbinden. Beim Lesen wird automatisch eine Sicherung (<span class="mono">.g77</span>) abgelegt.</p>
         <label>Schnittstelle
           <select id="port"><option value="">automatisch</option></select>
         </label>
-        <div class="row"><button class="btn primary" id="btn-read">Codeplug lesen …</button></div>
-      </div>
-      <div class="card">
-        <h2>Aufs Gerät schreiben</h2>
-        <p class="dim">Schreibt eine <span class="mono">.g77</span>-Datei (128 KiB). Das Gerät startet danach neu.</p>
-        <div class="file" id="cp-file">Keine Datei gewählt</div>
         <div class="row">
-          <button class="btn" id="btn-pick-cp">Datei wählen …</button>
-          <button class="btn primary" id="btn-write" disabled>Schreiben</button>
+          <button class="btn" id="btn-read">Vom Gerät lesen</button>
+          <button class="btn primary" id="btn-write">Aufs Gerät schreiben</button>
         </div>
       </div>
-      <div class="card" id="cp-info-card">
+      <div class="card">
+        <h2>Datei</h2>
+        <p class="dim">Codeplug im bekannten GD-77-Format (<span class="mono">.g77</span>, 128 KiB) öffnen oder speichern.</p>
+        <div class="row">
+          <button class="btn" id="btn-import">Datei öffnen …</button>
+          <button class="btn" id="btn-export">Speichern unter …</button>
+        </div>
+      </div>
+      <div class="card">
         <h2>Codeplug</h2>
-        <dl class="kv">
-          <dt>Rufzeichen</dt><dd id="cp-call">–</dd>
-          <dt>DMR-ID</dt><dd id="cp-id">–</dd>
-        </dl>
-        <p class="dim small">Kanal-, Zonen- und Kontakt-Editor folgen in der nächsten Version.</p>
+        <label>Rufzeichen <input id="cp-call" maxlength="8" spellcheck="false" autocomplete="off"></label>
+        <label>DMR-ID <input id="cp-id" type="number" min="0" max="16777215"></label>
+        <dl class="kv small" id="cp-stats"></dl>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>So geht's am schnellsten</h2>
+      <ol class="steps dim">
+        <li>Codeplug vom Gerät lesen (das sichert gleichzeitig den alten Stand).</li>
+        <li>Unter <b>Kanäle</b> mit „Aus Frequenzliste“ oder „Aus Relaisliste“ Kanäle hinzufügen – PMR446, Freenet, Simplex, Relais.</li>
+        <li>Unter <b>Zonen</b> die Kanäle in Gruppen ordnen, unter <b>Kontakte</b> Talkgroups hinzufügen.</li>
+        <li>Aufs Gerät schreiben. Die Freifunk-Regeln werden dabei immer angewendet.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Kanaele -->
+  <section id="tab-channels" class="tab hidden">
+    <div class="toolbar">
+      <input id="ch-filter" placeholder="Suchen …" spellcheck="false">
+      <span class="grow"></span>
+      <button class="btn" id="btn-ch-preset">Aus Frequenzliste</button>
+      <button class="btn" id="btn-ch-rptr">Aus Relaisliste</button>
+      <button class="btn primary" id="btn-ch-new">Neuer Kanal</button>
+    </div>
+    <div class="card table-card">
+      <table class="tbl" id="ch-table">
+        <thead><tr><th>Nr.</th><th>Name</th><th>RX MHz</th><th>TX MHz</th><th>Art</th><th>Leistung</th><th>Ton / CC·TS</th><th>Hinweis</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="dim small empty" id="ch-empty">Noch keine Kanäle. Lies das Gerät aus oder füge Kanäle aus den Frequenzlisten hinzu.</p>
+    </div>
+  </section>
+
+  <!-- Zonen -->
+  <section id="tab-zones" class="tab hidden">
+    <div class="split">
+      <div class="card">
+        <div class="toolbar"><h2>Zonen</h2><span class="grow"></span><button class="btn" id="btn-zone-new">Neue Zone</button></div>
+        <ul class="list" id="zone-list"></ul>
+        <p class="dim small">Höchstens 68 Zonen mit je 80 Kanälen.</p>
+      </div>
+      <div class="card" id="zone-detail">
+        <div class="toolbar">
+          <input id="zone-name" maxlength="16" placeholder="Name der Zone">
+          <span class="grow"></span>
+          <button class="btn danger" id="btn-zone-del">Zone löschen</button>
+        </div>
+        <div class="two">
+          <div><h3>In der Zone</h3><ul class="list" id="zone-members"></ul></div>
+          <div><h3>Kanäle</h3><input id="zone-filter" placeholder="Suchen …"><ul class="list" id="zone-avail"></ul></div>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- Kontakte -->
+  <section id="tab-contacts" class="tab hidden">
+    <div class="split left-wide">
+      <div class="card">
+        <div class="toolbar"><h2>Kontakte</h2><span class="grow"></span><button class="btn" id="btn-ct-new">Neuer Kontakt</button></div>
+        <table class="tbl" id="ct-table"><thead><tr><th>Nr.</th><th>Name</th><th>ID</th><th>Art</th><th>TS</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Talkgroups hinzufügen</h2>
+        <input id="tg-filter" placeholder="Nummer oder Name, z. B. 262 oder Lokal">
+        <ul class="list" id="tg-list"></ul>
+        <h2 style="margin-top:8px">DMR-ID nachschlagen</h2>
+        <input id="id-filter" placeholder="Rufzeichen oder DMR-ID">
+        <ul class="list" id="id-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- RX-Gruppen -->
+  <section id="tab-groups" class="tab hidden">
+    <div class="split">
+      <div class="card">
+        <div class="toolbar"><h2>RX-Gruppen</h2><span class="grow"></span><button class="btn" id="btn-grp-new">Neue Gruppe</button></div>
+        <ul class="list" id="grp-list"></ul>
+        <p class="dim small">Bis zu 76 Gruppen mit je 32 Kontakten. Ein DMR-Kanal hört alle Talkgroups seiner RX-Gruppe.</p>
+      </div>
+      <div class="card" id="grp-detail">
+        <div class="toolbar">
+          <input id="grp-name" maxlength="16" placeholder="Name der Gruppe">
+          <span class="grow"></span>
+          <button class="btn danger" id="btn-grp-del">Gruppe löschen</button>
+        </div>
+        <div class="two">
+          <div><h3>In der Gruppe</h3><ul class="list" id="grp-members"></ul></div>
+          <div><h3>Kontakte</h3><ul class="list" id="grp-avail"></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Listen -->
+  <section id="tab-lists" class="tab hidden">
+    <div class="grid">
+      <div class="card">
+        <h2>Listen aktualisieren</h2>
+        <p class="dim">Lädt DMR-IDs von <b>FreeRadioID.net</b> und <b>RadioID.net</b> (Amateurfunk), Relais und die FreeRadioID-Talkgroups. Alles wird in der lokalen Datenbank gespeichert.</p>
+        <dl class="kv small" id="id-stats"></dl>
+        <div class="row"><button class="btn primary" id="btn-update">Jetzt aktualisieren</button></div>
+        <ul class="report small" id="update-report"></ul>
+      </div>
+      <div class="card">
+        <h2>DMR-IDs ins Gerät</h2>
+        <p class="dim">Das Gerät zeigt dann zu jeder ID Rufzeichen und Vorname an. Es ist Platz für etwa 16.000 Einträge mit Namen oder 21.800 nur mit Rufzeichen.</p>
+        <label>Anzeige
+          <select id="id-len"><option value="16">Rufzeichen und Vorname</option><option value="8">nur Rufzeichen (mehr Einträge)</option></select>
+        </label>
+        <label>Bevorzugen, wenn nicht alle passen (ID-Anfänge)
+          <input id="id-prefer" value="262, 263, 264, 232, 228" spellcheck="false">
+        </label>
+        <div class="row"><button class="btn primary" id="btn-write-ids">DMR-IDs schreiben</button></div>
+      </div>
+    </div>
+    <div class="card table-card" style="margin-top:14px">
+      <h2>Bandplan</h2>
+      <table class="tbl" id="band-table"><thead><tr><th>Bereich</th><th>von MHz</th><th>bis MHz</th><th>Senden</th><th>Hinweis</th></tr></thead><tbody></tbody></table>
+      <p class="dim small">Deutschland / IARU Region 1, nur die Bereiche, die die Geräte abdecken. Verbindlich sind DARC-Bandplan und Bundesnetzagentur.</p>
+    </div>
+  </section>
+
+  <!-- Firmware -->
   <section id="tab-firmware" class="tab hidden">
     <div class="banner info">
       <span>Die N8-Firmware enthält keinen AMBE-Codec. Er wird beim Flashen <b>lokal</b> aus der offiziellen
@@ -84,13 +215,14 @@
     <div class="row end"><button class="btn primary big" id="btn-flash" disabled>Firmware flashen</button></div>
   </section>
 
+  <!-- Info -->
   <section id="tab-about" class="tab hidden">
     <div class="card prose">
       <h2>Über</h2>
       <p>N8 OpenGD77 CPS ist eine Neuentwicklung von Die N8schicht für die quelloffene OpenGD77-Firmware
         (Kai Ludwig DG4KLU, Roger Clark VK3KYY, Daniel F1RMB, Alex DL4LEX, Colin G4EML u. v. a.).</p>
       <p>Lizenz: GPLv2. Nur für Amateurfunk und Bildungszwecke, keine kommerzielle Nutzung.</p>
-      <p class="dim small">Der AMBE-Codec ist urheberrechtlich geschützt und wird nicht mitgeliefert.</p>
+      <p class="dim small">Der AMBE-Codec ist urheberrechtlich geschützt und wird nicht mitgeliefert. DMR-IDs: FreeRadioID.net und RadioID.net.</p>
       <dl class="kv">
         <dt>Version</dt><dd id="app-version">–</dd>
         <dt>Quellcode</dt><dd class="mono small">github.com/dhartmann1979/N8-OpenGD77</dd>
@@ -104,6 +236,52 @@
       <p class="dim small">Dieses Projekt ist privat und nicht-kommerziell. Für Inhalte externer Links sind ausschließlich deren Betreiber verantwortlich.</p>
     </div>
   </section>
+
+  <!-- Kanal-Editor -->
+  <dialog id="ch-dialog" class="card">
+    <form method="dialog" id="ch-form">
+      <div class="toolbar"><h2 id="ch-title">Kanal</h2><span class="grow"></span><span class="chip" id="ch-band"></span></div>
+      <div class="form-grid">
+        <label>Nummer <input name="number" type="number" min="1" max="1024" required></label>
+        <label class="wide">Name <input name="name" maxlength="16" required></label>
+        <label>RX MHz <input name="rx" inputmode="decimal" required></label>
+        <label>TX MHz <input name="tx" inputmode="decimal" required></label>
+        <label>Art <select name="mode"><option value="fm">FM</option><option value="dmr">DMR</option></select></label>
+        <label>Leistung <select name="power"></select></label>
+        <label class="fm">Bandbreite <select name="wide"><option value="0">12,5 kHz</option><option value="1">25 kHz</option></select></label>
+        <label class="fm">RX-Ton <input name="rx_tone" placeholder="z. B. 88.5 oder D023N"></label>
+        <label class="fm">TX-Ton <input name="tx_tone" placeholder="z. B. 88.5 oder D023N"></label>
+        <label class="dmr">Colorcode <input name="color_code" type="number" min="0" max="15"></label>
+        <label class="dmr">Zeitschlitz <select name="timeslot"><option value="1">1</option><option value="2">2</option></select></label>
+        <label class="dmr">Kontakt <select name="contact"></select></label>
+        <label class="dmr">RX-Gruppe <select name="rx_group"></select></label>
+        <label>Sendezeit max. (s) <input name="tot" type="number" min="0" max="495" step="15"></label>
+        <label>Rauschsperre <input name="squelch" type="number" min="0" max="21"></label>
+        <label class="check"><input name="rx_only" type="checkbox"> nur Empfang</label>
+        <label class="check"><input name="skip_zone" type="checkbox"> Suchlauf: in Zone überspringen</label>
+        <label class="check"><input name="skip_all" type="checkbox"> Suchlauf: überall überspringen</label>
+      </div>
+      <ul class="notes" id="ch-notes"></ul>
+      <div class="row end">
+        <button class="btn danger" value="delete" id="ch-delete" formnovalidate>Löschen</button>
+        <span class="grow"></span>
+        <button class="btn" value="cancel" formnovalidate>Abbrechen</button>
+        <button class="btn primary" value="save">Übernehmen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Auswahl aus Listen -->
+  <dialog id="pick-dialog" class="card wide">
+    <div class="toolbar"><h2 id="pick-title">Auswählen</h2><span class="grow"></span>
+      <select id="pick-list"></select><input id="pick-filter" placeholder="Suchen …"></div>
+    <div class="pick-body"><table class="tbl" id="pick-table"><thead></thead><tbody></tbody></table></div>
+    <div class="row end">
+      <span class="dim small" id="pick-count"></span><span class="grow"></span>
+      <button class="btn" id="pick-cancel">Schließen</button>
+      <button class="btn primary" id="pick-ok">Ausgewählte hinzufügen</button>
+    </div>
+  </dialog>
 
   <div class="progress hidden" id="progress">
     <div class="bar"><div id="progress-fill"></div></div>

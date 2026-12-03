@@ -3,6 +3,9 @@ const T = window.__TAURI__;
 const invoke = (cmd, args) => T.core.invoke(cmd, args);
 const dialog = T.dialog;
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mhz = (hz) => (hz / 1e6).toFixed(5).replace(/0{1,2}$/, '');
+const toHz = (s) => Math.round(parseFloat(String(s).replace(',', '.')) * 1e6);
 
 // Dateipfad anzeigen: bei Platzmangel wird vorne gekuerzt, der Dateiname bleibt sichtbar
 function setFile(id, path) {
@@ -15,7 +18,8 @@ function setFile(id, path) {
 }
 window.n8SetFile = setFile;
 
-const state = { cpFile: null, fwFile: null, offFile: null, busy: false };
+const state = { fwFile: null, offFile: null, busy: false, view: null, zone: 0, group: 0, presets: [], editing: null };
+const cp = () => state.view.codeplug;
 
 function toast(text, kind = 'ok') {
   const el = $('toast');
@@ -28,13 +32,7 @@ function toast(text, kind = 'ok') {
 function setBusy(busy) {
   state.busy = busy;
   document.querySelectorAll('button.btn').forEach((b) => { if (busy) b.dataset.wasDisabled = b.disabled; b.disabled = busy || (b.dataset.wasDisabled === 'true'); });
-  if (!busy) { refreshButtons(); $('progress').classList.add('hidden'); }
-}
-
-function refreshButtons() {
-  $('btn-write').disabled = !state.cpFile;
-  $('btn-flash').disabled = !state.fwFile;
-  ['btn-scan', 'btn-read', 'btn-pick-cp', 'btn-pick-fw', 'btn-pick-off'].forEach((id) => ($(id).disabled = false));
+  if (!busy) { $('btn-flash').disabled = !state.fwFile; $('progress').classList.add('hidden'); }
 }
 
 async function run(task) {
@@ -55,12 +53,424 @@ T.event.listen('progress', ({ payload }) => {
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
   document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('hidden', s.id !== `tab-${b.dataset.tab}`));
+  if (b.dataset.tab === 'lists') loadLists();
 }));
 
-function showCodeplug(info) {
-  $('cp-call').textContent = info.callsign || '–';
-  $('cp-id').textContent = info.dmr_id || '–';
+// ------------------------------------------------------------------ Codeplug-Ansicht
+
+function setView(v) {
+  state.view = v;
+  render();
 }
+
+// Aenderungen speichern (kurz verzoegert, damit Tippen nicht jedes Mal schreibt)
+let saveTimer = null;
+function changed(now = false) {
+  clearTimeout(saveTimer);
+  const go = async () => {
+    try { setView(await invoke('save_codeplug', { codeplug: cp() })); }
+    catch (e) { toast(String(e), 'bad'); }
+  };
+  if (now) return go();
+  saveTimer = setTimeout(go, 400);
+}
+
+function render() {
+  const v = state.view;
+  const ff = v.freifunk;
+  const chip = $('chip-ff');
+  chip.textContent = `Freifunk: ${ff ? 'an' : 'aus'}`;
+  chip.className = `chip toggle ${ff ? 'ff-on' : ''}`;
+  $('ff-banner').classList.toggle('hidden', !ff);
+  if (document.activeElement !== $('cp-call')) $('cp-call').value = cp().callsign;
+  if (document.activeElement !== $('cp-id')) $('cp-id').value = cp().dmr_id || '';
+  $('cp-stats').innerHTML = `<dt>Kanäle</dt><dd>${cp().channels.length}</dd><dt>Zonen</dt><dd>${cp().zones.length}</dd>
+    <dt>Kontakte</dt><dd>${cp().contacts.length}</dd><dt>RX-Gruppen</dt><dd>${cp().rx_groups.length}</dd>
+    <dt>Vorlage</dt><dd>${v.has_device_image ? 'vom Gerät' : 'leer (noch nicht gelesen)'}</dd>`;
+  renderChannels(); renderZones(); renderContacts(); renderGroups();
+}
+
+$('chip-ff').addEventListener('click', () => run(async () => {
+  const on = !state.view.freifunk;
+  if (on) {
+    const ok = await dialog.confirm('Freifunk-Modus einschalten?\n\nGesendet wird dann nur noch auf PMR446 und Freenet mit höchstens 500 mW. Alle anderen Kanäle werden beim Schreiben auf „nur Empfang“ gesetzt, und die N8-Firmware sperrt das Senden außerhalb dieser Kanäle auch im VFO.', { title: 'Freifunk-Modus', kind: 'warning' });
+    if (!ok) return;
+  }
+  setView(await invoke('set_freifunk', { on }));
+  return on ? 'Freifunk-Modus an' : 'Freifunk-Modus aus';
+}));
+
+$('cp-call').addEventListener('input', (e) => { cp().callsign = e.target.value.toUpperCase().slice(0, 8); changed(); });
+$('cp-id').addEventListener('input', (e) => { cp().dmr_id = Math.max(0, Math.min(16777215, parseInt(e.target.value, 10) || 0)); changed(); });
+
+// ------------------------------------------------------------------ Kanaele
+
+function toneText(c) {
+  if (c.mode === 'dmr') return `CC${c.color_code} · TS${c.timeslot}`;
+  return [c.rx_tone && `RX ${c.rx_tone}`, c.tx_tone && `TX ${c.tx_tone}`].filter(Boolean).join(' · ') || '–';
+}
+
+function powerText(p) { return p === 0 ? 'Grundeinst.' : state.view.power_levels[p - 1]; }
+
+function renderChannels() {
+  const q = $('ch-filter').value.trim().toLowerCase();
+  const rows = cp().channels.filter((c) => !q || c.name.toLowerCase().includes(q) || mhz(c.rx_hz).includes(q));
+  $('ch-table').tBodies[0].innerHTML = rows.map((c) => {
+    const notes = state.view.notes[c.number] || [];
+    const hint = c.rx_only ? '<span class="tag">nur RX</span>' : '';
+    return `<tr data-n="${c.number}" class="${notes.length ? 'warn' : ''}"><td>${c.number}</td><td>${esc(c.name)}</td>
+      <td class="num">${mhz(c.rx_hz)}</td><td class="num">${mhz(c.tx_hz)}</td><td>${c.mode.toUpperCase()}</td>
+      <td>${esc(powerText(c.power))}</td><td>${esc(toneText(c))}</td><td>${hint}${notes.map((n) => `<div class="small">${esc(n)}</div>`).join('')}</td></tr>`;
+  }).join('');
+  $('ch-empty').classList.toggle('hidden', cp().channels.length > 0);
+}
+$('ch-filter').addEventListener('input', renderChannels);
+$('ch-table').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-n]');
+  if (tr) editChannel(cp().channels.find((c) => c.number === +tr.dataset.n));
+});
+
+function freeChannelNumber() {
+  const used = new Set(cp().channels.map((c) => c.number));
+  for (let n = 1; n <= 1024; n++) if (!used.has(n)) return n;
+  return null;
+}
+
+function newChannel(over = {}) {
+  return { number: freeChannelNumber(), name: '', rx_hz: 145500000, tx_hz: 145500000, mode: 'fm', power: 0, wide: false, rx_only: false,
+    rx_tone: '', tx_tone: '', color_code: 1, timeslot: 1, contact: 0, rx_group: 0, tot: 0, squelch: 0, skip_all: false, skip_zone: false, ...over };
+}
+
+// Freifunk-Regeln wie im Kern: fuer die Vorschau im Editor
+const FREENET = [149025000, 149037500, 149050000, 149087500, 149100000, 149112500];
+function ffBand(hz) { return hz >= 446000000 && hz <= 446200000 ? 'PMR446' : hz >= 149018750 && hz <= 149118750 ? 'Freenet' : null; }
+function ffChannel(hz) {
+  const b = ffBand(hz);
+  if (b === 'PMR446') { const off = hz - 446006250; return off >= 0 && off % 12500 === 0 && off / 12500 < 16 ? `PMR446 Kanal ${off / 12500 + 1}` : null; }
+  if (b === 'Freenet') { const i = FREENET.indexOf(hz); return i >= 0 ? `Freenet Kanal ${i + 1}` : null; }
+  return null;
+}
+function ffNotes(c) {
+  const out = [];
+  const b = ffBand(c.tx_hz);
+  let reason = null;
+  if (!b && state.view.freifunk) reason = 'Freifunk-Modus: hier ist nur Empfang erlaubt';
+  else if (b && !ffChannel(c.tx_hz)) reason = `${b}: keine zugelassene Kanalfrequenz`;
+  else if (b && c.wide) reason = `${b}: nur 12,5 kHz erlaubt`;
+  else if (b === 'Freenet' && c.mode === 'dmr') reason = 'Freenet: nur analoges FM erlaubt';
+  if (reason && !c.rx_only) out.push(`${reason} – Kanal wird auf „nur Empfang“ gesetzt`);
+  if (b && (c.power === 0 || c.power > 3)) out.push('Leistung wird auf 500 mW begrenzt');
+  return out;
+}
+
+const form = $('ch-form');
+function fillSelects() {
+  form.power.innerHTML = '<option value="0">Grundeinstellung</option>' + state.view.power_levels.map((p, i) => `<option value="${i + 1}">${p}</option>`).join('');
+  form.contact.innerHTML = '<option value="0">–</option>' + cp().contacts.map((c) => `<option value="${c.number}">${esc(c.name)} (${c.id})</option>`).join('');
+  form.rx_group.innerHTML = '<option value="0">–</option>' + cp().rx_groups.map((g) => `<option value="${g.number}">${esc(g.name)}</option>`).join('');
+}
+
+function readForm() {
+  const f = form;
+  return { ...state.editing, number: +f.number.value, name: f.name.value.trim(), rx_hz: toHz(f.rx.value), tx_hz: toHz(f.tx.value),
+    mode: f.mode.value, power: +f.power.value, wide: f.wide.value === '1', rx_tone: f.rx_tone.value.trim().toUpperCase(),
+    tx_tone: f.tx_tone.value.trim().toUpperCase(), color_code: Math.min(15, Math.max(0, +f.color_code.value || 0)),
+    timeslot: +f.timeslot.value, contact: +f.contact.value, rx_group: +f.rx_group.value, tot: Math.min(495, +f.tot.value || 0),
+    squelch: Math.min(21, +f.squelch.value || 0), rx_only: f.rx_only.checked, skip_all: f.skip_all.checked, skip_zone: f.skip_zone.checked };
+}
+
+function updateFormHints() {
+  const c = readForm();
+  form.classList.toggle('is-dmr', c.mode === 'dmr');
+  const ch = ffChannel(c.tx_hz);
+  const band = $('ch-band');
+  band.textContent = ch || ffBand(c.tx_hz) || '';
+  band.className = `chip ${ch ? 'ff-on' : ''}`;
+  band.classList.toggle('hidden', !band.textContent);
+  $('ch-notes').innerHTML = (isNaN(c.rx_hz) || isNaN(c.tx_hz) ? ['Frequenz bitte in MHz angeben, z. B. 145.500'] : ffNotes(c)).map((n) => `<li>${esc(n)}</li>`).join('');
+}
+form.addEventListener('input', updateFormHints);
+
+function editChannel(c, isNew = false) {
+  if (!c) return;
+  state.editing = { ...c, isNew };
+  fillSelects();
+  const f = form;
+  f.number.value = c.number; f.name.value = c.name; f.rx.value = mhz(c.rx_hz); f.tx.value = mhz(c.tx_hz);
+  f.mode.value = c.mode; f.power.value = c.power; f.wide.value = c.wide ? '1' : '0'; f.rx_tone.value = c.rx_tone; f.tx_tone.value = c.tx_tone;
+  f.color_code.value = c.color_code; f.timeslot.value = c.timeslot; f.contact.value = c.contact; f.rx_group.value = c.rx_group;
+  f.tot.value = c.tot; f.squelch.value = c.squelch; f.rx_only.checked = c.rx_only; f.skip_all.checked = c.skip_all; f.skip_zone.checked = c.skip_zone;
+  $('ch-title').textContent = isNew ? 'Neuer Kanal' : `Kanal ${c.number}`;
+  $('ch-delete').classList.toggle('hidden', isNew);
+  updateFormHints();
+  $('ch-dialog').showModal();
+}
+
+$('ch-dialog').addEventListener('close', () => {
+  const action = $('ch-dialog').returnValue;
+  const old = state.editing;
+  if (!old) return;
+  state.editing = null;
+  const list = cp().channels;
+  if (action === 'delete') {
+    cp().channels = list.filter((c) => c.number !== old.number);
+    cp().zones.forEach((z) => { z.channels = z.channels.filter((n) => n !== old.number); });
+    changed(true);
+    return;
+  }
+  if (action !== 'save') return;
+  const c = readForm();
+  delete c.isNew;
+  if (!c.name || isNaN(c.rx_hz) || isNaN(c.tx_hz)) { toast('Name und Frequenzen fehlen', 'bad'); return; }
+  if (c.number !== old.number && list.some((x) => x.number === c.number)) { toast(`Kanal ${c.number} gibt es schon`, 'bad'); return; }
+  cp().channels = list.filter((x) => x.number !== old.number).concat(c).sort((a, b) => a.number - b.number);
+  if (!old.isNew && c.number !== old.number) cp().zones.forEach((z) => { z.channels = z.channels.map((n) => (n === old.number ? c.number : n)); });
+  changed(true);
+});
+
+$('btn-ch-new').addEventListener('click', () => {
+  const n = freeChannelNumber();
+  if (!n) return toast('Alle 1024 Kanäle sind belegt', 'bad');
+  editChannel(newChannel({ number: n }), true);
+});
+
+// ------------------------------------------------------------------ Auswahl aus Listen
+
+let pick = null;
+function openPick(cfg) {
+  pick = cfg;
+  $('pick-title').textContent = cfg.title;
+  $('pick-list').innerHTML = cfg.lists ? cfg.lists.map((l) => `<option>${esc(l)}</option>`).join('') : '';
+  $('pick-list').classList.toggle('hidden', !cfg.lists);
+  $('pick-filter').value = '';
+  $('pick-table').tHead.innerHTML = `<tr><th><input type="checkbox" id="pick-all"></th>${cfg.head.map((h) => `<th>${h}</th>`).join('')}</tr>`;
+  $('pick-all').addEventListener('change', (e) => $('pick-table').querySelectorAll('tbody input').forEach((i) => { i.checked = e.target.checked; }));
+  refreshPick();
+  $('pick-dialog').showModal();
+}
+async function refreshPick() {
+  const items = await pick.items($('pick-list').value, $('pick-filter').value.trim());
+  pick.current = items;
+  $('pick-table').tBodies[0].innerHTML = items.map((it, i) => `<tr><td><input type="checkbox" data-i="${i}"></td>${pick.row(it).map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  $('pick-count').textContent = `${items.length} Einträge`;
+}
+let pickTimer = null;
+$('pick-filter').addEventListener('input', () => { clearTimeout(pickTimer); pickTimer = setTimeout(refreshPick, 200); });
+$('pick-list').addEventListener('change', refreshPick);
+$('pick-table').addEventListener('click', (e) => {
+  const tr = e.target.closest('tbody tr');
+  if (tr && e.target.tagName !== 'INPUT') { const cb = tr.querySelector('input'); cb.checked = !cb.checked; }
+});
+$('pick-cancel').addEventListener('click', () => $('pick-dialog').close());
+$('pick-ok').addEventListener('click', () => {
+  const chosen = [...$('pick-table').querySelectorAll('tbody input:checked')].map((i) => pick.current[+i.dataset.i]);
+  $('pick-dialog').close();
+  if (chosen.length) pick.add(chosen);
+});
+
+function addChannels(list) {
+  let added = 0;
+  for (const c of list) {
+    const n = freeChannelNumber();
+    if (!n) { toast('Alle 1024 Kanäle sind belegt', 'bad'); break; }
+    cp().channels.push(newChannel({ ...c, number: n }));
+    added++;
+  }
+  cp().channels.sort((a, b) => a.number - b.number);
+  changed(true);
+  toast(`${added} Kanäle hinzugefügt`);
+}
+
+$('btn-ch-preset').addEventListener('click', async () => {
+  if (!state.presets.length) state.presets = await invoke('presets');
+  const lists = [...new Set(state.presets.map((p) => p.list))];
+  openPick({
+    title: 'Aus Frequenzliste', lists, head: ['Name', 'RX MHz', 'TX MHz', 'Art', 'Hinweis'],
+    items: async (list, q) => state.presets.filter((p) => p.list === list && (!q || p.name.toLowerCase().includes(q.toLowerCase()))),
+    row: (p) => [p.name, mhz(p.rx_hz), mhz(p.tx_hz), p.dmr ? 'DMR' : 'FM', p.note],
+    add: (items) => addChannels(items.map((p) => ({ name: p.name.slice(0, 16), rx_hz: p.rx_hz, tx_hz: p.tx_hz, mode: p.dmr ? 'dmr' : 'fm',
+      tx_tone: p.tone, rx_only: p.rx_only, power: ffBand(p.tx_hz) ? 3 : 0, color_code: 1, timeslot: 1 }))),
+  });
+});
+
+$('btn-ch-rptr').addEventListener('click', () => openPick({
+  title: 'Aus Relaisliste (Rufzeichen, Ort, Land oder Netz suchen)', head: ['Rufzeichen', 'Ort', 'Land', 'RX MHz', 'TX MHz', 'CC', 'Netz'],
+  items: async (_l, q) => invoke('repeaters', { query: q }),
+  row: (r) => [r.callsign, r.city, r.country, mhz(r.rx_hz), mhz(r.tx_hz), r.color_code, `${r.network} (${r.source})`],
+  add: (items) => addChannels(items.map((r) => ({ name: `${r.callsign} ${r.city}`.slice(0, 16).trim(), rx_hz: r.rx_hz, tx_hz: r.tx_hz,
+    mode: 'dmr', color_code: r.color_code, timeslot: 1, power: ffBand(r.tx_hz) ? 3 : 0 }))),
+}));
+
+// ------------------------------------------------------------------ Zonen
+
+function chName(n) { const c = cp().channels.find((x) => x.number === n); return c ? `${n} · ${c.name}` : `${n} · (fehlt)`; }
+
+function renderZones() {
+  const zones = cp().zones;
+  state.zone = Math.min(state.zone, Math.max(0, zones.length - 1));
+  $('zone-list').innerHTML = zones.map((z, i) => `<li data-i="${i}" class="${i === state.zone ? 'sel' : ''}">${esc(z.name)}<span class="dim small">${z.channels.length}</span></li>`).join('')
+    || '<li class="dim">Noch keine Zonen</li>';
+  const z = zones[state.zone];
+  $('zone-detail').classList.toggle('hidden', !z);
+  if (!z) return;
+  if (document.activeElement !== $('zone-name')) $('zone-name').value = z.name;
+  $('zone-members').innerHTML = z.channels.map((n, i) => `<li data-i="${i}">${esc(chName(n))}<span class="acts"><button data-a="up">▲</button><button data-a="down">▼</button><button data-a="rm">✕</button></span></li>`).join('')
+    || '<li class="dim">Kanäle rechts anklicken</li>';
+  const q = $('zone-filter').value.trim().toLowerCase();
+  $('zone-avail').innerHTML = cp().channels.filter((c) => !z.channels.includes(c.number) && (!q || c.name.toLowerCase().includes(q)))
+    .map((c) => `<li data-n="${c.number}">${esc(`${c.number} · ${c.name}`)}<span class="dim small">${mhz(c.rx_hz)}</span></li>`).join('');
+}
+$('zone-list').addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) { state.zone = +li.dataset.i; renderZones(); } });
+$('btn-zone-new').addEventListener('click', () => {
+  if (cp().zones.length >= 68) return toast('Höchstens 68 Zonen', 'bad');
+  cp().zones.push({ name: `Zone ${cp().zones.length + 1}`, channels: [] });
+  state.zone = cp().zones.length - 1; changed(true);
+});
+$('btn-zone-del').addEventListener('click', () => { cp().zones.splice(state.zone, 1); changed(true); });
+$('zone-name').addEventListener('input', (e) => { cp().zones[state.zone].name = e.target.value.slice(0, 16); renderZonesListOnly(); changed(); });
+function renderZonesListOnly() { const li = $('zone-list').querySelector('li.sel'); if (li) li.firstChild.textContent = cp().zones[state.zone].name; }
+$('zone-filter').addEventListener('input', renderZones);
+$('zone-avail').addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-n]'); if (!li) return;
+  const z = cp().zones[state.zone];
+  if (z.channels.length >= 80) return toast('Höchstens 80 Kanäle je Zone', 'bad');
+  z.channels.push(+li.dataset.n); changed(true);
+});
+$('zone-members').addEventListener('click', (e) => listAction(e, cp().zones[state.zone].channels));
+
+function listAction(e, arr) {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const i = +b.closest('li').dataset.i;
+  if (b.dataset.a === 'rm') arr.splice(i, 1);
+  if (b.dataset.a === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+  if (b.dataset.a === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+  changed(true);
+}
+
+// ------------------------------------------------------------------ Kontakte
+
+const CALL = { group: 'Gruppe', private: 'Privat', all: 'Alle' };
+function renderContacts() {
+  $('ct-table').tBodies[0].innerHTML = cp().contacts.map((c) => `<tr data-n="${c.number}">
+    <td>${c.number}</td><td><input value="${esc(c.name)}" maxlength="16" data-f="name"></td>
+    <td><input type="number" value="${c.id}" min="1" max="16777215" data-f="id" class="num"></td>
+    <td><select data-f="call_type">${Object.entries(CALL).map(([k, v]) => `<option value="${k}" ${k === c.call_type ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+    <td><select data-f="timeslot">${[0, 1, 2].map((t) => `<option value="${t}" ${t === c.timeslot ? 'selected' : ''}>${t || '–'}</option>`).join('')}</select></td>
+    <td><button class="icon" data-a="rm" title="Löschen">✕</button></td></tr>`).join('');
+}
+$('ct-table').addEventListener('input', (e) => {
+  const tr = e.target.closest('tr[data-n]'); const f = e.target.dataset.f; if (!tr || !f) return;
+  const c = cp().contacts.find((x) => x.number === +tr.dataset.n);
+  c[f] = f === 'id' || f === 'timeslot' ? +e.target.value || 0 : e.target.value;
+  changed();
+});
+$('ct-table').addEventListener('click', (e) => {
+  if (!e.target.closest('button[data-a=rm]')) return;
+  const n = +e.target.closest('tr').dataset.n;
+  cp().contacts = cp().contacts.filter((c) => c.number !== n);
+  cp().rx_groups.forEach((g) => { g.contacts = g.contacts.filter((x) => x !== n); });
+  cp().channels.forEach((c) => { if (c.contact === n) c.contact = 0; });
+  changed(true);
+});
+function freeContactNumber() {
+  const used = new Set(cp().contacts.map((c) => c.number));
+  for (let n = 1; n <= 1024; n++) if (!used.has(n)) return n;
+  return null;
+}
+function addContact(name, id, callType = 'group') {
+  if (cp().contacts.some((c) => c.id === id && c.call_type === callType)) return toast(`${name} ist schon da`);
+  const n = freeContactNumber(); if (!n) return toast('Alle 1024 Kontakte sind belegt', 'bad');
+  cp().contacts.push({ number: n, name: name.slice(0, 16), id, call_type: callType, timeslot: 0 });
+  cp().contacts.sort((a, b) => a.number - b.number);
+  changed(true); toast(`${name} hinzugefügt`);
+}
+$('btn-ct-new').addEventListener('click', () => addContact('Neu', 9));
+
+async function searchTg() {
+  const list = await invoke('talkgroups', { query: $('tg-filter').value });
+  $('tg-list').innerHTML = list.map((t) => `<li data-id="${t.id}" data-name="${esc(t.name)}">${t.id} · ${esc(t.name)}<span class="dim small">${esc(t.network)}</span></li>`).join('');
+}
+async function searchIds() {
+  const q = $('id-filter').value.trim();
+  if (q.length < 2) { $('id-list').innerHTML = ''; return; }
+  const list = await invoke('find_ids', { query: q });
+  $('id-list').innerHTML = list.map((t) => `<li data-id="${t.id}" data-name="${esc(t.callsign)}">${t.id} · ${esc(t.callsign)} ${esc(t.name)}</li>`).join('')
+    || '<li class="dim">Nichts gefunden – Listen schon aktualisiert?</li>';
+}
+let tgTimer = null;
+$('tg-filter').addEventListener('input', () => { clearTimeout(tgTimer); tgTimer = setTimeout(searchTg, 200); });
+$('id-filter').addEventListener('input', () => { clearTimeout(tgTimer); tgTimer = setTimeout(searchIds, 250); });
+$('tg-list').addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (li) addContact(li.dataset.name, +li.dataset.id, 'group'); });
+$('id-list').addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (li) addContact(li.dataset.name, +li.dataset.id, 'private'); });
+
+// ------------------------------------------------------------------ RX-Gruppen
+
+function ctName(n) { const c = cp().contacts.find((x) => x.number === n); return c ? `${c.name} (${c.id})` : `${n} (fehlt)`; }
+function renderGroups() {
+  const gs = cp().rx_groups;
+  state.group = Math.min(state.group, Math.max(0, gs.length - 1));
+  $('grp-list').innerHTML = gs.map((g, i) => `<li data-i="${i}" class="${i === state.group ? 'sel' : ''}">${esc(g.name)}<span class="dim small">${g.contacts.length}</span></li>`).join('')
+    || '<li class="dim">Noch keine RX-Gruppen</li>';
+  const g = gs[state.group];
+  $('grp-detail').classList.toggle('hidden', !g);
+  if (!g) return;
+  if (document.activeElement !== $('grp-name')) $('grp-name').value = g.name;
+  $('grp-members').innerHTML = g.contacts.map((n, i) => `<li data-i="${i}">${esc(ctName(n))}<span class="acts"><button data-a="up">▲</button><button data-a="down">▼</button><button data-a="rm">✕</button></span></li>`).join('')
+    || '<li class="dim">Kontakte rechts anklicken</li>';
+  $('grp-avail').innerHTML = cp().contacts.filter((c) => c.call_type !== 'private' && !g.contacts.includes(c.number))
+    .map((c) => `<li data-n="${c.number}">${esc(c.name)}<span class="dim small">${c.id}</span></li>`).join('');
+}
+$('grp-list').addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) { state.group = +li.dataset.i; renderGroups(); } });
+$('btn-grp-new').addEventListener('click', () => {
+  const used = new Set(cp().rx_groups.map((g) => g.number));
+  let n = 1; while (used.has(n)) n++;
+  if (n > 76) return toast('Höchstens 76 RX-Gruppen', 'bad');
+  cp().rx_groups.push({ number: n, name: `Gruppe ${n}`, contacts: [] });
+  cp().rx_groups.sort((a, b) => a.number - b.number);
+  state.group = cp().rx_groups.findIndex((g) => g.number === n); changed(true);
+});
+$('btn-grp-del').addEventListener('click', () => {
+  const g = cp().rx_groups.splice(state.group, 1)[0];
+  cp().channels.forEach((c) => { if (c.rx_group === g.number) c.rx_group = 0; });
+  changed(true);
+});
+$('grp-name').addEventListener('input', (e) => { cp().rx_groups[state.group].name = e.target.value.slice(0, 16); changed(); });
+$('grp-avail').addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-n]'); if (!li) return;
+  const g = cp().rx_groups[state.group];
+  if (g.contacts.length >= 32) return toast('Höchstens 32 Kontakte je Gruppe', 'bad');
+  g.contacts.push(+li.dataset.n); changed(true);
+});
+$('grp-members').addEventListener('click', (e) => listAction(e, cp().rx_groups[state.group].contacts));
+
+// ------------------------------------------------------------------ Listen und IDs
+
+async function loadLists() {
+  const s = await invoke('id_stats');
+  $('id-stats').innerHTML = `<dt>DMR-IDs gesamt</dt><dd>${s.total.toLocaleString('de-DE')}</dd>
+    <dt>davon FreeRadioID</dt><dd>${s.freeradioid.toLocaleString('de-DE')}</dd><dt>davon RadioID</dt><dd>${s.radioid.toLocaleString('de-DE')}</dd>`;
+  if (!$('band-table').tBodies[0].rows.length) {
+    const bands = await invoke('bands');
+    const TX = { afu: 'mit Amateurfunk-Zulassung', pmr446: 'lizenzfrei (Freifunk)', freenet: 'lizenzfrei (Freifunk)', nein: 'nur Empfang' };
+    $('band-table').tBodies[0].innerHTML = bands.map((b) => `<tr class="${b.tx === 'pmr446' || b.tx === 'freenet' ? 'ff' : ''}"><td>${esc(b.name)}</td>
+      <td class="num">${mhz(b.from_hz)}</td><td class="num">${mhz(b.to_hz)}</td><td>${TX[b.tx] || b.tx}</td><td class="dim">${esc(b.note)}</td></tr>`).join('');
+  }
+}
+
+$('btn-update').addEventListener('click', () => run(async () => {
+  const report = await invoke('update_lists');
+  $('update-report').innerHTML = report.map(([n, r]) => `<li class="${r.startsWith('Fehler') ? 'bad' : ''}"><b>${esc(n)}:</b> ${esc(r)}</li>`).join('');
+  await loadLists();
+  return 'Listen aktualisiert';
+}));
+
+$('btn-write-ids').addEventListener('click', () => run(async () => {
+  const ok = await dialog.confirm('DMR-IDs aufs Gerät schreiben? Das Gerät startet danach neu.', { title: 'DMR-IDs schreiben', kind: 'warning' });
+  if (!ok) return;
+  return invoke('write_dmr_ids', { port: $('port').value || null, textLen: +$('id-len').value, prefer: $('id-prefer').value.split(/[ ,;]+/) });
+}));
+
+// ------------------------------------------------------------------ Geraet und Datei
 
 async function scan() {
   const d = await invoke('scan_devices');
@@ -71,32 +481,45 @@ async function scan() {
   boot.textContent = `Bootloader: ${d.bootloader ?? '–'}`;
   boot.className = `chip ${d.bootloader ? 'warn' : ''}`;
   const sel = $('port');
-  sel.innerHTML = '<option value="">automatisch</option>' + d.cps_ports.map((p) => `<option>${p}</option>`).join('');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">automatisch</option>' + d.cps_ports.map((p) => `<option>${esc(p)}</option>`).join('');
+  sel.value = d.cps_ports.includes(cur) ? cur : '';
 }
-
 $('btn-scan').addEventListener('click', () => run(scan));
 
 $('btn-read').addEventListener('click', () => run(async () => {
-  const out = await dialog.save({ defaultPath: 'codeplug.g77', filters: [{ name: 'Codeplug', extensions: ['g77'] }] });
-  if (!out) return;
-  const info = await invoke('read_codeplug', { port: $('port').value || null, out });
-  showCodeplug(info);
-  state.cpFile = out; setFile('cp-file', out);
-  return 'Codeplug gelesen und gespeichert';
-}));
-
-$('btn-pick-cp').addEventListener('click', () => run(async () => {
-  const f = await dialog.open({ filters: [{ name: 'Codeplug', extensions: ['g77', 'bin'] }] });
-  if (!f) return;
-  showCodeplug(await invoke('inspect_codeplug', { file: f }));
-  state.cpFile = f; setFile('cp-file', f);
+  if (cp().channels.length) {
+    const ok = await dialog.confirm('Der Codeplug im CPS wird durch den Inhalt des Geräts ersetzt. Weiter?', { title: 'Vom Gerät lesen', kind: 'warning' });
+    if (!ok) return;
+  }
+  const msg = await invoke('read_device', { port: $('port').value || null });
+  setView(await invoke('get_codeplug'));
+  return msg;
 }));
 
 $('btn-write').addEventListener('click', () => run(async () => {
-  const ok = await dialog.confirm(`Codeplug „${state.cpFile}“ aufs Gerät schreiben?`, { title: 'Codeplug schreiben', kind: 'warning' });
+  await changed(true);
+  const notes = Object.values(state.view.notes).flat().length;
+  const ok = await dialog.confirm(`Codeplug aufs Gerät schreiben?${notes ? `\n\n${notes} Hinweise der Freifunk-Regeln werden dabei angewendet.` : ''}\nDas Gerät startet danach neu.`, { title: 'Codeplug schreiben', kind: 'warning' });
   if (!ok) return;
-  return invoke('write_codeplug', { port: $('port').value || null, file: state.cpFile });
+  return invoke('write_device', { port: $('port').value || null });
 }));
+
+$('btn-import').addEventListener('click', () => run(async () => {
+  const f = await dialog.open({ filters: [{ name: 'Codeplug', extensions: ['g77', 'bin'] }] });
+  if (!f) return;
+  setView(await invoke('import_file', { file: f }));
+  return 'Codeplug geöffnet';
+}));
+
+$('btn-export').addEventListener('click', () => run(async () => {
+  await changed(true);
+  const f = await dialog.save({ defaultPath: `${cp().callsign || 'codeplug'}.g77`, filters: [{ name: 'Codeplug', extensions: ['g77'] }] });
+  if (!f) return;
+  return invoke('export_file', { file: f });
+}));
+
+// ------------------------------------------------------------------ Firmware
 
 $('btn-pick-fw').addEventListener('click', () => run(async () => {
   const f = await dialog.open({ filters: [{ name: 'N8-Firmware', extensions: ['bin'] }] });
@@ -119,10 +542,14 @@ $('btn-flash').addEventListener('click', () => run(async () => {
   return invoke('flash_firmware', { radio, image: state.fwFile, official: state.offFile });
 }));
 
+// ------------------------------------------------------------------ Start
+
 (async () => {
   try { $('app-version').textContent = await T.app.getVersion(); } catch (_) {}
   const radios = await invoke('radios');
   $('radio').innerHTML = radios.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
-  refreshButtons();
+  setView(await invoke('get_codeplug'));
+  setBusy(false);
+  searchTg().catch(() => {});
   scan().catch(() => {});
 })();

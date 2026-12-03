@@ -8,9 +8,10 @@ die Ziffern im Text gehören dazu.
 > zuerst den Codeplug lesen und die `.g77`-Datei als Sicherung aufheben.
 
 **Inhalt:** [1 Installieren](#1-installieren) · [2 Gerät suchen](#2-gerät-suchen) · [3 Codeplug lesen](#3-codeplug-lesen) ·
-[4 Codeplug schreiben](#4-codeplug-schreiben) · [5 Bootloader-Modus](#5-bootloader-modus) ·
-[6 Firmware flashen](#6-firmware-flashen) · [7 Kommandozeile](#7-kommandozeile-n8gd77) ·
-[8 TYT- und DM-1701-Geräte (OpenRTX)](#8-tyt--und-dm-1701-geräte-openrtx) · [Fehlerbehebung](#fehlerbehebung)
+[4 Kanäle](#4-kanäle) · [5 Zonen](#5-zonen) · [6 Kontakte und RX-Gruppen](#6-kontakte-und-rx-gruppen) ·
+[7 DMR-IDs und Listen](#7-dmr-ids-und-listen) · [8 Freifunk-Modus](#8-freifunk-modus) · [9 Codeplug schreiben](#9-codeplug-schreiben) ·
+[10 Bootloader-Modus](#10-bootloader-modus) · [11 Firmware flashen](#11-firmware-flashen) · [12 Kommandozeile](#12-kommandozeile-n8gd77) ·
+[13 TYT- und DM-1701-Geräte (OpenRTX)](#13-tyt--und-dm-1701-geräte-openrtx) · [Fehlerbehebung](#fehlerbehebung)
 
 ---
 
@@ -44,35 +45,113 @@ sich als serieller Port).
 Funkgerät **normal einschalten** und per USB-Programmierkabel verbinden. **① Geräte suchen** prüft, was angeschlossen ist:
 
 - **② CPS: /dev/ttyACM0** (Windows: `COM3` o. ä.) in Grün – ein Gerät mit OpenGD77-Firmware ist bereit für den Codeplug.
-- **Bootloader: …** in Gelb – ein Gerät steckt im Bootloader-Modus und kann geflasht werden (siehe [5](#5-bootloader-modus)).
+- **Bootloader: …** in Gelb – ein Gerät steckt im Bootloader-Modus und kann geflasht werden (siehe [10](#10-bootloader-modus)).
 
 ## 3. Codeplug lesen
 
 ![Codeplug lesen](bilder/02-codeplug-lesen.webp)
 
 1. Unter **① Schnittstelle** bleibt meist *automatisch* stehen. Bei mehreren Geräten den Port wählen.
-2. **② Codeplug lesen …** fragt nach einem Dateinamen (`.g77`) und liest dann EEPROM und Flash (128 KiB). Der
-   Fortschritt steht unten im Fenster.
-3. Unter **③ Codeplug** erscheinen Rufzeichen und DMR-ID aus dem Gerät.
+2. **② Vom Gerät lesen** liest EEPROM und Flash (128 KiB). Der Fortschritt steht unten im Fenster.
+3. Unter **③ Codeplug** stehen Rufzeichen, DMR-ID und wie viele Kanäle, Zonen und Kontakte im Gerät sind. Rufzeichen und
+   DMR-ID lassen sich dort direkt ändern.
 
-Die `.g77`-Datei ist das bekannte GD-77-Codeplug-Format und gleichzeitig die **Sicherung** des Geräts.
+Bei jedem Lesen legt der CPS automatisch eine **Sicherung** als `.g77`-Datei ab (Ordner `sicherungen` im Datenordner des
+CPS). Alles, was du bearbeitest, speichert der CPS sofort in seiner **SQLite-Datenbank** – nichts geht verloren, wenn das
+Fenster zugeht. Über **Datei öffnen …** und **Speichern unter …** lassen sich `.g77`-Dateien auch ohne Gerät bearbeiten.
 
 ![Codeplug wird gelesen](../../screenshots/cps-codeplug-lesen.png)
 
-## 4. Codeplug schreiben
+## 4. Kanäle
 
-![Codeplug schreiben](bilder/03-codeplug-schreiben.webp)
+![Kanäle](bilder/03-kanaele.webp)
 
-1. **① Datei wählen …** öffnet eine `.g77`-Datei. Der CPS prüft die Größe und zeigt Rufzeichen und DMR-ID an.
-2. **②** zeigt die gewählte Datei.
-3. **③ Schreiben** überträgt den Codeplug nach einer Rückfrage. Danach speichert das Gerät seine Einstellungen und startet neu.
+- **① Aus Frequenzliste** – fertige Kanäle zum Ankreuzen: PMR446 (FM und DMR für FreeRadioID), Freenet, 2-m- und
+  70-cm-Simplex, DMR-Simplex sowie ISS und APRS. Leistung, Raster und Betriebsart sind schon richtig gesetzt.
+- **② Aus Relaisliste** – Relais und Hotspots von RadioID.net und FreeRadioID suchen (Rufzeichen, Ort, Land oder Netz)
+  und als Kanal übernehmen. Ablage und Colorcode kommen aus der Liste. Die Liste wird unter [7](#7-dmr-ids-und-listen) geladen.
+- **③ Neuer Kanal** legt einen leeren Kanal an.
+- **④** Ein Klick auf eine Zeile öffnet den Kanal zum Bearbeiten. Gelbe Hinweise zeigen, was die Freifunk-Regeln beim
+  Schreiben ändern.
 
-> Ein Kanal-, Zonen- und Kontakt-Editor folgt in einer der nächsten Versionen. Bis dahin lässt sich die `.g77`-Datei
-> auch mit anderen GD-77-kompatiblen Werkzeugen bearbeiten.
+![Aus Frequenzliste](bilder/05-frequenzliste.webp)
 
-## 5. Bootloader-Modus
+In der Frequenzliste oben **①** die Liste wählen, **②** die gewünschten Kanäle ankreuzen und **③ Ausgewählte hinzufügen**.
 
-![Bootloader-Modus](bilder/04-bootloader.webp)
+![Kanal bearbeiten](bilder/04-kanal-bearbeiten.webp)
+
+Im Kanal-Editor erkennt der CPS lizenzfreie Kanäle selbst **①** (hier PMR446 Kanal 8). Unter **② Leistung** steht die
+Sendeleistung; ist sie für einen Freifunk-Kanal zu hoch, sagt der Hinweis **③**, dass beim Schreiben auf 500 mW begrenzt
+wird. FM-Kanäle haben Bandbreite und CTCSS/DCS-Töne (z. B. `88.5` oder `D023N`), DMR-Kanäle Colorcode, Zeitschlitz,
+Kontakt und RX-Gruppe.
+
+## 5. Zonen
+
+![Zonen](bilder/06-zonen.webp)
+
+**① Neue Zone** anlegen und benennen. Rechts **②** einen Kanal anklicken, um ihn in die Zone zu holen. Mit **③** ▲ ▼ ändert
+man die Reihenfolge, ✕ nimmt den Kanal wieder heraus. Bis zu 68 Zonen mit je 80 Kanälen.
+
+## 6. Kontakte und RX-Gruppen
+
+![Kontakte](bilder/07-kontakte.webp)
+
+In **① Talkgroups hinzufügen** nach Nummer oder Name suchen, z. B. `262` oder `Lokal`. Ein Klick auf **②** legt die
+Talkgroup als Kontakt an. Die rund 1.400 FreeRadioID-Talkgroups sind schon dabei. Darunter lässt sich eine DMR-ID oder ein
+Rufzeichen nachschlagen und als privater Kontakt anlegen. In der Tabelle **③** werden Name, ID, Art und ein fester
+Zeitschlitz direkt bearbeitet.
+
+Unter **RX-Gruppen** fasst man Talkgroups zusammen, die ein DMR-Kanal gleichzeitig hören soll (bis zu 32 je Gruppe).
+
+## 7. DMR-IDs und Listen
+
+![DMR-IDs](bilder/08-dmr-ids.webp)
+
+**① Jetzt aktualisieren** lädt aus dem Netz:
+
+| Liste | Quelle |
+|---|---|
+| DMR-IDs (Amateurfunk) | RadioID.net |
+| DMR-IDs (FreeRadioID, inkl. Amateurfunk-IDs) | FreeRadioID.net |
+| Relais und Hotspots | RadioID.net und FreeRadioID (N8schicht-Liste) |
+| Talkgroups | FreeRadioID (N8schicht-Liste) |
+
+Alles landet in der lokalen Datenbank und steht danach auch ohne Internet bereit.
+
+**DMR-IDs ins Gerät:** Unter **② Anzeige** wählen, ob das Gerät Rufzeichen und Vorname (etwa 16.000 Einträge) oder nur das
+Rufzeichen (etwa 21.800 Einträge) zeigt. Passen nicht alle IDs hinein, werden die bevorzugten ID-Anfänge zuerst genommen
+(voreingestellt: Deutschland, Österreich, Schweiz). **③ DMR-IDs schreiben** überträgt die Liste; das Gerät startet danach
+neu und zeigt bei jedem Durchgang Rufzeichen und Namen.
+
+Darunter steht der **Bandplan** für 2 m, 70 cm und die lizenzfreien Bänder mit dem Hinweis, wo gesendet werden darf.
+
+## 8. Freifunk-Modus
+
+![Freifunk-Modus](bilder/09-freifunk.webp)
+
+Für den lizenzfreien Funk ohne Amateurfunk-Zulassung: **① Freifunk** oben anklicken. Das Band **②** zeigt, dass der Modus an ist.
+
+- Gesendet wird **nur** auf **PMR446** (16 Kanäle, FM und DMR) und **Freenet** (6 Kanäle, nur FM), mit **höchstens 500 mW**
+  und 12,5 kHz Bandbreite.
+- Alle anderen Kanäle werden beim Schreiben auf **„nur Empfang“** gesetzt. **Empfangen geht überall.**
+- Die N8-Firmware liest den Modus aus dem Codeplug und sperrt das Senden außerhalb dieser Kanäle **auch im VFO**.
+
+Unabhängig vom Modus gilt immer – im CPS und fest in der N8-Firmware: Auf PMR446 und Freenet wird nur auf den
+zugelassenen Kanälen und mit höchstens 500 mW gesendet, auf Freenet nur in FM. Das lässt sich nicht abschalten.
+LPD433 ist zwar lizenzfrei, aber nur mit 10 mW erlaubt – das schaffen die Geräte nicht, deshalb dort nur Empfang.
+
+![Kanäle im Freifunk-Modus](../../screenshots/cps-freifunk-kanaele.png)
+
+## 9. Codeplug schreiben
+
+![Codeplug schreiben](bilder/10-schreiben.webp)
+
+**① Aufs Gerät schreiben** überträgt den Codeplug nach einer Rückfrage; die Freifunk-Regeln werden dabei immer angewendet.
+Danach speichert das Gerät seine Einstellungen und startet neu. **② Speichern unter …** legt den Codeplug als `.g77`-Datei ab.
+
+## 10. Bootloader-Modus
+
+![Bootloader-Modus](bilder/11-bootloader.webp)
 
 Zum Flashen muss das Funkgerät im **Bootloader-Modus** sein:
 
@@ -84,9 +163,9 @@ Zum Flashen muss das Funkgerät im **Bootloader-Modus** sein:
 Das Display bleibt dunkel bzw. die LED leuchtet. Nach **Geräte suchen** steht oben **① Bootloader: Radioddity GD-77** (der
 GD-77S und der RD-5R melden sich gleich, deshalb das Modell unter **②** immer selbst prüfen).
 
-## 6. Firmware flashen
+## 11. Firmware flashen
 
-![Firmware flashen](bilder/05-firmware-flashen.webp)
+![Firmware flashen](bilder/12-firmware-flashen.webp)
 
 Die N8-Firmware enthält **keinen AMBE-Codec** (er ist urheberrechtlich geschützt). Der CPS setzt ihn beim Flashen lokal aus der
 offiziellen Hersteller-Firmware ein. Dafür einmalig die offizielle **GD-77-Firmware V3.1.1** (`.sgl`) bei Radioddity laden –
@@ -102,7 +181,7 @@ sie gilt für alle vier Geräte.
 
 Danach startet das Gerät mit OpenGD77. Der Codeplug bleibt erhalten.
 
-## 7. Kommandozeile `n8gd77`
+## 12. Kommandozeile `n8gd77`
 
 Alle Funktionen gibt es auch ohne Oberfläche – praktisch für Skripte und den Raspberry Pi:
 
@@ -117,7 +196,7 @@ n8gd77 sgl fuer-mich.bin -r GD77 -o fuer-mich.sgl   # für den Hersteller-Update
 
 Dateien mit eingesetztem Codeplug-Codec (`patch`, `sgl`) sind nur für den eigenen Gebrauch und dürfen nicht weitergegeben werden.
 
-## 8. TYT- und DM-1701-Geräte (OpenRTX)
+## 13. TYT- und DM-1701-Geräte (OpenRTX)
 
 Für **TYT MD-UV380/390, MD-9600, MD-380/390 und Baofeng DM-1701** gibt es keinen öffentlichen OpenGD77-Quellcode. Diese
 Geräte bekommen **OpenRTX** (`N8-OpenRTX-<Gerät>.wrapped.bin` im Release). OpenRTX kann **FM und M17, aber kein DMR**.
@@ -131,10 +210,12 @@ Mehr in [firmware/OPENRTX.md](../../../firmware/OPENRTX.md).
 | Meldung / Problem | Lösung |
 |---|---|
 | *CPS: kein Gerät* | Gerät eingeschaltet und **nicht** im Bootloader? Kabel prüfen (manche Kabel laden nur). Linux: Gerät nach der Installation neu anstecken. |
-| *Kein Funkgerät im Bootloader-Modus* | Tastenkombination aus [5](#5-bootloader-modus) wiederholen; Linux: udev-Regel installiert? |
+| *Kein Funkgerät im Bootloader-Modus* | Tastenkombination aus [10](#10-bootloader-modus) wiederholen; Linux: udev-Regel installiert? |
 | *Offizielle Firmware passt nicht* | Es muss genau die **GD-77 V3.1.1** als `.sgl` sein – auch für DM-1801 und RD-5R. |
 | *Codec-Bereiche im Image sind nicht leer* | Die gewählte Datei ist keine `-nocodec.bin` aus dem Release, sondern schon gepatcht – dann ohne offizielle Firmware flashen. |
 | *Geräte meldet Fehler bei Befehl 'W'* | Codeplug-Datei passt nicht oder das Gerät hat keine OpenGD77-Firmware. Erst lesen, dann die gelesene Datei schreiben. |
+| *Kanal sendet nicht* (Anzeige „Nur RX“) | Freifunk-Regeln: Kanal liegt außerhalb der erlaubten Freifunk-Kanäle oder der Freifunk-Modus ist an, siehe [8](#8-freifunk-modus). |
+| *Listen aktualisieren: Fehler* | Internetverbindung prüfen; die übrigen Listen werden trotzdem geladen. |
 | macOS: „App ist beschädigt“ | Im Terminal `xattr -cr "/Applications/N8 OpenGD77 CPS.app"` und erneut starten. |
 
 Fehler und Wünsche gern als [Issue](https://github.com/dhartmann1979/N8-OpenGD77/issues) melden.

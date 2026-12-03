@@ -147,6 +147,24 @@ impl Cps {
         Ok(())
     }
 
+    /// Schreibt die DMR-ID-Datenbank ([`crate::dmrid::build`]) in den Flash und startet neu.
+    pub fn write_dmr_ids(&mut self, image: &[u8], progress: &mut dyn Progress) -> Result<()> {
+        if image.len() > crate::dmrid::MAX_BYTES || image.get(0..3) != Some(b"ID-") {
+            return Err(Error::Protocol(
+                "DMR-ID-Datenbank ist ungueltig oder zu gross".into(),
+            ));
+        }
+        let total = image.len();
+        let mut done = 0usize;
+        self.write_flash(crate::dmrid::FLASH_ADDR, image, |n| {
+            done += n;
+            progress.update(done as f32 / total as f32, "DMR-IDs werden geschrieben");
+            Ok(())
+        })?;
+        self.save_and_reboot()?;
+        Ok(())
+    }
+
     /// Zeigt den CPS-Bildschirm auf dem Geraet an bzw. beendet ihn.
     pub fn show_screen(&mut self, on: bool) -> Result<()> {
         let cmd: &[u8] = if on { &[b'C', 0] } else { &[b'C', 5] };

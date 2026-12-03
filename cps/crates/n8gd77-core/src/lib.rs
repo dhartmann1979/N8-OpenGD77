@@ -4,11 +4,17 @@
 //! - [`sgl`]: Ver-/Entschluesselung des SGL-Containers des Hersteller-Bootloaders
 //! - [`codec`]: Einsetzen des AMBE-Codecs aus der offiziellen Firmware (lokal beim Nutzer)
 //! - [`codeplug`]: Speicherlayout des Codeplugs (EEPROM + SPI-Flash)
+//! - [`plug`]: Kanaele, Zonen, Kontakte und RX-Gruppen lesen und schreiben
+//! - [`freifunk`]: Sende-Regeln fuer PMR446 und Freenet
+//! - [`dmrid`]: DMR-ID-Datenbank fuer das Geraet
 //! - [`bootloader`] / [`cps`]: Geraetezugriff (Feature `hardware`)
 
 pub mod codec;
 pub mod codeplug;
+pub mod dmrid;
+pub mod freifunk;
 pub mod model;
+pub mod plug;
 pub mod sgl;
 
 #[cfg(feature = "hardware")]

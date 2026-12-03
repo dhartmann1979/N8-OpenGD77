@@ -21,6 +21,7 @@
 #include "hardware/HR-C6000.h"
 #include "functions/settings.h"
 #include "functions/trx.h"
+#include "functions/freifunk.h"
 #include "user_interface/menuSystem.h"
 #include "user_interface/uiUtilities.h"
 #include <FreeRTOS.h>
@@ -724,6 +725,12 @@ void trxSetRX(void)
 
 void trxSetTX(void)
 {
+	// N8: Freifunk-Sperre (nur zugelassene Kanaele, siehe functions/freifunk.h)
+	if (!freifunkTxAllowed(currentTxFrequency, currentMode, currentBandWidthIs25kHz))
+	{
+		return;
+	}
+
 	if ((currentTxFrequency != lastSetTxFrequency) || (lastSetTxPowerLevel != txPowerLevel))
 	{
 		trxCurrentBand[TRX_TX_FREQ_BAND] = trxGetBandFromFrequency(currentTxFrequency);
@@ -808,6 +815,12 @@ void trxActivateRx(void)
 
 void trxActivateTx(void)
 {
+	// N8: Freifunk-Sperre, PA bleibt aus, wenn hier nicht gesendet werden darf
+	if (!freifunkTxAllowed(currentTxFrequency, currentMode, currentBandWidthIs25kHz))
+	{
+		return;
+	}
+
 	txPAEnabled = true;
 	trxRxSignal = 0;
 	trxRxNoise = 0;
@@ -889,6 +902,12 @@ void trxActivateRx(void)
 
 void trxActivateTx(void)
 {
+	// N8: Freifunk-Sperre, PA bleibt aus, wenn hier nicht gesendet werden darf
+	if (!freifunkTxAllowed(currentTxFrequency, currentMode, currentBandWidthIs25kHz))
+	{
+		return;
+	}
+
 	txPAEnabled = true;
 	trxRxSignal = 0;
 	trxRxNoise = 0;
@@ -954,13 +973,16 @@ static const float fractionalPowers[3][7] = {	{0.37,0.54,0.73,0.87,0.49,0.64,0.7
 
 #endif
 
-	switch(txPowerLevel)
+	// N8: auf Freifunk-Kanaelen hoechstens 500 mW
+	int powerLevel = freifunkClampPowerLevel(currentTxFrequency, txPowerLevel);
+
+	switch(powerLevel)
 	{
 		case 0:// 50mW
 		case 1:// 250mW
 		case 2:// 500mW
 		case 3:// 750mW
-			txDACDrivePower = trxPowerSettings.lowPower * fractionalPowers[trxCurrentBand[TRX_TX_FREQ_BAND]][txPowerLevel];
+			txDACDrivePower = trxPowerSettings.lowPower * fractionalPowers[trxCurrentBand[TRX_TX_FREQ_BAND]][powerLevel];
 			break;
 		case 4:// 1W
 			txDACDrivePower = trxPowerSettings.lowPower;
@@ -970,7 +992,7 @@ static const float fractionalPowers[3][7] = {	{0.37,0.54,0.73,0.87,0.49,0.64,0.7
 		case 7:// 4W
 			{
 				int stepPerWatt = (trxPowerSettings.highPower - trxPowerSettings.lowPower)/( 5 - 1);
-				txDACDrivePower = (((txPowerLevel - 3) * stepPerWatt) * fractionalPowers[trxCurrentBand[TRX_TX_FREQ_BAND]][txPowerLevel-1]) + trxPowerSettings.lowPower;
+				txDACDrivePower = (((powerLevel - 3) * stepPerWatt) * fractionalPowers[trxCurrentBand[TRX_TX_FREQ_BAND]][powerLevel-1]) + trxPowerSettings.lowPower;
 			}
 			break;
 		case 8:// 5W

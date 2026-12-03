@@ -22,6 +22,7 @@
 #include "hardware/EEPROM.h"
 #include "hardware/SPI_Flash.h"
 #include "functions/trx.h"
+#include "functions/freifunk.h"
 #include "usb/usb_com.h"
 #include "user_interface/uiLocalisation.h"
 
@@ -1319,6 +1320,7 @@ int codeplugGetRepeaterWakeAttempts(void)
 
 void codeplugInitCaches(void)
 {
+	freifunkInit();
 	codeplugInitContactsCache();
 
 	codeplugAllChannelsInitCache();

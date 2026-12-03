@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- AppStream-Beschreibung: Anzeige mit Icon und Bildern in GNOME Software und KDE Discover -->
 <component type="desktop-application">
-  <id>de.dien8schicht.n8_opengd77_cps</id>
+  <id>de.dien8schicht.n8-opengd77-cps</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-or-later</project_license>
   <name>N8 OpenGD77 CPS</name>
@@ -14,8 +14,8 @@
     <p>Read, save and write the codeplug of GD-77, GD-77S, DM-1801 and RD-5R radios running OpenGD77 and flash the
     N8-OpenGD77 firmware. The AMBE codec is inserted locally from the official vendor firmware.</p>
   </description>
-  <launchable type="desktop-id">de.dien8schicht.n8_opengd77_cps.desktop</launchable>
-  <icon type="stock">de.dien8schicht.n8_opengd77_cps</icon>
+  <launchable type="desktop-id">de.dien8schicht.n8-opengd77-cps.desktop</launchable>
+  <icon type="stock">de.dien8schicht.n8-opengd77-cps</icon>
   <url type="homepage">https://github.com/dhartmann1979/N8-OpenGD77</url>
   <url type="bugtracker">https://github.com/dhartmann1979/N8-OpenGD77/issues</url>
   <categories><category>Utility</category><category>HamRadio</category></categories>

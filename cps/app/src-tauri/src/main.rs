@@ -1,10 +1,21 @@
 //! N8 OpenGD77 CPS – Tauri-Oberflaeche.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use n8gd77_core::{bootloader::Bootloader, codec, codeplug, cps, model::Radio};
+use n8gd77_core::{
+    bootloader::Bootloader, codec, cps, dmrid, freifunk, model::Radio, plug::Codeplug,
+};
+use n8gd77_store::{Band, IdStats, Preset, Repeater, Store, Talkgroup};
 use serde::Serialize;
-use std::{fs, path::PathBuf};
-use tauri::{AppHandle, Emitter};
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::PathBuf,
+    sync::{Arc, Mutex},
+};
+use tauri::{AppHandle, Emitter, Manager, State};
+
+type Db = Arc<Mutex<Store>>;
+type CmdResult<T> = Result<T, String>;
 
 #[derive(Clone, Serialize)]
 struct ProgressEvent {
@@ -25,14 +36,15 @@ struct RadioInfo {
     artifact: &'static str,
 }
 
+/// Codeplug fuer die Oberflaeche, mit Hinweisen der Freifunk-Regeln je Kanalnummer.
 #[derive(Serialize)]
-struct CodeplugInfo {
-    callsign: String,
-    dmr_id: u32,
-    size: usize,
+struct CodeplugView {
+    codeplug: Codeplug,
+    freifunk: bool,
+    has_device_image: bool,
+    notes: BTreeMap<u16, Vec<String>>,
+    power_levels: Vec<&'static str>,
 }
-
-type CmdResult<T> = Result<T, String>;
 
 fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
@@ -55,6 +67,36 @@ async fn blocking<T: Send + 'static>(
 ) -> CmdResult<T> {
     tauri::async_runtime::spawn_blocking(f).await.map_err(err)?
 }
+
+fn open_cps(port: Option<String>) -> CmdResult<cps::Cps> {
+    match port {
+        Some(p) => cps::Cps::open(&p),
+        None => cps::Cps::open_first(),
+    }
+    .map_err(err)
+}
+
+fn view(store: &Store) -> CmdResult<CodeplugView> {
+    let codeplug = store.load_codeplug().map_err(err)?;
+    let freifunk = store.freifunk_mode().map_err(err)?;
+    let notes = codeplug
+        .channels
+        .iter()
+        .filter_map(|c| {
+            let n = freifunk::notes(c, freifunk);
+            (!n.is_empty()).then_some((c.number, n))
+        })
+        .collect();
+    Ok(CodeplugView {
+        codeplug,
+        freifunk,
+        has_device_image: store.has_base_image().map_err(err)?,
+        notes,
+        power_levels: n8gd77_core::plug::POWER_LEVELS.to_vec(),
+    })
+}
+
+// ---------------------------------------------------------------- Geraete und Firmware
 
 #[tauri::command]
 fn radios() -> Vec<RadioInfo> {
@@ -101,7 +143,8 @@ async fn flash_firmware(
             img
         } else {
             let official = official.ok_or("Bitte die offizielle GD-77-Firmware 3.1.1 (.sgl) auswaehlen – daraus wird der Codec lokal eingesetzt.")?;
-            let plain = codec::decrypt_official_firmware(&fs::read(official).map_err(err)?).map_err(err)?;
+            let plain = codec::decrypt_official_firmware(&fs::read(official).map_err(err)?)
+                .map_err(err)?;
             codec::patch_codec(&img, &plain).map_err(err)?
         };
         let bl = Bootloader::open().map_err(err)?;
@@ -111,71 +154,207 @@ async fn flash_firmware(
     .await
 }
 
+// ---------------------------------------------------------------- Codeplug
+
 #[tauri::command]
-async fn read_codeplug(
-    app: AppHandle,
-    port: Option<String>,
-    out: PathBuf,
-) -> CmdResult<CodeplugInfo> {
+fn get_codeplug(db: State<Db>) -> CmdResult<CodeplugView> {
+    let store = db.lock().map_err(err)?;
+    view(&store)
+}
+
+#[tauri::command]
+fn save_codeplug(db: State<Db>, codeplug: Codeplug) -> CmdResult<CodeplugView> {
+    let store = db.lock().map_err(err)?;
+    store.save_codeplug(&codeplug).map_err(err)?;
+    view(&store)
+}
+
+#[tauri::command]
+fn set_freifunk(db: State<Db>, on: bool) -> CmdResult<CodeplugView> {
+    let store = db.lock().map_err(err)?;
+    store.set_freifunk_mode(on).map_err(err)?;
+    view(&store)
+}
+
+/// Liest den Codeplug vom Geraet, legt eine Sicherung ab und uebernimmt ihn in die Datenbank.
+#[tauri::command]
+async fn read_device(app: AppHandle, db: State<'_, Db>, port: Option<String>) -> CmdResult<String> {
+    let db = db.inner().clone();
     blocking(move || {
-        let mut c = match port {
-            Some(p) => cps::Cps::open(&p),
-            None => cps::Cps::open_first(),
-        }
-        .map_err(err)?;
-        let cp = c.read_codeplug(&mut progress(&app)).map_err(err)?;
-        fs::write(&out, &cp).map_err(err)?;
-        Ok(info(&cp))
+        let mut c = open_cps(port)?;
+        let image = c.read_codeplug(&mut progress(&app)).map_err(err)?;
+        let dir = app.path().app_data_dir().map_err(err)?.join("sicherungen");
+        fs::create_dir_all(&dir).map_err(err)?;
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let backup = dir.join(format!("codeplug-{stamp}.g77"));
+        fs::write(&backup, &image).map_err(err)?;
+        db.lock().map_err(err)?.import_image(&image).map_err(err)?;
+        Ok(format!("Codeplug gelesen. Sicherung: {}", backup.display()))
     })
     .await
 }
 
+/// Schreibt den Codeplug aus der Datenbank aufs Geraet (immer mit den Freifunk-Regeln).
 #[tauri::command]
-async fn write_codeplug(app: AppHandle, port: Option<String>, file: PathBuf) -> CmdResult<String> {
+async fn write_device(
+    app: AppHandle,
+    db: State<'_, Db>,
+    port: Option<String>,
+) -> CmdResult<String> {
+    let db = db.inner().clone();
     blocking(move || {
-        let cp = fs::read(&file).map_err(err)?;
-        let mut c = match port {
-            Some(p) => cps::Cps::open(&p),
-            None => cps::Cps::open_first(),
-        }
-        .map_err(err)?;
-        c.write_codeplug(&cp, &mut progress(&app)).map_err(err)?;
+        let image = db.lock().map_err(err)?.export_image().map_err(err)?;
+        let mut c = open_cps(port)?;
+        c.write_codeplug(&image, &mut progress(&app)).map_err(err)?;
         Ok("Codeplug geschrieben, Geraet startet neu".into())
     })
     .await
 }
 
 #[tauri::command]
-fn inspect_codeplug(file: PathBuf) -> CmdResult<CodeplugInfo> {
-    let cp = fs::read(file).map_err(err)?;
-    if cp.len() != codeplug::CODEPLUG_SIZE {
-        return Err(format!(
-            "Keine Codeplug-Datei (erwartet 128 KiB, gefunden {} Bytes)",
-            cp.len()
-        ));
-    }
-    Ok(info(&cp))
+fn import_file(db: State<Db>, file: PathBuf) -> CmdResult<CodeplugView> {
+    let image = fs::read(file).map_err(err)?;
+    let store = db.lock().map_err(err)?;
+    store.import_image(&image).map_err(err)?;
+    view(&store)
 }
 
-fn info(cp: &[u8]) -> CodeplugInfo {
-    let (callsign, dmr_id) = codeplug::identity(cp).unwrap_or_default();
-    CodeplugInfo {
-        callsign,
-        dmr_id,
-        size: cp.len(),
-    }
+#[tauri::command]
+fn export_file(db: State<Db>, file: PathBuf) -> CmdResult<String> {
+    let image = db.lock().map_err(err)?.export_image().map_err(err)?;
+    fs::write(&file, image).map_err(err)?;
+    Ok(format!("Gespeichert: {}", file.display()))
+}
+
+// ---------------------------------------------------------------- Listen
+
+#[tauri::command]
+fn bands(db: State<Db>) -> CmdResult<Vec<Band>> {
+    db.lock().map_err(err)?.bands().map_err(err)
+}
+
+#[tauri::command]
+fn presets(db: State<Db>) -> CmdResult<Vec<Preset>> {
+    db.lock().map_err(err)?.presets().map_err(err)
+}
+
+#[tauri::command]
+fn talkgroups(db: State<Db>, query: String) -> CmdResult<Vec<Talkgroup>> {
+    db.lock().map_err(err)?.talkgroups(&query, 300).map_err(err)
+}
+
+#[tauri::command]
+fn repeaters(db: State<Db>, query: String) -> CmdResult<Vec<Repeater>> {
+    db.lock().map_err(err)?.repeaters(&query, 300).map_err(err)
+}
+
+#[tauri::command]
+fn id_stats(db: State<Db>) -> CmdResult<IdStats> {
+    db.lock().map_err(err)?.id_stats().map_err(err)
+}
+
+#[tauri::command]
+fn find_ids(db: State<Db>, query: String) -> CmdResult<Vec<dmrid::DmrId>> {
+    db.lock().map_err(err)?.find_ids(&query, 50).map_err(err)
+}
+
+/// Laedt DMR-IDs, Relais und Talkgroups neu aus dem Netz.
+#[tauri::command]
+async fn update_lists(app: AppHandle, db: State<'_, Db>) -> CmdResult<Vec<(String, String)>> {
+    let db = db.inner().clone();
+    blocking(move || {
+        let store = db.lock().map_err(err)?;
+        let steps = 5.0;
+        let mut i = 0.0;
+        let report = n8gd77_store::net::update_all(&store, |name| {
+            let _ = app.emit(
+                "progress",
+                ProgressEvent {
+                    fraction: i / steps,
+                    message: format!("{name} wird geladen"),
+                },
+            );
+            i += 1.0;
+        });
+        Ok(report
+            .into_iter()
+            .map(|(name, r)| {
+                let text = match r {
+                    Ok(n) => format!("{n} Eintraege"),
+                    Err(e) => format!("Fehler: {e}"),
+                };
+                (name, text)
+            })
+            .collect())
+    })
+    .await
+}
+
+/// Schreibt die DMR-IDs aus der Datenbank ins Geraet.
+#[tauri::command]
+async fn write_dmr_ids(
+    app: AppHandle,
+    db: State<'_, Db>,
+    port: Option<String>,
+    text_len: usize,
+    prefer: Vec<String>,
+) -> CmdResult<String> {
+    let db = db.inner().clone();
+    blocking(move || {
+        let ids = db.lock().map_err(err)?.all_dmr_ids().map_err(err)?;
+        if ids.is_empty() {
+            return Err(
+                "Noch keine DMR-IDs geladen – bitte zuerst die Listen aktualisieren".into(),
+            );
+        }
+        let prefer: Vec<&str> = prefer
+            .iter()
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .collect();
+        let (image, n) = dmrid::build(&ids, text_len, &prefer);
+        let mut c = open_cps(port)?;
+        c.write_dmr_ids(&image, &mut progress(&app)).map_err(err)?;
+        Ok(format!(
+            "{n} von {} DMR-IDs geschrieben, Geraet startet neu",
+            ids.len()
+        ))
+    })
+    .await
 }
 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            fs::create_dir_all(&dir)?;
+            let store = Store::open(&dir.join("n8-opengd77.sqlite"))?;
+            app.manage::<Db>(Arc::new(Mutex::new(store)));
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             radios,
             scan_devices,
             flash_firmware,
-            read_codeplug,
-            write_codeplug,
-            inspect_codeplug
+            get_codeplug,
+            save_codeplug,
+            set_freifunk,
+            read_device,
+            write_device,
+            import_file,
+            export_file,
+            bands,
+            presets,
+            talkgroups,
+            repeaters,
+            id_stats,
+            find_ids,
+            update_lists,
+            write_dmr_ids
         ])
         .run(tauri::generate_context!())
         .expect("N8 OpenGD77 CPS konnte nicht gestartet werden");

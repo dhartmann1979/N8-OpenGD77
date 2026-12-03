@@ -1,6 +1,32 @@
 # Changelog
 
+## v0.3.0
+
+### N8-CPS: Codeplug-Editor
+- **Kanäle, Zonen, Kontakte und RX-Gruppen** direkt im CPS bearbeiten – lesen vom Gerät, schreiben aufs Gerät, öffnen und
+  speichern als `.g77`. Unbekannte Einstellungen im Codeplug bleiben unverändert erhalten.
+- **SQLite-Datenbank:** alles wird sofort lokal gespeichert; beim Lesen legt der CPS automatisch eine Sicherung ab.
+- **Frequenzlisten zum Ankreuzen:** PMR446 (FM und DMR für FreeRadioID), Freenet, 2-m- und 70-cm-Simplex, DMR-Simplex,
+  ISS und APRS. **Bandplan** für 2 m, 70 cm und die lizenzfreien Bänder.
+- **Relaisliste** (RadioID.net und FreeRadioID) durchsuchen und als Kanal übernehmen.
+- **Talkgroups:** rund 1.400 FreeRadioID-Talkgroups sind dabei, Suche nach Nummer oder Name.
+- **DMR-IDs:** FreeRadioID.net und RadioID.net (Amateurfunk) laden, nachschlagen und **ins Gerät schreiben** – das Gerät zeigt
+  dann Rufzeichen und Vornamen an. Bevorzugte Länder werden zuerst genommen, wenn nicht alle IDs passen.
+
+### Freifunk (lizenzfrei)
+- **Freifunk-Modus** im CPS: gesendet wird nur auf PMR446 (16 Kanäle) und Freenet (6 Kanäle, nur FM) mit höchstens 500 mW;
+  alle anderen Kanäle werden „nur Empfang“. Empfangen geht überall.
+- **Fest in der Firmware**, nicht abschaltbar: auf PMR446 und Freenet nur auf den zugelassenen Kanälen, mit 12,5 kHz und
+  höchstens 500 mW senden, auf Freenet nur FM. Ist der Freifunk-Modus im Codeplug gesetzt, sperrt die Firmware das Senden
+  außerhalb dieser Kanäle auch im VFO.
+
+### Sonstiges
+- Release-Bau repariert: App-Kennung ohne Unterstrich, macOS x64 baut auf Intel-Runnern.
+- Handbuch und Screenshots für alle neuen Funktionen.
+
 ## v0.2.0
+
+Nicht als eigenes Release erschienen (Bundler-Fehler bei der App-Kennung); alles steckt in v0.3.0.
 
 ### N8-CPS
 - **N8-Paketquelle:** eigene Linux-Pakete `n8-opengd77-cps` als DEB (amd64, arm64), RPM (x86_64, aarch64) und Arch-Paket
@@ -8,7 +34,7 @@
 - **Handbuch** mit Schritt-für-Schritt-Bildern: [docs/anleitung/de](docs/anleitung/de/README.md).
 - Info-Seite mit Version und Impressum.
 - Dateipfade werden vorne gekürzt, damit der Dateiname sichtbar bleibt (vorher rutschte der Schrägstrich ans Ende).
-- App-Kennung auf `de.dien8schicht.n8_opengd77_cps` vereinheitlicht (wie die anderen N8-Programme).
+- App-Kennung `de.dien8schicht.n8-opengd77-cps` (der Bundler erlaubt keine Unterstriche).
 
 ## v0.1.1
 
