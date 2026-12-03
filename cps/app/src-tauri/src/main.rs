@@ -142,7 +142,7 @@ async fn flash_firmware(
         let img = if codec::has_codec(&img) {
             img
         } else {
-            let official = official.ok_or("Bitte die offizielle GD-77-Firmware 3.1.1 (.sgl) auswaehlen – daraus wird der Codec lokal eingesetzt.")?;
+            let official = official.ok_or("Bitte die offizielle GD-77-Firmware (.sgl) auswaehlen – 3.1.1, fuer NEXT-Images 4.3.6. Daraus wird der Codec lokal eingesetzt.")?;
             let plain = codec::decrypt_official_firmware(&fs::read(official).map_err(err)?)
                 .map_err(err)?;
             codec::patch_codec(&img, &plain).map_err(err)?

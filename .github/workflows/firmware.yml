@@ -11,12 +11,22 @@ permissions:
 
 jobs:
   build:
-    name: ${{ matrix.radio }}
+    name: ${{ matrix.prefix }}-${{ matrix.radio }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        radio: [GD77, GD77s, DM1801, RD5R]
+        include:
+          - { line: classic, prefix: N8-OpenGD77, radio: GD77 }
+          - { line: classic, prefix: N8-OpenGD77, radio: GD77s }
+          - { line: classic, prefix: N8-OpenGD77, radio: DM1801 }
+          - { line: classic, prefix: N8-OpenGD77, radio: RD5R }
+          # Experimentell: Stand von 2023 (larsks/OpenGD77), Codec aus GD-77 V4.3.6
+          - { line: next, prefix: N8-OpenGD77-NEXT, radio: GD77 }
+          - { line: next, prefix: N8-OpenGD77-NEXT, radio: GD77s }
+          - { line: next, prefix: N8-OpenGD77-NEXT, radio: DM1801 }
+          - { line: next, prefix: N8-OpenGD77-NEXT, radio: DM1801A }
+          - { line: next, prefix: N8-OpenGD77-NEXT, radio: RD5R }
     steps:
       - uses: actions/checkout@v4
 
@@ -27,23 +37,23 @@ jobs:
           arm-none-eabi-gcc --version | head -1
 
       - name: Firmware bauen (ohne AMBE-Codec)
-        run: firmware/build.sh ${{ matrix.radio }} 2>&1 | tee build.log
+        run: LINE=${{ matrix.line }} firmware/build.sh ${{ matrix.radio }} 2>&1 | tee build.log
 
       - name: Keine Compiler-Warnungen im eigenen Code
         run: |
           n=$(grep "warning:" build.log | grep -vc "newlib" || true)
-          echo "### ${{ matrix.radio }}: $n Compiler-Warnungen" >> "$GITHUB_STEP_SUMMARY"
-          arm-none-eabi-size dist/firmware/N8-OpenGD77-${{ matrix.radio }}.elf >> "$GITHUB_STEP_SUMMARY"
+          echo "### ${{ matrix.prefix }}-${{ matrix.radio }}: $n Compiler-Warnungen" >> "$GITHUB_STEP_SUMMARY"
+          arm-none-eabi-size dist/firmware/${{ matrix.prefix }}-${{ matrix.radio }}.elf >> "$GITHUB_STEP_SUMMARY"
           if [ "$n" -gt 0 ]; then grep "warning:" build.log | grep -v newlib; exit 1; fi
 
       - name: Sicherstellen, dass kein Codec im Image steckt
-        run: python3 firmware/check_nocodec.py dist/firmware/N8-OpenGD77-${{ matrix.radio }}-nocodec.bin
+        run: python3 firmware/check_nocodec.py dist/firmware/${{ matrix.prefix }}-${{ matrix.radio }}-nocodec.bin
 
       - uses: actions/upload-artifact@v4
         with:
-          name: N8-OpenGD77-${{ matrix.radio }}
+          name: ${{ matrix.prefix }}-${{ matrix.radio }}
           path: |
-            dist/firmware/N8-OpenGD77-${{ matrix.radio }}-nocodec.bin
-            dist/firmware/N8-OpenGD77-${{ matrix.radio }}.elf
-            dist/firmware/N8-OpenGD77-${{ matrix.radio }}.map
+            dist/firmware/${{ matrix.prefix }}-${{ matrix.radio }}-nocodec.bin
+            dist/firmware/${{ matrix.prefix }}-${{ matrix.radio }}.elf
+            dist/firmware/${{ matrix.prefix }}-${{ matrix.radio }}.map
           if-no-files-found: error

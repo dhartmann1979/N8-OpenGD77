@@ -20,6 +20,17 @@
   höchstens 500 mW senden, auf Freenet nur FM. Ist der Freifunk-Modus im Codeplug gesetzt, sperrt die Firmware das Senden
   außerhalb dieser Kanäle auch im VFO.
 
+### Firmware N8-OpenGD77-NEXT (experimentell)
+- Neue zweite Firmware-Linie auf dem **OpenGD77-Stand von 2023** (larsks/OpenGD77, 03.08.2023) für GD-77, GD-77S,
+  DM-1801, **DM-1801A** (eigenes Image) und RD-5R: mit Satelliten-Modus, Hotspot-Verbesserungen und den neueren Menüs.
+- Die **Freifunk-Sperre** steckt genauso fest drin wie in der klassischen Firmware.
+- Codec-Spender ist die offizielle **GD-77-Firmware 4.3.6**; der CPS erkennt die Spender-Version selbst und setzt den
+  Codec passend zum Image ein.
+- Platz geschaffen, damit der Stand von 2023 mit der freien Toolchain vor den Codec-Bereich passt: rund 35 KB nicht
+  initialisierte Puffer lagen als Nullen im Flash, `atof` zog die komplette `strtod`-Bibliothek nach.
+- Kleiner Fehler behoben: Warteschleife beim Piepton prüfte `>> 0` statt `> 0`.
+- Ungetestet auf echter Hardware – bitte erst ausprobieren, wenn die klassische Firmware schon läuft.
+
 ### Sonstiges
 - Release-Bau repariert: App-Kennung ohne Unterstrich, macOS x64 baut auf Intel-Runnern.
 - Handbuch und Screenshots für alle neuen Funktionen.

@@ -80,8 +80,10 @@ jobs:
           sudo dpkg -i /tmp/nfpm.deb
           b=cps/target/${{ matrix.target }}/release
           cps/packaging/linux/build-packages.sh "$b" "$(tr -d ' \n' < VERSION)" "${{ matrix.deb_arch }}" pakete
-          dpkg-deb -c pakete/*.deb | grep -q './usr/bin/n8-opengd77-cps'
-          dpkg-deb -c pakete/*.deb | grep -q 'applications/de.dien8schicht.n8-opengd77-cps.desktop'
+          # Liste erst sammeln: grep -q beendet die Pipe frueh, mit pipefail scheitert dann tar
+          inhalt=$(dpkg-deb -c pakete/*.deb)
+          grep -q './usr/bin/n8-opengd77-cps' <<<"$inhalt"
+          grep -q 'applications/de.dien8schicht.n8-opengd77-cps.desktop' <<<"$inhalt"
       - name: Artefakte sammeln
         shell: bash
         run: |

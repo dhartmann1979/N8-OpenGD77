@@ -169,12 +169,14 @@ GD-77S und der RD-5R melden sich gleich, deshalb das Modell unter **②** immer 
 
 Die N8-Firmware enthält **keinen AMBE-Codec** (er ist urheberrechtlich geschützt). Der CPS setzt ihn beim Flashen lokal aus der
 offiziellen Hersteller-Firmware ein. Dafür einmalig die offizielle **GD-77-Firmware V3.1.1** (`.sgl`) bei Radioddity laden –
-sie gilt für alle vier Geräte.
+sie gilt für alle vier Geräte. Für die experimentelle **N8-OpenGD77-NEXT** (Stand 2023) braucht es stattdessen die
+**GD-77-Firmware V4.3.6**; der CPS erkennt, welche Datei du gewählt hast, und meldet, wenn sie nicht zum Image passt.
 
 1. Unter [Releases](https://github.com/dhartmann1979/N8-OpenGD77/releases/latest) die Firmware für das Gerät laden:
-   `N8-OpenGD77-GD77-nocodec.bin`, `…-GD77s-…`, `…-DM1801-…` oder `…-RD5R-…`.
+   `N8-OpenGD77-GD77-nocodec.bin`, `…-GD77s-…`, `…-DM1801-…` oder `…-RD5R-…`. Die experimentelle Variante heißt
+   `N8-OpenGD77-NEXT-<Gerät>-nocodec.bin` und gibt es zusätzlich als eigenes Image für den DM-1801A.
 2. **① Image wählen …** – die N8-Firmware. Das Gerät unter *1 · Gerät* wird anhand des Dateinamens vorgewählt.
-3. **② GD-77 V3.1.1 .sgl wählen …** – die offizielle Firmware.
+3. **② GD-77 .sgl wählen …** – die offizielle Firmware (3.1.1, für NEXT 4.3.6).
 4. **③ Firmware flashen** – nach der Rückfrage läuft die Übertragung (ca. 1–2 Minuten). **Nicht trennen!**
 
 ![Firmware wird übertragen](../../screenshots/cps-firmware-flashen.png)

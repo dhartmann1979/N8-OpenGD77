@@ -13,6 +13,7 @@ OpenGD77-Firmware und ein plattformübergreifender CPS im N8-Design – ein Proj
 | Radioddity GD-77S | OpenGD77 (MK22) | baut in CI |
 | Baofeng DM-1801 / DM-1801A / DM-860 | OpenGD77 (MK22) | baut in CI |
 | Baofeng RD-5R / DM-5R Tier 2 | OpenGD77 (MK22) | baut in CI |
+| GD-77, GD-77S, DM-1801, DM-1801A, RD-5R | **N8-OpenGD77-NEXT** – OpenGD77 Stand 2023 (experimentell) | baut in CI |
 | TYT MD-UV380/390, MD-9600, MD-380/390, Baofeng DM-1701 | OpenRTX v0.4.5 (FM + M17, **kein DMR**) | baut in CI |
 
 Der öffentlich verfügbare OpenGD77-Quellcode deckt nur die MK22-Geräte ab. Die STM32-Varianten
@@ -41,6 +42,7 @@ Fertige Firmware und den N8-CPS für Windows, macOS und Linux (x64/arm64) gibt e
 
 ```
 firmware/opengd77/   OpenGD77-Quellcode (GPLv2), Stand open-ham/OpenGD77 @ b843c1f
+firmware/opengd77-next/  OpenGD77 Stand 2023 (BSD-3 + nicht kommerziell), larsks/OpenGD77 @ 032641d
 firmware/openrtx/    OpenRTX (GPLv3) als Submodul, v0.4.5
 firmware/build.sh    Build-Skript für alle MK22-Geräte
 firmware/build-openrtx.sh  Build für die STM32-Geräte
@@ -56,9 +58,10 @@ Voraussetzung: `arm-none-eabi-gcc` (z. B. `apt install gcc-arm-none-eabi libnewl
 ```sh
 firmware/build.sh            # alle Geräte
 firmware/build.sh GD77       # nur ein Gerät
+LINE=next firmware/build.sh  # experimenteller Stand von 2023 (inkl. DM1801A)
 ```
 
-Ergebnis: `dist/firmware/N8-OpenGD77-<Gerät>-nocodec.bin`.
+Ergebnis: `dist/firmware/N8-OpenGD77-<Gerät>-nocodec.bin` bzw. `N8-OpenGD77-NEXT-<Gerät>-nocodec.bin`.
 
 Das Image enthält **keinen AMBE-Codec**. Der Codec wird beim Flashen lokal aus der offiziellen
 Hersteller-Firmware eingesetzt, siehe [docs/CODEC.md](docs/CODEC.md).
@@ -66,7 +69,9 @@ Hersteller-Firmware eingesetzt, siehe [docs/CODEC.md](docs/CODEC.md).
 ## Lizenz
 
 GPLv2, siehe [LICENSE](LICENSE). Upstream versieht die Firmware zusätzlich mit dem Hinweis
-„nur für Amateurfunk und Bildungszwecke, keine kommerzielle Nutzung“. Details in [UPSTREAM.md](UPSTREAM.md).
+„nur für Amateurfunk und Bildungszwecke, keine kommerzielle Nutzung“. `firmware/opengd77-next/` steht unter der
+BSD-3-Lizenz der OpenGD77-Entwickler mit Zusatz „keine kommerzielle Nutzung“ ([LICENCE.txt](firmware/opengd77-next/LICENCE.txt)).
+Details in [UPSTREAM.md](UPSTREAM.md).
 
 ## Releases
 

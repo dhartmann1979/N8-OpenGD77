@@ -15,6 +15,18 @@
 
 Änderungen gegenüber Upstream sind in der Git-Historie dieses Repositories dokumentiert.
 
+## Firmware NEXT (experimentell)
+
+- Quelle: <https://github.com/larsks/OpenGD77>, Commit `032641d574559eb33d8f2b18c4d951afc873649a` (03.08.2023),
+  Ordner `firmware/` und `lists/`. Das ist der letzte veröffentlichte MK22-Quellcode der OpenGD77-Entwickler.
+- Lizenz: BSD-3-Clause mit Zusatzklausel 4 „Use of this source code or binary releases for commercial purposes is
+  strictly forbidden“, siehe [firmware/opengd77-next/LICENCE.txt](firmware/opengd77-next/LICENCE.txt). Die
+  Copyright-Hinweise bleiben in allen Dateien erhalten. N8-OpenGD77 ist ein nicht kommerzielles Projekt.
+- N8-Änderungen: Makefile für die freie ARM-Toolchain (newlib), DM-1801A-Ziel, Freifunk-Sperre
+  (`functions/freifunk.*`, Haken in `trx.c`, `uiTxScreen.c`, `codeplug.c`), nicht initialisierte RAM-Puffer
+  nach `.bss` statt `.data`, eigener Ersatz für `atof`, Typfehler in `satellite.h`, Piepton-Warteschleife.
+- Codec-Spender ist die offizielle GD-77-Firmware 4.3.6, siehe [docs/CODEC.md](docs/CODEC.md).
+
 ## AMBE-Codec
 
 Der DMR-Sprachcodec ist Teil der offiziellen Radioddity-Firmware und urheberrechtlich geschützt.

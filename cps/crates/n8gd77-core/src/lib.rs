@@ -31,7 +31,7 @@ pub enum Error {
     BadSgl(&'static str),
     #[error("Firmware-Image hat unerwartete Groesse: {0:#x} Bytes")]
     BadImageSize(usize),
-    #[error("Offizielle Firmware passt nicht (erwartet GD-77 Version 3.1.1): {0}")]
+    #[error("Offizielle Firmware passt nicht: {0}")]
     WrongOfficialFirmware(&'static str),
     #[error(
         "Codec-Bereiche im Image sind nicht leer – Image wurde bereits gepatcht oder ist fremd"

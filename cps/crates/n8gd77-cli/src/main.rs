@@ -18,11 +18,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Codec aus der offiziellen GD-77-Firmware 3.1.1 lokal in ein N8-Image einsetzen
+    /// Codec aus der offiziellen GD-77-Firmware lokal in ein N8-Image einsetzen (3.1.1, fuer NEXT 4.3.6)
     Patch {
         /// N8-Image ohne Codec (N8-OpenGD77-<Geraet>-nocodec.bin)
         image: PathBuf,
-        /// Offizielle Firmware GD-77 V3.1.1 (.sgl) vom Hersteller
+        /// Offizielle Firmware GD-77 V3.1.1 bzw. V4.3.6 fuer NEXT (.sgl) vom Hersteller
         #[arg(long)]
         official: PathBuf,
         /// Ausgabe (Roh-Image mit Codec, nur fuer den eigenen Gebrauch)
@@ -84,7 +84,7 @@ fn load_image_with_codec(image: &PathBuf, official: Option<&PathBuf>) -> Result<
         return Ok(img);
     }
     let Some(official) = official else {
-        bail!("Das Image enthaelt keinen Codec. Bitte die offizielle GD-77-Firmware 3.1.1 mit --official angeben.");
+        bail!("Das Image enthaelt keinen Codec. Bitte die offizielle GD-77-Firmware mit --official angeben (3.1.1, fuer NEXT-Images 4.3.6).");
     };
     let off = codec::decrypt_official_firmware(&fs::read(official)?)?;
     Ok(codec::patch_codec(&img, &off)?)

@@ -1,6 +1,7 @@
 # Build-Ausgaben
 /dist/
 /firmware/opengd77/build*/
+/firmware/opengd77-next/build*/
 /firmware/opengd77/linkerdata/*.bin
 *.sgl
 *.o
