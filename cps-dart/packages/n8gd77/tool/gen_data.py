@@ -16,3 +16,15 @@ for f in sorted(root.glob('header*.bin')):
 for f in sorted((root / 'tyt').glob('*.bin')):
     emit('tytKey' + f.stem.capitalize(), f)
 (pathlib.Path(__file__).resolve().parents[1] / 'lib/src/data.g.dart').write_text('\n'.join(out))
+
+# Mitgelieferte Listen (Bandplan, Frequenzlisten, Talkgroups) aus dem Rust-Store,
+# exportiert mit `cargo test -p n8gd77-store --test golden -- --ignored`
+seed = pathlib.Path(__file__).resolve().parent / 'seed'
+s = ['// GENERIERT von tool/gen_data.py – nicht von Hand ändern.', "import 'dart:convert';", '']
+for name, f in [('seedJson', 'seed.json'), ('talkgroupsFreeRadioIdJson', 'talkgroups-freeradioid.json')]:
+    b = base64.b64encode((seed / f).read_bytes()).decode()
+    s.append(f'final String {name} = utf8.decode(base64Decode(')
+    s.extend(f"    '{b[i:i+100]}'" for i in range(0, len(b), 100))
+    s.append('));')
+    s.append('')
+(pathlib.Path(__file__).resolve().parents[1] / 'lib/src/seed.g.dart').write_text('\n'.join(s))

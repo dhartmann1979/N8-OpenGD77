@@ -1,0 +1,106 @@
+{
+  "csv": [
+    [
+      {
+        "callsign": "DM0XY",
+        "city": "Berlin",
+        "color_code": 1,
+        "country": "",
+        "distance_km": null,
+        "lat": 52.520833333333336,
+        "lon": 13.375,
+        "mode": "fm",
+        "network": "",
+        "rx_hz": 438825000,
+        "source": "Eigene",
+        "tone": "77.0",
+        "tx_hz": 431225000
+      }
+    ],
+    [
+      "Zeile 4: Frequenz fehlt"
+    ]
+  ],
+  "locator": [
+    52.520833333333336,
+    13.375
+  ],
+  "n8schicht": [
+    [
+      2653379,
+      "EGGE01",
+      "Daniel"
+    ],
+    [
+      2651508,
+      "Y",
+      "X"
+    ]
+  ],
+  "presets": 244,
+  "radioid": [
+    {
+      "callsign": "RL1HX",
+      "city": "Nieheim",
+      "color_code": 1,
+      "country": "Germany",
+      "distance_km": null,
+      "lat": null,
+      "lon": null,
+      "mode": "dmr",
+      "network": "Brandmeister",
+      "rx_hz": 446193750,
+      "source": "RadioID",
+      "tone": "",
+      "tx_hz": 446193750
+    },
+    {
+      "callsign": "DB0XX",
+      "city": "Berlin",
+      "color_code": 15,
+      "country": "Germany",
+      "distance_km": null,
+      "lat": null,
+      "lon": null,
+      "mode": "dmr",
+      "network": "BM",
+      "rx_hz": 439412500,
+      "source": "RadioID",
+      "tone": "",
+      "tx_hz": 431812500
+    }
+  ],
+  "repeatermap": [
+    {
+      "callsign": "DB0ABC",
+      "city": "Potsdam",
+      "color_code": 1,
+      "country": "Germany",
+      "distance_km": null,
+      "lat": 52.4,
+      "lon": 13.06,
+      "mode": "fm",
+      "network": "",
+      "rx_hz": 145675000,
+      "source": "repeatermap.de",
+      "tone": "67.0",
+      "tx_hz": 145075000
+    },
+    {
+      "callsign": "DB0DMR",
+      "city": "Muenchen",
+      "color_code": 3,
+      "country": "Germany",
+      "distance_km": null,
+      "lat": 48.1,
+      "lon": 11.6,
+      "mode": "dmr",
+      "network": "",
+      "rx_hz": 438400000,
+      "source": "repeatermap.de",
+      "tone": "",
+      "tx_hz": 430800000
+    }
+  ],
+  "talkgroups": 1362
+}

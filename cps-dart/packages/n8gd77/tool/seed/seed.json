@@ -1,0 +1,2593 @@
+{
+  "bands": [
+    {
+      "from_hz": 144000000,
+      "name": "2 m: CW, EME",
+      "note": "Telegrafie",
+      "to_hz": 144150000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 144150000,
+      "name": "2 m: SSB",
+      "note": "SSB-Anruf 144,300 MHz",
+      "to_hz": 144400000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 144400000,
+      "name": "2 m: Baken",
+      "note": "nicht senden",
+      "to_hz": 144490000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 144500000,
+      "name": "2 m: Alle Betriebsarten",
+      "note": "auch Digital",
+      "to_hz": 144794000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 144793750,
+      "name": "2 m: APRS",
+      "note": "APRS 144,800 MHz",
+      "to_hz": 144806250,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 145000000,
+      "name": "2 m: Relais-Eingaben (FM)",
+      "note": "Ablage -600 kHz",
+      "to_hz": 145193750,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 145206250,
+      "name": "2 m: FM-Simplex",
+      "note": "Anruf 145,500 MHz; Digital-Simplex 145,2875 bis 145,3375 MHz",
+      "to_hz": 145593750,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 145593750,
+      "name": "2 m: Relais-Ausgaben (FM)",
+      "note": "Ablage -600 kHz",
+      "to_hz": 145793750,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 145800000,
+      "name": "2 m: Satelliten",
+      "note": "ISS-Downlink 145,800 MHz",
+      "to_hz": 146000000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 149018750,
+      "name": "Freenet",
+      "note": "6 Kanaele, nur FM, max. 0,5 W ERP",
+      "to_hz": 149118750,
+      "tx": "freenet"
+    },
+    {
+      "from_hz": 430000000,
+      "name": "70 cm: Relais-Eingaben (Digital)",
+      "note": "Ablage +7,6 MHz zum Ausgang",
+      "to_hz": 431975000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 432000000,
+      "name": "70 cm: CW, EME",
+      "note": "",
+      "to_hz": 432100000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 432100000,
+      "name": "70 cm: SSB",
+      "note": "SSB-Anruf 432,200 MHz",
+      "to_hz": 432400000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 432400000,
+      "name": "70 cm: Baken",
+      "note": "nicht senden",
+      "to_hz": 432490000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 432500000,
+      "name": "70 cm: Alle Betriebsarten",
+      "note": "",
+      "to_hz": 433000000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 433393750,
+      "name": "70 cm: FM- und Digital-Simplex",
+      "note": "Anruf FM 433,500 MHz, DMR 433,450 MHz",
+      "to_hz": 433606250,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 433050000,
+      "name": "LPD433",
+      "note": "lizenzfrei nur mit 10 mW – das schafft das Geraet nicht, daher nur Empfang",
+      "to_hz": 434790000,
+      "tx": "nein"
+    },
+    {
+      "from_hz": 434593750,
+      "name": "70 cm: Relais-Eingaben (FM)",
+      "note": "Ablage -7,6 MHz",
+      "to_hz": 434981250,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 435000000,
+      "name": "70 cm: Satelliten",
+      "note": "ISS 437,800 MHz",
+      "to_hz": 438000000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 438650000,
+      "name": "70 cm: Relais-Ausgaben (FM, Digital)",
+      "note": "Ablage -7,6 MHz",
+      "to_hz": 439475000,
+      "tx": "afu"
+    },
+    {
+      "from_hz": 446000000,
+      "name": "PMR446",
+      "note": "16 Kanaele, FM und DMR, max. 0,5 W ERP",
+      "to_hz": 446200000,
+      "tx": "pmr446"
+    }
+  ],
+  "presets": [
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 1",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446006250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446006250
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 2",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446018750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446018750
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 3",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446031250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446031250
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 4",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446043750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446043750
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 5",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446056250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446056250
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 6",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446068750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446068750
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 7",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446081250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446081250
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 8",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446093750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446093750
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 9",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446106250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446106250
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 10",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446118750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446118750
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 11",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446131250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446131250
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 12",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446143750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446143750
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 13",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446156250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446156250
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 14",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446168750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446168750
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 15",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446181250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446181250
+    },
+    {
+      "dmr": false,
+      "list": "PMR446 FM",
+      "name": "PMR 16",
+      "note": "lizenzfrei, 0,5 W",
+      "rx_hz": 446193750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446193750
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 1",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446006250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446006250
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 2",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446018750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446018750
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 3",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446031250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446031250
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 4",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446043750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446043750
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 5",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446056250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446056250
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 6",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446068750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446068750
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 7",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446081250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446081250
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 8",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446093750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446093750
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 9",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446106250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446106250
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 10",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446118750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446118750
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 11",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446131250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446131250
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 12",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446143750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446143750
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 13",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446156250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446156250
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 14",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446168750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446168750
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 15",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446181250,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446181250
+    },
+    {
+      "dmr": true,
+      "list": "PMR446 DMR (FreeRadioID)",
+      "name": "dPMR 16",
+      "note": "lizenzfrei, 0,5 W, FreeRadioID-ID verwenden",
+      "rx_hz": 446193750,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 446193750
+    },
+    {
+      "dmr": false,
+      "list": "Freenet",
+      "name": "Freenet 1",
+      "note": "lizenzfrei, nur FM, 0,5 W",
+      "rx_hz": 149025000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 149025000
+    },
+    {
+      "dmr": false,
+      "list": "Freenet",
+      "name": "Freenet 2",
+      "note": "lizenzfrei, nur FM, 0,5 W",
+      "rx_hz": 149037500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 149037500
+    },
+    {
+      "dmr": false,
+      "list": "Freenet",
+      "name": "Freenet 3",
+      "note": "lizenzfrei, nur FM, 0,5 W",
+      "rx_hz": 149050000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 149050000
+    },
+    {
+      "dmr": false,
+      "list": "Freenet",
+      "name": "Freenet 4",
+      "note": "lizenzfrei, nur FM, 0,5 W",
+      "rx_hz": 149087500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 149087500
+    },
+    {
+      "dmr": false,
+      "list": "Freenet",
+      "name": "Freenet 5",
+      "note": "lizenzfrei, nur FM, 0,5 W",
+      "rx_hz": 149100000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 149100000
+    },
+    {
+      "dmr": false,
+      "list": "Freenet",
+      "name": "Freenet 6",
+      "note": "lizenzfrei, nur FM, 0,5 W",
+      "rx_hz": 149112500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 149112500
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S8",
+      "note": "",
+      "rx_hz": 145200000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145200000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S9",
+      "note": "",
+      "rx_hz": 145225000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145225000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S10",
+      "note": "",
+      "rx_hz": 145250000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145250000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S11",
+      "note": "",
+      "rx_hz": 145275000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145275000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S12",
+      "note": "",
+      "rx_hz": 145300000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145300000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S13",
+      "note": "",
+      "rx_hz": 145325000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145325000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S14",
+      "note": "",
+      "rx_hz": 145350000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145350000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S15",
+      "note": "",
+      "rx_hz": 145375000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145375000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S16",
+      "note": "",
+      "rx_hz": 145400000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145400000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S17",
+      "note": "",
+      "rx_hz": 145425000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145425000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S18",
+      "note": "",
+      "rx_hz": 145450000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145450000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S19",
+      "note": "",
+      "rx_hz": 145475000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145475000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S20",
+      "note": "Anruffrequenz",
+      "rx_hz": 145500000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145500000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S21",
+      "note": "",
+      "rx_hz": 145525000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145525000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S22",
+      "note": "",
+      "rx_hz": 145550000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145550000
+    },
+    {
+      "dmr": false,
+      "list": "2 m FM-Simplex",
+      "name": "2m S23",
+      "note": "",
+      "rx_hz": 145575000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145575000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm FM-Simplex",
+      "name": "70cm U272",
+      "note": "",
+      "rx_hz": 433400000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433400000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm FM-Simplex",
+      "name": "70cm U274",
+      "note": "",
+      "rx_hz": 433425000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433425000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm FM-Simplex",
+      "name": "70cm U276",
+      "note": "",
+      "rx_hz": 433450000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433450000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm FM-Simplex",
+      "name": "70cm U278",
+      "note": "",
+      "rx_hz": 433475000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433475000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm FM-Simplex",
+      "name": "70cm U280",
+      "note": "Anruffrequenz",
+      "rx_hz": 433500000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433500000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm FM-Simplex",
+      "name": "70cm U282",
+      "note": "",
+      "rx_hz": 433525000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433525000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm FM-Simplex",
+      "name": "70cm U284",
+      "note": "",
+      "rx_hz": 433550000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433550000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm FM-Simplex",
+      "name": "70cm U286",
+      "note": "",
+      "rx_hz": 433575000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433575000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm FM-Simplex",
+      "name": "70cm U288",
+      "note": "",
+      "rx_hz": 433600000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433600000
+    },
+    {
+      "dmr": true,
+      "list": "DMR-Simplex",
+      "name": "DMR 433.450",
+      "note": "DMR-Anruf",
+      "rx_hz": 433450000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433450000
+    },
+    {
+      "dmr": true,
+      "list": "DMR-Simplex",
+      "name": "DMR 433.475",
+      "note": "",
+      "rx_hz": 433475000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433475000
+    },
+    {
+      "dmr": true,
+      "list": "DMR-Simplex",
+      "name": "DMR 433.6125",
+      "note": "",
+      "rx_hz": 433612500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433612500
+    },
+    {
+      "dmr": true,
+      "list": "DMR-Simplex",
+      "name": "DMR 433.625",
+      "note": "",
+      "rx_hz": 433625000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433625000
+    },
+    {
+      "dmr": true,
+      "list": "DMR-Simplex",
+      "name": "DMR 433.6375",
+      "note": "",
+      "rx_hz": 433637500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 433637500
+    },
+    {
+      "dmr": true,
+      "list": "DMR-Simplex",
+      "name": "DMR 145.2875",
+      "note": "",
+      "rx_hz": 145287500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145287500
+    },
+    {
+      "dmr": true,
+      "list": "DMR-Simplex",
+      "name": "DMR 145.3125",
+      "note": "",
+      "rx_hz": 145312500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145312500
+    },
+    {
+      "dmr": true,
+      "list": "DMR-Simplex",
+      "name": "DMR 145.3375",
+      "note": "",
+      "rx_hz": 145337500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145337500
+    },
+    {
+      "dmr": false,
+      "list": "Satellit und APRS",
+      "name": "APRS",
+      "note": "nur Empfang, Daten",
+      "rx_hz": 144800000,
+      "rx_only": true,
+      "tone": "",
+      "tx_hz": 144800000
+    },
+    {
+      "dmr": false,
+      "list": "Satellit und APRS",
+      "name": "ISS Sprache",
+      "note": "ISS-Downlink",
+      "rx_hz": 145800000,
+      "rx_only": true,
+      "tone": "",
+      "tx_hz": 145800000
+    },
+    {
+      "dmr": false,
+      "list": "Satellit und APRS",
+      "name": "ISS Relais",
+      "note": "Uplink mit 67,0 Hz",
+      "rx_hz": 437800000,
+      "rx_only": false,
+      "tone": "67.0",
+      "tx_hz": 145990000
+    },
+    {
+      "dmr": false,
+      "list": "Satellit und APRS",
+      "name": "SO-50",
+      "note": "Uplink 67,0 Hz; Doppler beachten",
+      "rx_hz": 436795000,
+      "rx_only": false,
+      "tone": "67.0",
+      "tx_hz": 145850000
+    },
+    {
+      "dmr": false,
+      "list": "Satellit und APRS",
+      "name": "AO-91",
+      "note": "Uplink 67,0 Hz; nur bei Sonnenlicht",
+      "rx_hz": 145960000,
+      "rx_only": false,
+      "tone": "67.0",
+      "tx_hz": 435250000
+    },
+    {
+      "dmr": false,
+      "list": "Satellit und APRS",
+      "name": "PO-101",
+      "note": "Uplink 141,3 Hz; nach Plan aktiv",
+      "rx_hz": 145900000,
+      "rx_only": false,
+      "tone": "141.3",
+      "tx_hz": 437500000
+    },
+    {
+      "dmr": false,
+      "list": "Satellit und APRS",
+      "name": "ISS APRS",
+      "note": "Daten, nur Empfang",
+      "rx_hz": 145825000,
+      "rx_only": true,
+      "tone": "",
+      "tx_hz": 145825000
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.6",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145600000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145000000
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.6125",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145612500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145012500
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.625",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145625000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145025000
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.6375",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145637500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145037500
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.65",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145650000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145050000
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.6625",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145662500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145062500
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.675",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145675000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145075000
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.6875",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145687500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145087500
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.7",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145700000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145100000
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.7125",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145712500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145112500
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.725",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145725000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145125000
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.7375",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145737500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145137500
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.75",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145750000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145150000
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.7625",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145762500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145162500
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.775",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145775000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145175000
+    },
+    {
+      "dmr": false,
+      "list": "2 m Relais-Raster (FM)",
+      "name": "R2m 145.7875",
+      "note": "Ablage -600 kHz; Ton des Relais eintragen",
+      "rx_hz": 145787500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 145187500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.65",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438650000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431050000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.65",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438650000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431050000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.6625",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438662500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431062500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.6625",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438662500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431062500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.675",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438675000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431075000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.675",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438675000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431075000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.6875",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438687500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431087500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.6875",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438687500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431087500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.7",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438700000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431100000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.7",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438700000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431100000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.7125",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438712500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431112500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.7125",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438712500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431112500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.725",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438725000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431125000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.725",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438725000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431125000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.7375",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438737500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431137500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.7375",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438737500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431137500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.75",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438750000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431150000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.75",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438750000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431150000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.7625",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438762500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431162500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.7625",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438762500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431162500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.775",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438775000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431175000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.775",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438775000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431175000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.7875",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438787500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431187500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.7875",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438787500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431187500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.8",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438800000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431200000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.8",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438800000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431200000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.8125",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438812500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431212500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.8125",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438812500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431212500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.825",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438825000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431225000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.825",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438825000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431225000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.8375",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438837500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431237500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.8375",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438837500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431237500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.85",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438850000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431250000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.85",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438850000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431250000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.8625",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438862500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431262500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.8625",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438862500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431262500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.875",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438875000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431275000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.875",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438875000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431275000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.8875",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438887500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431287500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.8875",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438887500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431287500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.9",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438900000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431300000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.9",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438900000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431300000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.9125",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438912500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431312500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.9125",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438912500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431312500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.925",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438925000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431325000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.925",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438925000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431325000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.9375",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438937500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431337500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.9375",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438937500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431337500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.95",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438950000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431350000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.95",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438950000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431350000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.9625",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438962500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431362500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.9625",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438962500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431362500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.975",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438975000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431375000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.975",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438975000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431375000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 438.9875",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 438987500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431387500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 438.9875",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 438987500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431387500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439000000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431400000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439000000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431400000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.0125",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439012500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431412500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.0125",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439012500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431412500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.025",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439025000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431425000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.025",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439025000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431425000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.0375",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439037500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431437500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.0375",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439037500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431437500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.05",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439050000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431450000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.05",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439050000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431450000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.0625",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439062500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431462500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.0625",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439062500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431462500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.075",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439075000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431475000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.075",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439075000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431475000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.0875",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439087500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431487500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.0875",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439087500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431487500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.1",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439100000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431500000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.1",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439100000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431500000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.1125",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439112500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431512500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.1125",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439112500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431512500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.125",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439125000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431525000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.125",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439125000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431525000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.1375",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439137500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431537500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.1375",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439137500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431537500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.15",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439150000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431550000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.15",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439150000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431550000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.1625",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439162500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431562500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.1625",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439162500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431562500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.175",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439175000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431575000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.175",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439175000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431575000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.1875",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439187500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431587500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.1875",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439187500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431587500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.2",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439200000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431600000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.2",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439200000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431600000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.2125",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439212500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431612500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.2125",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439212500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431612500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.225",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439225000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431625000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.225",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439225000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431625000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.2375",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439237500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431637500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.2375",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439237500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431637500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.25",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439250000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431650000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.25",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439250000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431650000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.2625",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439262500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431662500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.2625",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439262500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431662500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.275",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439275000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431675000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.275",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439275000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431675000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.2875",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439287500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431687500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.2875",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439287500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431687500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.3",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439300000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431700000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.3",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439300000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431700000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.3125",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439312500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431712500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.3125",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439312500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431712500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.325",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439325000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431725000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.325",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439325000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431725000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.3375",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439337500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431737500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.3375",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439337500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431737500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.35",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439350000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431750000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.35",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439350000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431750000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.3625",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439362500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431762500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.3625",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439362500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431762500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.375",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439375000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431775000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.375",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439375000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431775000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.3875",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439387500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431787500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.3875",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439387500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431787500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.4",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439400000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431800000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.4",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439400000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431800000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.4125",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439412500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431812500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.4125",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439412500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431812500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.425",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439425000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431825000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.425",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439425000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431825000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.4375",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439437500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431837500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.4375",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439437500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431837500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.45",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439450000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431850000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.45",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439450000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431850000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.4625",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439462500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431862500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.4625",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439462500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431862500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.475",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439475000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431875000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.475",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439475000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431875000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.4875",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439487500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431887500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.4875",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439487500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431887500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.5",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439500000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431900000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.5",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439500000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431900000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.5125",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439512500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431912500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.5125",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439512500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431912500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.525",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439525000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431925000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.525",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439525000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431925000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.5375",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439537500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431937500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.5375",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439537500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431937500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.55",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439550000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431950000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.55",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439550000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431950000
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.5625",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439562500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431962500
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.5625",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439562500,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431962500
+    },
+    {
+      "dmr": false,
+      "list": "70 cm Relais-Raster (FM)",
+      "name": "R70 439.575",
+      "note": "Ablage -7,6 MHz; Ton des Relais eintragen",
+      "rx_hz": 439575000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431975000
+    },
+    {
+      "dmr": true,
+      "list": "70 cm Relais-Raster (DMR)",
+      "name": "D70 439.575",
+      "note": "Ablage -7,6 MHz; CC und Zeitschlitz des Relais eintragen",
+      "rx_hz": 439575000,
+      "rx_only": false,
+      "tone": "",
+      "tx_hz": 431975000
+    }
+  ]
+}

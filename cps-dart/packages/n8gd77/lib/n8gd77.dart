@@ -14,6 +14,8 @@ export 'src/exchange.dart';
 export 'src/freifunk.dart' hide band, channel;
 export 'src/model.dart';
 export 'src/plug.dart';
+export 'src/net.dart';
 export 'src/sgl.dart';
+export 'src/store.dart';
 export 'src/transport.dart';
 export 'src/tyt.dart';
