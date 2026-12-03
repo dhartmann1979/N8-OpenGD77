@@ -17,13 +17,24 @@ fn export_seed() {
         .collect();
     let presets: Vec<_> = seed::presets()
         .iter()
-        .map(|p| serde_json::json!({"list": p.list, "name": p.name, "rx_hz": p.rx_hz, "tx_hz": p.tx_hz,
-            "dmr": p.dmr, "tone": p.tone, "rx_only": p.rx_only, "note": p.note}))
+        .map(|p| {
+            serde_json::json!({"list": p.list, "name": p.name, "rx_hz": p.rx_hz, "tx_hz": p.tx_hz,
+            "dmr": p.dmr, "tone": p.tone, "rx_only": p.rx_only, "note": p.note})
+        })
         .collect();
     let dir = pkg().join("tool/seed");
     fs::create_dir_all(&dir).unwrap();
-    fs::write(dir.join("seed.json"), serde_json::to_string_pretty(&serde_json::json!({"bands": bands, "presets": presets})).unwrap()).unwrap();
-    fs::write(dir.join("talkgroups-freeradioid.json"), seed::TALKGROUPS_FREERADIOID).unwrap();
+    fs::write(
+        dir.join("seed.json"),
+        serde_json::to_string_pretty(&serde_json::json!({"bands": bands, "presets": presets}))
+            .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        dir.join("talkgroups-freeradioid.json"),
+        seed::TALKGROUPS_FREERADIOID,
+    )
+    .unwrap();
 
     // Vergleich: Parser fuer Relais und Talkgroups
     let s = Store::open_in_memory().unwrap();
@@ -46,5 +57,9 @@ fn export_seed() {
                {"name":"X","callsign":"Y","id":"2651508"},{"callsign":"bad","radio_id":0}]}"#).unwrap()
             .iter().map(|d| (d.id, d.callsign.clone(), d.name.clone())).collect::<Vec<_>>(),
     });
-    fs::write(pkg().join("test/golden/store.json"), serde_json::to_string_pretty(&g).unwrap()).unwrap();
+    fs::write(
+        pkg().join("test/golden/store.json"),
+        serde_json::to_string_pretty(&g).unwrap(),
+    )
+    .unwrap();
 }

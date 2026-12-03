@@ -5,7 +5,8 @@ use n8gd77_core::{dmrid, exchange, model::Radio, plug::*, sgl, tyt};
 use std::{fs, path::PathBuf};
 
 fn out() -> PathBuf {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../cps-dart/packages/n8gd77/test/golden");
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../cps-dart/packages/n8gd77/test/golden");
     fs::create_dir_all(&p).unwrap();
     p
 }
@@ -13,11 +14,27 @@ fn out() -> PathBuf {
 fn sample() -> Codeplug {
     let mut channels = vec![];
     for (i, (n, name, rx, tx, mode, power, tone)) in [
-        (1u16, "DB0ABC Berlin", 439_412_500u32, 431_812_500u32, Mode::Dmr, 9u8, ""),
+        (
+            1u16,
+            "DB0ABC Berlin",
+            439_412_500u32,
+            431_812_500u32,
+            Mode::Dmr,
+            9u8,
+            "",
+        ),
         (2, "2m S20", 145_500_000, 145_500_000, Mode::Fm, 9, "88.5"),
         (3, "PMR 8", 446_093_750, 446_093_750, Mode::Fm, 9, "D023I"),
         (4, "Freenet DMR", 149_025_000, 149_025_000, Mode::Dmr, 2, ""),
-        (130, "Flash Bank 1", 433_500_000, 433_500_000, Mode::Fm, 0, "67.0"),
+        (
+            130,
+            "Flash Bank 1",
+            433_500_000,
+            433_500_000,
+            Mode::Fm,
+            0,
+            "67.0",
+        ),
         (1024, "Letzter", 438_650_000, 431_050_000, Mode::Fm, 5, ""),
     ]
     .into_iter()
@@ -31,7 +48,11 @@ fn sample() -> Codeplug {
             mode,
             power,
             tx_tone: tone.into(),
-            rx_tone: if i == 1 { "D754N".into() } else { String::new() },
+            rx_tone: if i == 1 {
+                "D754N".into()
+            } else {
+                String::new()
+            },
             color_code: (i % 16) as u8,
             timeslot: if i % 2 == 0 { 2 } else { 1 },
             contact: if mode == Mode::Dmr { 1 } else { 0 },
@@ -49,14 +70,36 @@ fn sample() -> Codeplug {
         dmr_id: 2621234,
         channels,
         zones: vec![
-            Zone { name: "Relais".into(), channels: vec![1, 130] },
-            Zone { name: "Freifunk".into(), channels: vec![3, 4] },
+            Zone {
+                name: "Relais".into(),
+                channels: vec![1, 130],
+            },
+            Zone {
+                name: "Freifunk".into(),
+                channels: vec![3, 4],
+            },
         ],
         contacts: vec![
-            Contact { number: 1, name: "Deutschland".into(), id: 262, call_type: CallType::Group, timeslot: 0 },
-            Contact { number: 7, name: "DL1ABC".into(), id: 2621234, call_type: CallType::Private, timeslot: 2 },
+            Contact {
+                number: 1,
+                name: "Deutschland".into(),
+                id: 262,
+                call_type: CallType::Group,
+                timeslot: 0,
+            },
+            Contact {
+                number: 7,
+                name: "DL1ABC".into(),
+                id: 2621234,
+                call_type: CallType::Private,
+                timeslot: 2,
+            },
         ],
-        rx_groups: vec![RxGroup { number: 1, name: "DL".into(), contacts: vec![1] }],
+        rx_groups: vec![RxGroup {
+            number: 1,
+            name: "DL".into(),
+            contacts: vec![1],
+        }],
     }
 }
 
@@ -65,7 +108,11 @@ fn sample() -> Codeplug {
 fn write_golden() {
     let o = out();
     let cp = sample();
-    fs::write(o.join("codeplug.json"), serde_json::to_string_pretty(&cp).unwrap()).unwrap();
+    fs::write(
+        o.join("codeplug.json"),
+        serde_json::to_string_pretty(&cp).unwrap(),
+    )
+    .unwrap();
     for ff in [false, true] {
         let mut img = blank();
         cp.apply(&mut img, ff).unwrap();
@@ -74,7 +121,11 @@ fn write_golden() {
     let image: Vec<u8> = (0..0x1234u32).map(|i| (i * 13 + 7) as u8).collect();
     fs::write(o.join("image.bin"), &image).unwrap();
     for r in Radio::ALL {
-        fs::write(o.join(format!("sgl_{:?}.sgl", r)), sgl::build_sgl_file(r, &image)).unwrap();
+        fs::write(
+            o.join(format!("sgl_{:?}.sgl", r)),
+            sgl::build_sgl_file(r, &image),
+        )
+        .unwrap();
     }
     let mut plain: Vec<u8> = (0..0x5432u32).map(|i| (i % 251) as u8).collect();
     plain[0..4].copy_from_slice(&0x2002_0000u32.to_le_bytes());
