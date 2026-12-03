@@ -1,10 +1,6 @@
 name: CPS
 
 on:
-  push:
-    branches: [main]
-    tags: ["cps-v*"]
-    paths: ["cps/**", ".github/workflows/cps.yml"]
   pull_request:
     paths: ["cps/**", ".github/workflows/cps.yml"]
   workflow_dispatch:

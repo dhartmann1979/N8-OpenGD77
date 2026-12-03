@@ -1,18 +1,39 @@
-name: Release
+name: Build und Release
 
+# Jeder Push auf main baut alles; ist die Version in VERSION neu, wird automatisch ein Release veroeffentlicht.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Tag (z. B. v0.1.0)"
-        required: true
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  version:
+    name: Version pruefen
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      new: ${{ steps.v.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(tr -d ' \n' < VERSION)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh api "repos/${{ github.repository }}/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"; echo "$tag existiert schon – kein neues Release" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"; echo "Neues Release $tag" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   firmware:
     uses: ./.github/workflows/firmware.yml
   openrtx:
@@ -22,7 +43,8 @@ jobs:
 
   release:
     name: GitHub-Release
-    needs: [firmware, openrtx, cps]
+    needs: [version, firmware, openrtx, cps]
+    if: needs.version.outputs.new == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -44,13 +66,14 @@ jobs:
           cd upload && for f in *\ *; do [ -e "$f" ] && mv "$f" "${f// /_}"; done; sha256sum * > SHA256SUMS; ls -la
       - name: Release-Notizen
         run: |
-          tag="${{ inputs.tag || github.ref_name }}"
+          tag="${{ needs.version.outputs.tag }}"
           awk -v t="## $tag" '$0==t{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "Release $tag" > notes.md
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.tag || github.ref_name }}
-          name: N8-OpenGD77 ${{ inputs.tag || github.ref_name }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: N8-OpenGD77 ${{ needs.version.outputs.tag }}
           body_path: notes.md
           files: upload/*
           fail_on_unmatched_files: true

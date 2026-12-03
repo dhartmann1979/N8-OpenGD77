@@ -1,9 +1,6 @@
 name: OpenRTX
 
 on:
-  push:
-    branches: [main]
-    paths: ["firmware/openrtx", "firmware/build-openrtx.sh", ".github/workflows/openrtx.yml"]
   pull_request:
     paths: ["firmware/openrtx", "firmware/build-openrtx.sh", ".github/workflows/openrtx.yml"]
   workflow_dispatch:

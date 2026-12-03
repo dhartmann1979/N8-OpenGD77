@@ -54,3 +54,8 @@ Hersteller-Firmware eingesetzt, siehe [docs/CODEC.md](docs/CODEC.md).
 
 GPLv2, siehe [LICENSE](LICENSE). Upstream versieht die Firmware zusätzlich mit dem Hinweis
 „nur für Amateurfunk und Bildungszwecke, keine kommerzielle Nutzung“. Details in [UPSTREAM.md](UPSTREAM.md).
+
+## Releases
+
+Jeder Push auf `main` baut Firmware und CPS. Steht in `VERSION` eine neue Versionsnummer, veröffentlicht
+die CI automatisch ein GitHub-Release mit allen Dateien; die Notizen kommen aus `CHANGELOG.md`.
