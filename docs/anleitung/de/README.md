@@ -12,6 +12,7 @@ die Ziffern im Text gehören dazu.
 [7 DMR-IDs und Listen](#7-dmr-ids-und-listen) · [8 Freifunk-Modus](#8-freifunk-modus) · [9 Codeplug schreiben](#9-codeplug-schreiben) ·
 [10 Bootloader-Modus](#10-bootloader-modus) · [11 Firmware flashen](#11-firmware-flashen) · [12 Kommandozeile](#12-kommandozeile-n8gd77) ·
 [13 TYT- und DM-1701-Geräte (OpenRTX)](#13-tyt--und-dm-1701-geräte-openrtx) · [14 N8-DMR-RTX](#14-n8-dmr-rtx-eigene-n8-firmware-vorschau) ·
+[15 Neuer CPS in Dart (Vorschau)](#15-neuer-cps-in-dart-vorschau) ·
 [Fehlerbehebung](#fehlerbehebung)
 
 ---
@@ -340,6 +341,54 @@ APRS-Gateway) kommt zusammen mit DMR-Senden. Den Codeplug des RT3S bearbeitet ma
 Codeplug-Editor im CPS folgt mit dem kompakten Codeplug.
 
 Mehr Technik, Speicherbedarf und den Fahrplan bis DMR gibt es in [firmware/N8-DMR-RTX.md](../../../firmware/N8-DMR-RTX.md).
+
+## 15. Neuer CPS in Dart (Vorschau)
+
+![N8 CPS](../../media/n8-cps-banner.webp)
+
+Ab v0.7.0 gibt es den CPS zusätzlich als neue App in Dart/Flutter – gleiche Funktionen, gleiche Datenbank, aber
+schneller und auch für **Android**. Der bisherige CPS bleibt erhalten, bis der neue an allen Geräten getestet ist.
+
+| System | Datei | Start |
+|---|---|---|
+| Windows x64 | `N8-CPS-Dart-windows-x64.zip` | entpacken, `n8_cps.exe` starten (libusb liegt bei) |
+| macOS | `N8-CPS-Dart-macos.dmg` | in *Programme* ziehen, beim ersten Start **Rechtsklick → Öffnen** |
+| Linux x64 | `N8-CPS-Dart-linux-x64.tar.gz` | entpacken, `N8-OpenGD77-CPS/n8_cps` starten; udev-Regel aus dem Ordner nach `/etc/udev/rules.d/` |
+| Android 7+ | `N8-CPS-Dart-android.apk` | installieren, Funkgerät per **USB-OTG-Kabel** anstecken, Zugriff erlauben |
+
+![Startseite des neuen CPS](bilder/dart-home.webp)
+
+Die **Startseite** ist dieselbe wie oben beschrieben: vier Schritte, Meine Frequenzen, Talkgroups und DMR-IDs.
+Oben rechts zeigen Chips, ob ein Funkgerät (CPS) oder ein Bootloader gefunden wurde; **Experte** blendet die weiteren
+Seiten ein.
+
+![Kanäle](bilder/dart-channels.webp)
+
+**Kanäle:** sortieren, filtern, mehrere markieren und gemeinsam ändern, neu nummerieren, CSV und qdmr austauschen.
+Ein Klick auf einen Kanal öffnet den Editor mit Bandwahl. Er zeigt sofort, ob die Frequenz ein Freifunk-Kanal ist und
+ob dort gesendet werden darf; außerhalb eines Sendebands verlangt er „nur Empfang“.
+
+![Listen und IDs](bilder/dart-lists.webp)
+
+**Listen & IDs:** holt DMR-IDs, Talkgroups und Relais von FreeRadioID.net und der N8schicht (optional RadioID.net und
+repeatermap.de) und schreibt die IDs ins Gerät. Eigene Relaislisten lassen sich importieren und wieder löschen.
+
+![Zonen](bilder/dart-zones.webp) ![Kontakte](bilder/dart-contacts.webp)
+
+![Gerät](bilder/dart-device.webp)
+
+**Gerät:** Codeplug lesen (mit automatischer Sicherung), schreiben, als Datei laden oder speichern. Nach einmal Lesen
+überträgt **Schreiben** nur noch die geänderten Bereiche – deutlich schneller als ein komplettes Schreiben.
+
+![Firmware](bilder/dart-firmware.webp)
+
+**Firmware:** MK22-Geräte (GD-77, DM-1801, RD-5R) im Bootloader per HID, STM32-Geräte (MD-UV380/390, RT3S, DM-1701,
+MD-9600) per USB-DFU. Unter Windows braucht das DFU-Flashen den WinUSB-Treiber: einmal mit
+[Zadig](https://zadig.akeo.ie/) für `STM32 BOOTLOADER` (0483:df11) installieren.
+
+> [!NOTE]
+> **Bluetooth-Flashen gibt es nicht:** keines der unterstützten Funkgeräte hat Bluetooth im Bootloader. Flashen und
+> Codeplug gehen immer über das USB-Programmierkabel (am Handy über ein OTG-Adapterkabel).
 
 ## Fehlerbehebung
 

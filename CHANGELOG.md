@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.7.0
+
+### Neuer N8-CPS in Dart/Flutter (Vorschau)
+- **Flasher und Kanal-Editor komplett neu in reinem Dart** – eine App für **Windows, macOS, Linux und Android**
+  (Android per USB-OTG-Kabel). Alles aus dem bisherigen CPS ist dabei: die einfache Startseite mit Meine Frequenzen,
+  Talkgroups und DMR-IDs, Kanäle mit Sammelbearbeitung, Zonen, Kontakte, RX-Gruppen, Listen von FreeRadioID.net und
+  der N8schicht, eigene Relaislisten, Freifunk-Modus, CSV/qdmr-Austausch, Firmware flashen (MK22 und STM32).
+- **Schneller über USB:** Beim Schreiben überträgt der CPS nur noch EEPROM-Blöcke und Flash-Sektoren, die sich
+  gegenüber dem zuletzt gelesenen Stand geändert haben – eine kleine Änderung am Kanal ist in Sekunden im Gerät.
+  STM32-Flashen spart die doppelte Zustandsabfrage je Block. Gerätezugriff, Listen-Download und DMR-ID-Aufbau laufen im
+  Hintergrund, die Oberfläche bleibt flüssig.
+- **N8-Iconset und Banner-Logo:** 33 eigene Symbole, neues App-Symbol und Banner, Glas-Design wie Portal und Hotspot.
+- **Kanal-Editor** mit Bandwahl und Live-Hinweisen: Freifunk-Kanalname, Sendeband, „nur Empfang“, wenn außerhalb.
+  Der Freifunk-Modus lässt beim Senden nie mehr Leistung oder Frequenz zu als erlaubt, empfangen geht überall.
+- Bluetooth-Flashen gibt es nicht: GD-77, DM-1801, RD-5R und die TYT-Geräte haben kein Bluetooth im Bootloader.
+- Datenbank und Codeplug-Format sind bitgleich zum bisherigen CPS (automatische Tests gegen den Rust-Kern).
+- Dateien: `N8-CPS-Dart-windows-x64.zip`, `N8-CPS-Dart-macos.dmg`, `N8-CPS-Dart-linux-x64.tar.gz`,
+  `N8-CPS-Dart-android.apk`. Der bisherige CPS bleibt parallel in den Releases, bis der neue an allen Geräten getestet ist.
+
 ## v0.6.2
 
 ### N8-DMR-RTX 0.4: Hauptmenü mit Symbolen

@@ -42,10 +42,12 @@ jobs:
     uses: ./.github/workflows/n8-dmr-rtx.yml
   cps:
     uses: ./.github/workflows/cps.yml
+  cps-dart:
+    uses: ./.github/workflows/cps-dart.yml
 
   release:
     name: GitHub-Release
-    needs: [version, firmware, openrtx, n8-dmr-rtx, cps]
+    needs: [version, firmware, openrtx, n8-dmr-rtx, cps, cps-dart]
     if: needs.version.outputs.new == 'true'
     runs-on: ubuntu-24.04
     steps:
@@ -57,7 +59,7 @@ jobs:
         run: |
           mkdir -p upload
           find artifacts -type f \( -name '*-nocodec.bin' -o -name 'N8-OpenRTX-*.wrapped.bin' -o -name 'N8-DMR-RTX-*.bin' -o -name 'n8-opengd77-cps*.deb' -o -name 'n8-opengd77-cps*.rpm' \
-            -o -name 'n8-opengd77-cps*.pkg.tar.zst' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' -o -name '99-n8-opengd77.rules' \) -exec cp {} upload/ \;
+            -o -name 'n8-opengd77-cps*.pkg.tar.zst' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' -o -name '99-n8-opengd77.rules' -o -name 'N8-CPS-Dart-*' \) -exec cp {} upload/ \;
           # CLI je Plattform eindeutig benennen
           for d in artifacts/N8-OpenGD77-CPS-*; do
             t=${d##*/N8-OpenGD77-CPS-}

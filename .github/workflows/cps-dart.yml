@@ -1,0 +1,111 @@
+name: CPS (Dart)
+
+# Neues CPS in Dart/Flutter: Kern-Tests (bitgleich zum Rust-Kern) und Builds für Windows, macOS, Linux und Android.
+on:
+  pull_request:
+    paths: ["cps-dart/**", ".github/workflows/cps-dart.yml"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+
+jobs:
+  test:
+    name: Tests und Analyse
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      - name: Systempakete
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev libudev-dev
+      - name: Kern (n8gd77)
+        working-directory: cps-dart/packages/n8gd77
+        run: dart pub get && dart analyze --fatal-infos && dart test
+      - name: App analysieren und testen
+        working-directory: cps-dart/app
+        run: flutter pub get && flutter analyze && flutter test
+
+  build:
+    name: ${{ matrix.name }}
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x64, os: ubuntu-22.04, kind: linux }
+          - { name: Windows x64, os: windows-latest, kind: windows }
+          - { name: macOS, os: macos-15, kind: macos }
+          - { name: Android, os: ubuntu-24.04, kind: android }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.kind == 'android'
+        with: { distribution: temurin, java-version: "17" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      - name: Systempakete (Linux)
+        if: matrix.kind == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config libudev-dev libusb-1.0-0-dev
+      - name: libusb (macOS)
+        if: matrix.kind == 'macos'
+        run: brew install libusb
+      - name: Abhängigkeiten
+        working-directory: cps-dart/app
+        run: flutter pub get
+
+      - name: Linux bauen
+        if: matrix.kind == 'linux'
+        working-directory: cps-dart/app
+        run: |
+          flutter build linux --release
+          mkdir -p ../../dist
+          cp -r build/linux/x64/release/bundle N8-OpenGD77-CPS
+          cp ../../udev/99-n8-opengd77.rules N8-OpenGD77-CPS/ 2>/dev/null || true
+          tar czf ../../dist/N8-CPS-Dart-linux-x64.tar.gz N8-OpenGD77-CPS
+
+      - name: Windows bauen
+        if: matrix.kind == 'windows'
+        working-directory: cps-dart/app
+        shell: pwsh
+        run: |
+          flutter build windows --release
+          # libusb für STM32-DFU mitliefern
+          Invoke-WebRequest -Uri https://github.com/libusb/libusb/releases/download/v1.0.27/libusb-1.0.27.7z -OutFile libusb.7z
+          7z x libusb.7z -olibusb | Out-Null
+          Copy-Item libusb/VS2022/MS64/dll/libusb-1.0.dll build/windows/x64/runner/Release/
+          New-Item -ItemType Directory -Force -Path ../../dist | Out-Null
+          Copy-Item -Recurse build/windows/x64/runner/Release N8-OpenGD77-CPS
+          Compress-Archive -Path N8-OpenGD77-CPS -DestinationPath ../../dist/N8-CPS-Dart-windows-x64.zip
+
+      - name: macOS bauen
+        if: matrix.kind == 'macos'
+        working-directory: cps-dart/app
+        run: |
+          flutter build macos --release
+          app="build/macos/Build/Products/Release/N8 OpenGD77 CPS.app"
+          mkdir -p "$app/Contents/Frameworks"
+          cp "$(brew --prefix libusb)/lib/libusb-1.0.0.dylib" "$app/Contents/Frameworks/libusb-1.0.dylib"
+          codesign --force --deep -s - "$app"
+          mkdir -p ../../dist dmg
+          cp -R "$app" dmg/
+          ln -s /Applications dmg/Programme
+          hdiutil create -volname "N8 OpenGD77 CPS" -srcfolder dmg -ov -format UDZO ../../dist/N8-CPS-Dart-macos.dmg
+
+      - name: Android bauen
+        if: matrix.kind == 'android'
+        working-directory: cps-dart/app
+        run: |
+          flutter build apk --release
+          mkdir -p ../../dist
+          cp build/app/outputs/flutter-apk/app-release.apk ../../dist/N8-CPS-Dart-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: N8-CPS-Dart-${{ matrix.kind }}
+          path: dist/*

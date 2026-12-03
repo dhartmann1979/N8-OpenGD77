@@ -1,5 +1,7 @@
 # N8-OpenGD77
 
+![N8 OpenGD77 CPS](docs/media/n8-cps-banner.webp)
+
 OpenGD77-Firmware und ein plattformübergreifender CPS im N8-Design – ein Projekt von **Die N8schicht**.
 
 > [!WARNING]
@@ -16,6 +18,9 @@ OpenGD77-Firmware und ein plattformübergreifender CPS im N8-Design – ein Proj
 | GD-77, GD-77S, DM-1801, DM-1801A, RD-5R | **N8-OpenGD77-NEXT** – OpenGD77 Stand 2023 (experimentell) | baut in CI |
 | TYT MD-UV380/390, MD-9600, MD-380/390, Baofeng DM-1701 | OpenRTX v0.4.5 (FM + M17, **kein DMR**) | baut in CI |
 | GD-77, DM-1801, **Retevis RT3S** (MD-UV380/390) | **N8-DMR-RTX** – eigene N8-Firmware (GPL-3.0, ohne OpenGD77-Code), Vorschau mit FM, RT3S mit GPS und N8-Farbdesign | baut in CI |
+
+**Neu in v0.7.0: der N8-CPS in Dart** für Windows, macOS, Linux und Android – Flasher und Kanal-Editor neu,
+schnelleres Schreiben (nur geänderte Bereiche), eigenes Iconset. Siehe [Anleitung, Abschnitt 15](docs/anleitung/de/README.md#15-neuer-cps-in-dart-vorschau).
 
 **Neu: N8-DMR-RTX.** Die eigene N8-Firmware auf OpenRTX-Basis kommt ohne OpenGD77-Code und ohne Hersteller-Codec aus
 und bekommt den freien N8-Vocoder für DMR. Version 0.1 bringt Startgrafik im N8-Design, deutsche Menüs, ein flüssiges
