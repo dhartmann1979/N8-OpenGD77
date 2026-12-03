@@ -10,6 +10,14 @@
 #include <inttypes.h>
 #include "core/utils.h"
 #include "ui/ui_default.h"
+#include "n8/theme.h"
+
+// N8: Auswahlbalken in Akzentfarbe (Farbdisplay) bzw. Weiss (S/W)
+#ifdef N8_COLOR_DISPLAY
+#define N8_SEL_COLOR n8_accent
+#else
+#define N8_SEL_COLOR color_white
+#endif
 #include "interfaces/nvmem.h"
 #include "interfaces/cps_io.h"
 #include "interfaces/platform.h"
@@ -163,10 +171,10 @@ void _ui_drawMenuList(uint8_t selected, int (*getCurrentEntry)(char *buf, uint8_
             text_color = color_white;
             if(item + scroll == selected)
             {
-                text_color = color_black;
+                text_color = n8_onAccent;
                 // Draw rectangle under selected item, compensating for text height
                 point_t rect_pos = {0, pos.y - layout.menu_h + 3};
-                gfx_drawRect(rect_pos, CONFIG_SCREEN_WIDTH, layout.menu_h, color_white, true);
+                gfx_drawRect(rect_pos, CONFIG_SCREEN_WIDTH, layout.menu_h, N8_SEL_COLOR, true);
                 announceMenuItemIfNeeded(entry_buf, NULL, false);
             }
             gfx_print(pos, layout.menu_font, TEXT_ALIGN_LEFT, text_color, "%s",
@@ -203,7 +211,7 @@ void _ui_drawMenuListValue(ui_state_t* ui_state, uint8_t selected,
             {
                 // Draw rectangle under selected item, compensating for text height
                 // If we are in edit mode, draw a hollow rectangle
-                text_color = color_black;
+                text_color = n8_onAccent;
                 bool full_rect = true;
                 if(ui_state->edit_mode)
                 {
@@ -211,7 +219,7 @@ void _ui_drawMenuListValue(ui_state_t* ui_state, uint8_t selected,
                     full_rect = false;
                 }
                 point_t rect_pos = {0, pos.y - layout.menu_h + 3};
-                gfx_drawRect(rect_pos, CONFIG_SCREEN_WIDTH, layout.menu_h, color_white, full_rect);
+                gfx_drawRect(rect_pos, CONFIG_SCREEN_WIDTH, layout.menu_h, N8_SEL_COLOR, full_rect);
                 bool editModeChanged = priorEditMode != ui_state->edit_mode;
                 priorEditMode = ui_state->edit_mode;
                 // force the menu item to be spoken  when the edit mode changes.

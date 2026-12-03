@@ -45,15 +45,21 @@ void n8_splashScreen(bool animate)
 {
     const int16_t ox = (CONFIG_SCREEN_WIDTH - N8_LOGO_W) / 2;
     #if CONFIG_SCREEN_HEIGHT > 64
-    const int16_t oy = (CONFIG_SCREEN_HEIGHT / 2) - N8_LOGO_H;
+    const int16_t oy     = 24;
+    const int16_t textY  = oy + N8_LOGO_H + 14;
+    const int16_t barY   = textY + 6;
     #else
-    const int16_t oy = 2;
-    #endif
+    const int16_t oy     = 2;
     const int16_t textY  = oy + N8_LOGO_H + 8;
     const int16_t barY   = textY + 2;
+    #endif
     const int16_t barX   = 14;
     const int16_t barW   = CONFIG_SCREEN_WIDTH - 2 * barX;
+    #if CONFIG_SCREEN_HEIGHT > 64
+    const point_t callPos = { 0, CONFIG_SCREEN_HEIGHT - 8 };
+    #else
     const point_t callPos = { 0, CONFIG_SCREEN_HEIGHT - 2 };
+    #endif
 
     if (animate)
     {
@@ -80,7 +86,11 @@ void n8_splashScreen(bool animate)
         gfx_clearScreen();
         drawLogo(ox, oy, N8_LOGO_W);
         point_t tp = { 0, textY };
+        #if CONFIG_SCREEN_HEIGHT > 64
+        gfx_print(tp, FONT_SIZE_8PT, TEXT_ALIGN_CENTER, n8_white, "DMR-RTX");
+        #else
         gfx_print(tp, FONT_SIZE_6PT, TEXT_ALIGN_CENTER, n8_white, "DMR-RTX");
+        #endif
 
         uint16_t w = (steps == 0) ? barW : (uint16_t)((barW * s) / steps);
         // Segmente wie beim S-Meter: 3 px Balken, 1 px Luecke

@@ -33,6 +33,7 @@ jobs:
         include:
           - { target: gd77,   name: GD77 }
           - { target: dm1801, name: DM1801 }
+          - { target: mduv3x0, name: RT3S-MD-UV380 }
     steps:
       - uses: actions/checkout@v4
       - name: Git-Verzeichnis freigeben

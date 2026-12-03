@@ -5,7 +5,7 @@
 # meson), z. B. im Container ghcr.io/openrtx/openrtx-devcontainer.
 #
 # Aufruf:
-#   firmware/build-n8-dmr-rtx.sh [gd77|dm1801|all]   Firmware bauen
+#   firmware/build-n8-dmr-rtx.sh [gd77|dm1801|mduv3x0|all]   Firmware bauen
 #   firmware/build-n8-dmr-rtx.sh test                 Host-Tests (gcc)
 #   firmware/build-n8-dmr-rtx.sh emulator             Linux-Emulator 128x64 (SDL2, codec2)
 #   firmware/build-n8-dmr-rtx.sh check                Herkunftspruefung (kein OpenGD77-Code)
@@ -16,7 +16,7 @@ SRC="$ROOT/firmware/n8-dmr-rtx"
 DIST="$ROOT/dist/firmware"
 VERSION="$(tr -d ' \n' < "$SRC/N8-VERSION")"
 TARGETS=("$@")
-[[ ${#TARGETS[@]} -eq 0 || "${TARGETS[0]}" == "all" ]] && TARGETS=(gd77 dm1801)
+[[ ${#TARGETS[@]} -eq 0 || "${TARGETS[0]}" == "all" ]] && TARGETS=(gd77 dm1801 mduv3x0)
 
 # radio_tool wird nur zum Flashen per Meson gebraucht, nicht zum Bauen
 stub_radio_tool() {
@@ -65,11 +65,13 @@ for t in "${TARGETS[@]}"; do
   case "$t" in
     gd77)   name="GD77" ;;
     dm1801) name="DM1801" ;;
+    # Retevis RT3S = TYT MD-UV380/390 (STM32F405, Farbdisplay, GPS)
+    mduv3x0) name="RT3S-MD-UV380" ;;
     *) echo "Unbekanntes Ziel: $t" >&2; exit 2 ;;
   esac
   echo "==> N8-DMR-RTX $VERSION fuer $name"
   # Nur das Roh-Image: Verschluesseln und Flashen uebernimmt der N8-CPS
-  # (n8gd77 flash bzw. n8gd77 sgl fuer den Hersteller-Updater)
+  # (MK22: n8gd77 flash / n8gd77 sgl, STM32: n8gd77 flash-stm per USB-DFU ab 0x0800C000)
   meson compile -C build_cm4 "openrtx_${t}_bin"
   cp "build_cm4/openrtx_${t}_bin" "$DIST/N8-DMR-RTX-$name.bin"
   cp "build_cm4/openrtx_${t}"     "$DIST/N8-DMR-RTX-$name.elf"

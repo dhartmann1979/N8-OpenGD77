@@ -10,6 +10,14 @@
 #include <stdio.h>
 #include <stdint.h>
 #include "ui/ui_default.h"
+#include "n8/theme.h"
+
+// N8: Betriebsart in Akzentfarbe auf Farbdisplays
+#ifdef N8_COLOR_DISPLAY
+#define N8_MODE_COLOR n8_accent
+#else
+#define N8_MODE_COLOR color_white
+#endif
 #include <string.h>
 #include "ui/ui_strings.h"
 #include "core/utils.h"
@@ -19,9 +27,10 @@
 void _ui_drawMainBackground()
 {
     // Print top bar line of hline_h pixel height
-    gfx_drawHLine(layout.top_h, layout.hline_h, color_grey);
+    // N8: Trennlinien in Akzentfarbe (Farbdisplay) bzw. grau
+    gfx_drawHLine(layout.top_h, layout.hline_h, n8_line);
     // Print bottom bar line of 1 pixel height
-    gfx_drawHLine(CONFIG_SCREEN_HEIGHT - layout.bottom_h - 1, layout.hline_h, color_grey);
+    gfx_drawHLine(CONFIG_SCREEN_HEIGHT - layout.bottom_h - 1, layout.hline_h, n8_line);
 }
 
 void _ui_drawMainTop(ui_state_t * ui_state)
@@ -117,20 +126,20 @@ void _ui_drawModeInfo(ui_state_t* ui_state)
             {
                 uint16_t tone = ctcss_tone[last_state.channel.fm.txTone];
                 gfx_print(layout.line2_pos, layout.line2_font, TEXT_ALIGN_CENTER,
-                          color_white, "%s %d.%d %s", bw_str, (tone / 10),
+                          N8_MODE_COLOR, "%s %d.%d %s", bw_str, (tone / 10),
                           (tone % 10), _ui_getToneEnabledString(tone_tx_enable, tone_rx_enable, true));
             }
             else
             {
                 gfx_print(layout.line2_pos, layout.line2_font, TEXT_ALIGN_CENTER,
-                          color_white, "%s", bw_str );
+                          N8_MODE_COLOR, "%s", bw_str );
             }
             break;
 
         case OPMODE_DMR:
             // Print talkgroup
             gfx_print(layout.line2_pos, layout.line2_font, TEXT_ALIGN_CENTER,
-                    color_white, "DMR TG%s", "");
+                    N8_MODE_COLOR, "DMR TG%s", "");
             break;
 
         #ifdef CONFIG_M17

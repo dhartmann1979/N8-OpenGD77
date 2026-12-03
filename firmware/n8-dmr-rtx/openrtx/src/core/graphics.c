@@ -20,6 +20,7 @@
 #include <math.h>
 #include "core/utils.h"
 #include "n8/smeter.h"
+#include "n8/theme.h"
 
 #include "qrcode.h"
 
@@ -179,8 +180,27 @@ void gfx_clearRows(uint8_t startRow, uint8_t endRow)
 
 void gfx_clearScreen()
 {
+#ifdef CONFIG_PIX_FMT_RGB565
+    // N8: Nachthimmel-Verlauf (#0d1a33 oben -> #05080f unten) mit Glas-Leiste
+    for (int16_t y = 0; y < CONFIG_SCREEN_HEIGHT; y++)
+    {
+        uint16_t k = (uint16_t)((y * 255) / (CONFIG_SCREEN_HEIGHT - 1));
+        color_t c = { (uint8_t)(0x0d - ((0x0d - 0x05) * k) / 255),
+                      (uint8_t)(0x1a - ((0x1a - 0x08) * k) / 255),
+                      (uint8_t)(0x33 - ((0x33 - 0x0f) * k) / 255), 255 };
+        if (y < N8_TOPBAR_H)
+        {
+            // Glas: etwas heller, nach unten auslaufend
+            c.r += 0x0c; c.g += 0x12; c.b += 0x1a;
+        }
+        rgb565_t px = _true2highColor(c);
+        for (int16_t x = 0; x < CONFIG_SCREEN_WIDTH; x++)
+            framebuffer[x + y * CONFIG_SCREEN_WIDTH] = px;
+    }
+#else
     // Set the whole framebuffer to 0x00 = make the screen black
     memset(framebuffer, 0x00, FB_SIZE * sizeof(PIXEL_T));
+#endif
 }
 
 void gfx_fillScreen(color_t color)
@@ -1008,9 +1028,18 @@ void gfx_drawGPScompass(point_t start, uint16_t radius, float deg, bool active)
     point_t circle_pos = start;
     circle_pos.x += radius + 1;
     circle_pos.y += radius + 3;
+#ifdef N8_COLOR_DISPLAY
+    // N8: Kompass in Akzentfarbe, Nord-Marke als Akzent-Kaestchen
+    gfx_drawCircle(circle_pos, radius, n8_line);
+    point_t n_box = { (uint8_t)(start.x + radius - 5), start.y };
+    gfx_drawRect(n_box, 13, 13, n8_accent, true);
+    (void) black;
+    (void) white;
+#else
     gfx_drawCircle(circle_pos, radius, white);
     point_t n_box = { (uint8_t)(start.x + radius - 5), start.y };
     gfx_drawRect(n_box, 13, 13, black, true);
+#endif
     float needle_radius = radius - 4;
     if (active) {
         // Needle
@@ -1036,7 +1065,11 @@ void gfx_drawGPScompass(point_t start, uint16_t radius, float deg, bool active)
     }
     // North indicator
     point_t n_pos = { (uint8_t)(start.x + radius - 3), (uint8_t)(start.y + 7) };
+#ifdef N8_COLOR_DISPLAY
+    gfx_print(n_pos, FONT_SIZE_6PT, TEXT_ALIGN_LEFT, n8_onAccent, "N");
+#else
     gfx_print(n_pos, FONT_SIZE_6PT, TEXT_ALIGN_LEFT, white, "N");
+#endif
 }
 
 void gfx_plotData(point_t start, uint16_t width, uint16_t height,

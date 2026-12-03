@@ -593,7 +593,7 @@ $('btn-pick-fw').addEventListener('click', () => run(async () => {
   state.fwFile = f; setFile('fw-file', f);
   const n = f.split(/[\\/]/).pop();
   const r = /GD77s/i.test(n) ? 'GD77S' : /GD77/i.test(n) ? 'GD77' : /DM1801/i.test(n) ? 'DM1801' : /RD5R/i.test(n) ? 'RD5R'
-    : /DM-?1701/i.test(n) ? 'stm:DM1701' : /MD-?UV3[89]0/i.test(n) ? 'stm:MDUV380' : /MD-?9600/i.test(n) ? 'stm:MD9600'
+    : /DM-?1701/i.test(n) ? 'stm:DM1701' : /RT-?3S|MD-?UV3[89]0/i.test(n) ? 'stm:MDUV380' : /MD-?9600/i.test(n) ? 'stm:MD9600'
     : /MD-?3[89]0/i.test(n) ? 'stm:MD380' : null;
   if (r) { $('radio').value = r; radioChanged(); }
   // Die eigene N8-Firmware bringt den freien N8-Vocoder mit und braucht keinen Hersteller-Codec
