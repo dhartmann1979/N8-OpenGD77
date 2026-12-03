@@ -240,9 +240,9 @@ Mehr in [firmware/OPENRTX.md](../../../firmware/OPENRTX.md).
 
 ![N8-DMR-RTX: Start und S-Meter](../../screenshots/n8-dmr-rtx-demo.gif)
 
-**N8-DMR-RTX** ist die neue, eigene Firmware für GD-77 und DM-1801. Sie basiert auf OpenRTX, enthält keinen
+**N8-DMR-RTX** ist die neue, eigene Firmware für GD-77, DM-1801 und Retevis RT3S. Sie basiert auf OpenRTX, enthält keinen
 OpenGD77-Code und braucht **keinen Hersteller-Codec**. Für DMR bekommt sie später den freien N8-Vocoder.
-Die Vorschau 0.1 kann **nur FM**. Wer DMR braucht, bleibt vorerst bei N8-OpenGD77.
+Die Vorschau 0.2 kann **nur FM** (auf dem RT3S plus GPS). Wer DMR braucht, bleibt vorerst bei N8-OpenGD77.
 
 **Flashen:** wie in [11](#11-firmware-flashen), nur ohne offizielle Firmware. `N8-DMR-RTX-GD77.bin` bzw.
 `N8-DMR-RTX-DM1801.bin` aus dem Release wählen, der CPS zeigt bei *② GD-77 .sgl* „nicht nötig“ an, dann
@@ -255,6 +255,28 @@ Die Vorschau 0.1 kann **nur FM**. Wer DMR braucht, bleibt vorerst bei N8-OpenGD7
 | ![Menü](../../screenshots/n8-dmr-rtx-menue.png) | **Menü:** mit der grünen Menütaste öffnen, mit ▲/▼ wählen, mit der Menütaste bestätigen, mit der roten Taste zurück. Alles auf Deutsch. |
 | ![Freifunk](../../screenshots/n8-dmr-rtx-freifunk.png) | **Freifunk:** *Einstellungen › Funk › Freifunk*, mit ◄/► umschalten. **AN** = nur auf PMR446- und Freenet-Kanälen senden. Die Kanal-, Bandbreiten- und 500-mW-Grenzen in diesen Bändern gelten immer. |
 | ![Info](../../screenshots/n8-dmr-rtx-info.png) | **Info:** zeigt die Version (z. B. *N8 0.1.0-…*), Akkuspannung und den Empfangspegel in dBm. |
+
+### Retevis RT3S (MD-UV380) im N8-Farbdesign
+
+![RT3S im N8-Farbdesign](../../screenshots/n8-dmr-rtx-rt3s-demo.gif)
+
+Ab 0.2 läuft N8-DMR-RTX auch auf dem **Retevis RT3S** (baugleich TYT MD-UV380/390) mit Farbdisplay und GPS.
+
+**Flashen:** RT3S ausschalten, **PTT und die Taste darüber** halten und einschalten (LED blinkt). Im CPS das Gerät
+*TYT MD-UV380/390 / Retevis RT3S* wählen, `N8-DMR-RTX-RT3S-MD-UV380.bin` öffnen und flashen. Der CPS erkennt die
+Datei am Namen und verschlüsselt sie passend. Kommandozeile: `n8gd77 flash-stm N8-DMR-RTX-RT3S-MD-UV380.bin -r RT3S`.
+
+| | |
+|---|---|
+| ![Start RT3S](../../screenshots/n8-dmr-rtx-rt3s-start.png) | **Startgrafik in Farbe:** N8-Logo in N8-Blau auf Nachtblau-Verlauf, darunter der Ladebalken. |
+| ![S-Meter RT3S](../../screenshots/n8-dmr-rtx-rt3s-smeter.png) | **Hauptbild:** Glas-Kopfzeile mit Uhr und Akku, Betriebsart in N8-Blau, stufenloses S-Meter mit Spitzenwert. |
+| ![Menü RT3S](../../screenshots/n8-dmr-rtx-rt3s-menue.png) | **Menü:** Auswahlbalken in N8-Blau, sonst wie beim GD-77. |
+| ![GPS RT3S](../../screenshots/n8-dmr-rtx-rt3s-gps.png) | **GPS:** *Menü › GPS* zeigt Position, Höhe, Geschwindigkeit, Satelliten und den Kompass. Ein- und ausschalten unter *Einstellungen › GPS*. |
+| ![Freifunk RT3S](../../screenshots/n8-dmr-rtx-rt3s-freifunk.png) | **Freifunk:** gleiche Sperre wie beim GD-77. |
+
+**DMR-APRS** (Position inband im Sprachdurchgang und als Datenpaket an eine TG oder einen Privatruf, z. B. ein
+APRS-Gateway) kommt zusammen mit DMR-Senden. Den Codeplug des RT3S bearbeitet man vorerst am Gerät, der
+Codeplug-Editor im CPS folgt mit dem kompakten Codeplug.
 
 Mehr Technik, Speicherbedarf und den Fahrplan bis DMR gibt es in [firmware/N8-DMR-RTX.md](../../../firmware/N8-DMR-RTX.md).
 
@@ -270,6 +292,7 @@ Mehr Technik, Speicherbedarf und den Fahrplan bis DMR gibt es in [firmware/N8-DM
 | *Codec-Bereiche im Image sind nicht leer* | Die gewählte Datei ist keine `-nocodec.bin` aus dem Release, sondern schon gepatcht – dann ohne offizielle Firmware flashen. |
 | *Geräte meldet Fehler bei Befehl 'W'* | Codeplug-Datei passt nicht oder das Gerät hat keine OpenGD77-Firmware. Erst lesen, dann die gelesene Datei schreiben. |
 | *Kanal sendet nicht* (Anzeige „Nur RX“) | Freifunk-Regeln: Kanal liegt außerhalb der erlaubten Freifunk-Kanäle oder der Freifunk-Modus ist an, siehe [8](#8-freifunk-modus). |
+| N8-DMR-RTX RT3S: *kein GPS-Fix* | *Einstellungen › GPS* einschalten, freie Sicht zum Himmel, der erste Fix dauert einige Minuten. |
 | N8-DMR-RTX: *kein DMR* | Die Vorschau kann nur FM. DMR mit dem N8-Vocoder kommt in einer der nächsten Versionen. |
 | *Listen aktualisieren: Fehler* | Internetverbindung prüfen; die übrigen Listen werden trotzdem geladen. |
 | macOS: „App ist beschädigt“ | Im Terminal `xattr -cr "/Applications/N8 OpenGD77 CPS.app"` und erneut starten. |

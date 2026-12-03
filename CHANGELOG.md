@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.4.2
+
+### N8-DMR-RTX 0.2: Retevis RT3S im N8-Farbdesign
+- **Retevis RT3S / TYT MD-UV380/390** als neues Gerät für N8-DMR-RTX: `N8-DMR-RTX-RT3S-MD-UV380.bin`, mit **GPS**
+  (Position, Höhe, Geschwindigkeit, Satelliten, Kompass, Uhrzeit aus GPS). Vorschau mit FM, DMR folgt.
+- **N8-Farbdesign** für Farbdisplays: Nachtblau-Verlauf, Glas-Kopfzeile, N8-Blau für Auswahlbalken, Betriebsart,
+  Trennlinien und Kompass, Startgrafik in Farbe.
+- **Fahrplan:** DMR-APRS kommt mit DMR-Senden, inband im Sprachdurchgang (Embedded-LC) und als Datenpaket an eine
+  Talkgroup oder einen Privatruf (z. B. APRS-Gateway).
+
+### N8-CPS
+- Erkennt `N8-DMR-RTX-RT3S-*.bin` und wählt automatisch *TYT MD-UV380/390 / Retevis RT3S* zum Flashen per USB-DFU.
+- Handbuch: RT3S flashen, Screenshots im Farbdesign, GPS-Fehlerbehebung.
+
 ## v0.4.1
 
 ### N8-CPS: STM32-Geräte flashen

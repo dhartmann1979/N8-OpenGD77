@@ -1,23 +1,37 @@
 # N8-DMR-RTX – die eigene N8-Firmware
 
-N8-DMR-RTX ist eine neue Firmware für die MK22-Funkgeräte (GD-77, DM-1801 und später GD-77S, DM-1801A, RD-5R),
-gebaut auf [OpenRTX](https://github.com/OpenRTX/OpenRTX) und komplett unter **GPL-3.0**. Sie enthält **keinen
+N8-DMR-RTX ist eine neue Firmware für die MK22-Funkgeräte (GD-77, DM-1801 und später GD-77S, DM-1801A, RD-5R)
+und den **Retevis RT3S** (baugleich TYT MD-UV380/390, mit GPS), gebaut auf [OpenRTX](https://github.com/OpenRTX/OpenRTX) und komplett unter **GPL-3.0**. Sie enthält **keinen
 OpenGD77-Code**. Dadurch kann sie den freien **N8-Vocoder** (GPL-3.0) als DMR-Sprachcodec mitbringen und ohne
 Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
 
 > [!WARNING]
-> **Vorschau.** Version 0.1 kann FM, aber **noch kein DMR**. DMR mit dem N8-Vocoder folgt in den nächsten Etappen.
+> **Vorschau.** Version 0.2 kann FM (und GPS auf dem RT3S), aber **noch kein DMR**. DMR mit dem N8-Vocoder folgt in den nächsten Etappen.
 > Bisher nur im Emulator getestet, noch nicht auf echter Hardware.
 
-![Start und S-Meter](../docs/screenshots/n8-dmr-rtx-demo.gif)
+| GD-77 / DM-1801 (128x64) | Retevis RT3S (160x128, Farbe) |
+|---|---|
+| ![Start und S-Meter](../docs/screenshots/n8-dmr-rtx-demo.gif) | ![RT3S im N8-Farbdesign](../docs/screenshots/n8-dmr-rtx-rt3s-demo.gif) |
 
-## Was schon drin ist (0.1)
+## Geräte
+
+| Gerät | Datei | Flashen | Stand |
+|---|---|---|---|
+| Radioddity GD-77 | `N8-DMR-RTX-GD77.bin` | N8-CPS, SGL-Bootloader | Vorschau |
+| Baofeng DM-1801 / DM-860 | `N8-DMR-RTX-DM1801.bin` | N8-CPS, SGL-Bootloader | Vorschau |
+| **Retevis RT3S**, TYT MD-UV380/390 | `N8-DMR-RTX-RT3S-MD-UV380.bin` | N8-CPS, USB-DFU | Vorschau, mit GPS |
+
+## Was schon drin ist (0.2)
 
 - **N8-Design:** animierte Startgrafik (Mondsichel und N8, Abtastkante, Balken), N8-Akzentfarbe auf Farbdisplays,
   „N8 DMR-RTX“ im Über-Menü.
 - **Deutsche Bedienung:** alle Menüs und Meldungen auf Deutsch. Sprachansagen funktionieren weiter.
 - **Flüssiges S-Meter:** ca. 30 Bilder pro Sekunde, stufenlose Skala statt ganzer S-Stufen, gedämpft wie ein
   Zeigerinstrument (schnell rauf, weich runter) und mit Spitzenwert-Marke, die kurz stehen bleibt.
+- **N8-Farbdesign (RT3S):** dunkler Nachtblau-Verlauf als Hintergrund, Glas-Kopfzeile, N8-Blau als Akzent für
+  Auswahlbalken, Betriebsart und Trennlinien, Kompass im N8-Stil auf der GPS-Seite, Startgrafik in Farbe.
+- **GPS (RT3S):** Position, Höhe, Geschwindigkeit, Satelliten und Kompass auf der GPS-Seite, Uhrzeit aus GPS.
+  GPS lässt sich unter *Einstellungen › GPS* ein- und ausschalten.
 - **Freifunk-Sperre:** Empfangen geht überall. Auf PMR446 (16 Kanäle, FM und DMR) und Freenet (6 Kanäle, nur FM)
   wird nur auf den zugelassenen Kanälen, nur mit 12,5 kHz und höchstens 500 mW gesendet. Unter
   *Einstellungen › Funk › Freifunk* lässt sich der Freifunk-Modus einschalten: dann wird außerhalb dieser Kanäle gar
@@ -27,12 +41,24 @@ Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
 
 | Etappe | Inhalt | Stand |
 |---|---|---|
-| 1 | Fundament: OpenRTX-Basis, N8-Design, deutsche Menüs, S-Meter, Freifunk, CI | **fertig (0.1)** |
+| 1 | Fundament: OpenRTX-Basis, N8-Design, deutsche Menüs, S-Meter, Freifunk, CI | **fertig (0.1)**, RT3S und Farbdesign in 0.2 |
 | 2 | Weitere Geräte: DM-1801A, RD-5R, GD-77S (ohne Display, mit Sprachansagen) | geplant |
 | 3 | DMR-Empfang: HR-C6000 im DMR-Modus, Zeitschlitze, Color Code, Rufzeichenanzeige, N8-Vocoder-Decoder | geplant |
-| 4 | DMR-Senden: N8-Vocoder-Encoder, TG- und Privatrufe, Freifunk-Sperre für DMR | geplant |
+| 4 | DMR-Senden: N8-Vocoder-Encoder, TG- und Privatrufe, Freifunk-Sperre für DMR, **DMR-APRS** (siehe unten) | geplant |
 | 5 | Kompakter Codeplug (weniger TG-/Kontaktplätze) und volle CPS-Unterstützung | geplant |
-| 6 | STM32-Geräte (MD-UV380/390, MD-9600, DM-1701) mit demselben DMR | geplant |
+| 6 | DMR auf STM32-Geräten (RT3S/MD-UV380/390, MD-9600, DM-1701) mit demselben DMR-Stapel | geplant (RT3S mit FM und GPS schon in 0.2) |
+
+### DMR-APRS (RT3S und alle Geräte mit GPS)
+
+Die GPS-Position wird auf zwei Wegen gesendet, beides einstellbar pro Kanal:
+
+- **Inband:** während eines Sprachdurchgangs steckt die Position im Embedded-LC (GPS-Info nach ETSI TS 102 361-2).
+  Gegenstellen und Netze, die das auswerten, sehen den Standort, ohne dass ein extra Datenpaket gesendet wird.
+- **An TG oder Privatruf:** nach dem Durchgang oder im festen Takt wird die Position als Datenpaket an eine
+  einstellbare Talkgroup oder eine private ID gesendet (z. B. ein APRS-Gateway wie BrandMeister 262999). Taktzeit,
+  Ziel und Symbol stellt man im Codeplug ein.
+
+Die Freifunk-Sperre gilt auch für APRS-Pakete: kein Senden außerhalb der erlaubten Kanäle und Leistung.
 
 Der DMR-Teil wird nach der öffentlichen ETSI-Norm TS 102 361 und den Datenblättern der Chips neu geschrieben.
 
@@ -58,7 +84,8 @@ firmware/build-n8-dmr-rtx.sh check      # Herkunftsprüfung: keine OpenGD77-Kenn
 firmware/build-n8-dmr-rtx.sh emulator   # Linux-Emulator 128x64 (SDL2, libcodec2)
 ```
 
-Ergebnis: `dist/firmware/N8-DMR-RTX-GD77.bin` und `N8-DMR-RTX-DM1801.bin`.
+Ergebnis: `dist/firmware/N8-DMR-RTX-GD77.bin`, `N8-DMR-RTX-DM1801.bin` und `N8-DMR-RTX-RT3S-MD-UV380.bin`.
+`build-n8-dmr-rtx.sh emulator` baut zusätzlich den Farb-Emulator 160x128 wie beim RT3S.
 
 ## Flashen
 
@@ -69,6 +96,11 @@ flashen. Eine offizielle Firmware als Codec-Spender ist **nicht nötig**. Auf de
 n8gd77 flash N8-DMR-RTX-GD77.bin -r GD77
 n8gd77 sgl N8-DMR-RTX-GD77.bin -r GD77 -o N8-DMR-RTX-GD77.sgl   # für den Hersteller-Updater
 ```
+
+**RT3S / MD-UV380:** Gerät mit gedrückter PTT- und oberer Seitentaste einschalten (LED blinkt, DFU-Modus), im CPS
+`N8-DMR-RTX-RT3S-MD-UV380.bin` wählen und flashen. Der CPS verschlüsselt das Image passend zum Modell, der
+Bootloader bleibt unangetastet. Kommandozeile: `n8gd77 flash-stm N8-DMR-RTX-RT3S-MD-UV380.bin -r RT3S`.
+Den Codeplug bearbeitet man auf dem RT3S vorerst am Gerät, der Codeplug-Editor im CPS folgt mit Etappe 5.
 
 Zurück zu OpenGD77 oder zur Hersteller-Firmware geht jederzeit über den Bootloader. Der OpenGD77-Codeplug wird von
 N8-DMR-RTX gelesen, aber noch nicht vollständig genutzt.

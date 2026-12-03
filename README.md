@@ -15,13 +15,14 @@ OpenGD77-Firmware und ein plattformübergreifender CPS im N8-Design – ein Proj
 | Baofeng RD-5R / DM-5R Tier 2 | OpenGD77 (MK22) | baut in CI |
 | GD-77, GD-77S, DM-1801, DM-1801A, RD-5R | **N8-OpenGD77-NEXT** – OpenGD77 Stand 2023 (experimentell) | baut in CI |
 | TYT MD-UV380/390, MD-9600, MD-380/390, Baofeng DM-1701 | OpenRTX v0.4.5 (FM + M17, **kein DMR**) | baut in CI |
-| GD-77, DM-1801 | **N8-DMR-RTX** – eigene N8-Firmware (GPL-3.0, ohne OpenGD77-Code), Vorschau mit FM | baut in CI |
+| GD-77, DM-1801, **Retevis RT3S** (MD-UV380/390) | **N8-DMR-RTX** – eigene N8-Firmware (GPL-3.0, ohne OpenGD77-Code), Vorschau mit FM, RT3S mit GPS und N8-Farbdesign | baut in CI |
 
 **Neu: N8-DMR-RTX.** Die eigene N8-Firmware auf OpenRTX-Basis kommt ohne OpenGD77-Code und ohne Hersteller-Codec aus
 und bekommt den freien N8-Vocoder für DMR. Version 0.1 bringt Startgrafik im N8-Design, deutsche Menüs, ein flüssiges
-S-Meter und die Freifunk-Sperre, DMR folgt. Details: [firmware/N8-DMR-RTX.md](firmware/N8-DMR-RTX.md).
+S-Meter und die Freifunk-Sperre. Ab 0.2 auch für den **Retevis RT3S** mit GPS und N8-Farbdesign. DMR und DMR-APRS
+folgen. Details: [firmware/N8-DMR-RTX.md](firmware/N8-DMR-RTX.md).
 
-![N8-DMR-RTX](docs/screenshots/n8-dmr-rtx-demo.gif)
+![N8-DMR-RTX](docs/screenshots/n8-dmr-rtx-demo.gif) ![N8-DMR-RTX auf dem RT3S](docs/screenshots/n8-dmr-rtx-rt3s-demo.gif)
 
 Der öffentlich verfügbare OpenGD77-Quellcode deckt nur die MK22-Geräte ab. Die STM32-Varianten
 von OpenGD77 wurden nie als Quellcode veröffentlicht (siehe [UPSTREAM.md](UPSTREAM.md)), deshalb
