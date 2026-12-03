@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" role="img" aria-label="N8 OpenGD77 CPS">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1230"/><stop offset="0.55" stop-color="#0b1224"/><stop offset="1" stop-color="#1c0f45"/>
+    </linearGradient>
+    <radialGradient id="b1" cx="0.08" cy="-0.1" r="0.75"><stop offset="0" stop-color="#0a84ff" stop-opacity="0.45"/><stop offset="1" stop-color="#0a84ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b2" cx="1" cy="0" r="0.7"><stop offset="0" stop-color="#bf5af2" stop-opacity="0.38"/><stop offset="1" stop-color="#bf5af2" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b3" cx="0.55" cy="1.15" r="0.7"><stop offset="0" stop-color="#30d158" stop-opacity="0.25"/><stop offset="1" stop-color="#30d158" stop-opacity="0"/></radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9bd8ff"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffd60a"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ac8fa" stop-opacity="0"/><stop offset="0.3" stop-color="#5ac8fa" stop-opacity="0.55"/><stop offset="1" stop-color="#bf5af2" stop-opacity="0"/></linearGradient>
+    <clipPath id="card"><rect width="1600" height="420" rx="48"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1600" height="420" fill="url(#bg)"/>
+    <rect width="1600" height="420" fill="url(#b1)"/><rect width="1600" height="420" fill="url(#b2)"/><rect width="1600" height="420" fill="url(#b3)"/>
+    <g fill="#fff"><circle cx="560" cy="60" r="2.4" opacity=".8"/><circle cx="1180" cy="90" r="2" opacity=".6"/><circle cx="1440" cy="330" r="2.2" opacity=".5"/>
+      <circle cx="900" cy="370" r="1.6" opacity=".5"/><circle cx="1320" cy="48" r="1.6" opacity=".7"/>
+      <path d="M1500 120 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" opacity=".85"/></g>
+    <path d="M0 360 C 300 330, 520 395, 820 360 S 1340 320, 1600 352" fill="none" stroke="url(#line)" stroke-width="3"/>
+    <path d="M0 388 C 320 360, 560 420, 860 388 S 1360 350, 1600 380" fill="none" stroke="url(#line)" stroke-width="2" opacity=".6"/>
+    <rect x="1" y="1" width="1598" height="418" rx="47" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"/>
+  </g>
+  <svg x="60" y="50" width="320" height="320" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="lsky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14204a"/>
+      <stop offset="0.55" stop-color="#0c1230"/>
+      <stop offset="1" stop-color="#251055"/>
+    </linearGradient>
+    <radialGradient id="lglow" cx="0.3" cy="0.28" r="0.6">
+      <stop offset="0" stop-color="#ffd60a" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffd60a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lmoon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3b0"/>
+      <stop offset="0.5" stop-color="#ffd60a"/>
+      <stop offset="1" stop-color="#ff9f0a"/>
+    </linearGradient>
+    <linearGradient id="lwave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5ac8fa"/>
+      <stop offset="1" stop-color="#0a84ff"/>
+    </linearGradient>
+    <linearGradient id="ltxt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c9dcff"/>
+    </linearGradient>
+    <mask id="lcrescent">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="186" cy="118" r="70" fill="#000"/>
+    </mask>
+    <clipPath id="lbadge"><rect x="16" y="16" width="480" height="480" rx="112"/></clipPath>
+  </defs>
+
+  <!-- night-sky badge -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#lsky)"/>
+  <g clip-path="url(#lbadge)">
+    <circle cx="150" cy="150" r="260" fill="url(#lglow)"/>
+    <!-- stars -->
+    <g fill="#ffffff">
+      <circle cx="300" cy="78" r="3.2" opacity="0.9"/>
+      <circle cx="300" cy="200" r="2.4" opacity="0.7"/>
+      <circle cx="80" cy="270" r="2.2" opacity="0.6"/>
+      <circle cx="250" cy="150" r="1.8" opacity="0.6"/>
+      <circle cx="440" cy="300" r="2" opacity="0.5"/>
+      <path d="M262 54 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" opacity="0.95"/>
+    </g>
+    <!-- horizon -->
+    <path d="M16 452 Q256 412 496 452 L496 496 L16 496z" fill="#070a1c" opacity="0.6"/>
+  </g>
+
+  <!-- crescent moon -->
+  <circle cx="142" cy="146" r="78" fill="url(#lmoon)" mask="url(#lcrescent)"/>
+
+  <!-- antenna mast with radio waves -->
+  <g transform="translate(404 150)">
+    <g fill="none" stroke="url(#lwave)" stroke-width="11" stroke-linecap="round">
+      <path d="M-30 -30 A42 42 0 0 0 -30 30" opacity="1"/>
+      <path d="M30 -30 A42 42 0 0 1 30 30" opacity="1"/>
+      <path d="M-52 -52 A74 74 0 0 0 -52 52" opacity="0.65"/>
+      <path d="M52 -52 A74 74 0 0 1 52 52" opacity="0.65"/>
+    </g>
+    <circle r="12" fill="#5ac8fa"/>
+    <path d="M0 10 L-18 70 M0 10 L18 70 M-11 44 L11 44" stroke="#9fb7e8" stroke-width="7" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- handheld DMR radio -->
+  <g transform="translate(376 262)">
+    <rect x="44" y="-30" width="9" height="36" rx="4" fill="#9fb7e8"/>
+    <rect x="8" y="0" width="76" height="118" rx="16" fill="#1b2a55" stroke="#5ac8fa" stroke-width="5"/>
+    <rect x="20" y="14" width="52" height="30" rx="6" fill="#5ac8fa" opacity="0.9"/>
+    <g fill="#9fb7e8"><circle cx="28" cy="62" r="5"/><circle cx="46" cy="62" r="5"/><circle cx="64" cy="62" r="5"/>
+    <circle cx="28" cy="80" r="5"/><circle cx="46" cy="80" r="5"/><circle cx="64" cy="80" r="5"/>
+    <circle cx="28" cy="98" r="5"/><circle cx="46" cy="98" r="5"/><circle cx="64" cy="98" r="5"/></g>
+  </g>
+
+  <!-- N8 -->
+  <text x="228" y="392" text-anchor="middle"
+        font-family="'SF Pro Display','Inter','Segoe UI','Helvetica Neue',Arial,sans-serif"
+        font-weight="900" font-size="210" letter-spacing="-8" fill="url(#ltxt)">N<tspan fill="url(#lmoon)">8</tspan></text>
+
+  <!-- GD77 pill -->
+  <rect x="136" y="414" width="200" height="44" rx="22" fill="#0a84ff" opacity="0.95"/>
+  <text x="236" y="445" text-anchor="middle"
+        font-family="'SF Pro Display','Inter','Segoe UI','Helvetica Neue',Arial,sans-serif"
+        font-weight="800" font-size="27" letter-spacing="5" fill="#ffffff">GD-77</text>
+</svg>
+  <g font-family="'Inter','SF Pro Display','Segoe UI',Arial,sans-serif">
+    <text x="430" y="196" font-size="106" font-weight="800" letter-spacing="-3" fill="url(#title)">N<tspan fill="url(#gold)">8</tspan> OpenGD77 <tspan fill="#5ac8fa">CPS</tspan></text>
+    <text x="436" y="262" font-size="38" font-weight="600" fill="#ebf0fa" fill-opacity=".78">Codeplug · Firmware · DMR-IDs · Freifunk</text>
+    <g font-size="25" font-weight="700" fill="#fff">
+      <rect x="436" y="296" width="132" height="44" rx="22" fill="#0a84ff" fill-opacity=".9"/><text x="502" y="326" text-anchor="middle">GD-77</text>
+      <rect x="580" y="296" width="156" height="44" rx="22" fill="#5e5ce6" fill-opacity=".9"/><text x="658" y="326" text-anchor="middle">DM-1801</text>
+      <rect x="748" y="296" width="134" height="44" rx="22" fill="#bf5af2" fill-opacity=".85"/><text x="815" y="326" text-anchor="middle">RD-5R</text>
+      <rect x="894" y="296" width="156" height="44" rx="22" fill="#ff375f" fill-opacity=".8"/><text x="972" y="326" text-anchor="middle">DM-1701</text>
+      <rect x="1062" y="296" width="114" height="44" rx="22" fill="#30d158" fill-opacity=".85"/><text x="1119" y="326" text-anchor="middle">RT3S</text>
+    </g>
+    <text x="1540" y="66" text-anchor="end" font-size="26" font-weight="700" fill="#ffd60a" fill-opacity=".9">Die N8schicht</text>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Beim Anstecken bietet Android an, das N8-CPS zu öffnen. -->
+<resources>
+    <usb-device vendor-id="8137" product-id="148" />   <!-- 1fc9:0094 OpenGD77 (CPS) -->
+    <usb-device vendor-id="5538" product-id="115" />   <!-- 15a2:0073 GD-77-Bootloader -->
+    <usb-device vendor-id="1155" product-id="57105" /> <!-- 0483:df11 STM32-DFU -->
+</resources>

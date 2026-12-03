@@ -241,10 +241,13 @@ class Store {
   Store._(this.db);
 
   /// Öffnet (oder erstellt) die Datenbank und legt fehlende Tabellen und Grunddaten an.
-  factory Store.open(String path) => Store._init(sqlite3.open(path));
-  factory Store.inMemory() => Store._init(sqlite3.openInMemory());
+  ///
+  /// [seed] = false für eine zweite Verbindung (z. B. im Hintergrund-Isolate beim Listen-Update),
+  /// die Bandplan und Frequenzlisten nicht neu schreibt.
+  factory Store.open(String path, {bool seed = true}) => Store._init(sqlite3.open(path), seed);
+  factory Store.inMemory() => Store._init(sqlite3.openInMemory(), true);
 
-  factory Store._init(Database db) {
+  factory Store._init(Database db, bool seed) {
     try {
       db.execute('PRAGMA journal_mode = WAL');
     } catch (_) {}
@@ -263,11 +266,14 @@ class Store {
     if ((int.tryParse(s.setting('schema') ?? '') ?? 0) < _schemaVersion) {
       s.setSetting('schema', '$_schemaVersion');
     }
-    s._seed();
+    try {
+      db.execute('PRAGMA busy_timeout = 10000');
+    } catch (_) {}
+    if (seed) s._seed();
     return s;
   }
 
-  void close() => db.dispose();
+  void close() => db.close();
 
   T _tx<T>(T Function() f) {
     db.execute('BEGIN');
@@ -291,7 +297,7 @@ class Store {
       for (final x in seed['bands'] as List) {
         b.execute([i++, x['name'], x['from_hz'], x['to_hz'], x['tx'], x['note']]);
       }
-      b.dispose();
+      b.close();
       db.execute('DELETE FROM presets');
       final p = db.prepare(
           'INSERT INTO presets (id, list, name, rx_hz, tx_hz, dmr, tone, rx_only, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -299,7 +305,7 @@ class Store {
       for (final x in seed['presets'] as List) {
         p.execute([i++, x['list'], x['name'], x['rx_hz'], x['tx_hz'], _i(x['dmr']), x['tone'], _i(x['rx_only']), x['note']]);
       }
-      p.dispose();
+      p.close();
       final have = db.select("SELECT COUNT(*) AS n FROM talkgroups WHERE network = 'FreeRadioID'").first['n'] as int;
       if (have == 0) _insertTalkgroups('FreeRadioID', talkgroupsFreeRadioIdJson);
     });
@@ -369,7 +375,7 @@ class Store {
           c.colorCode, c.timeslot, c.contact, c.rxGroup, c.tot, c.squelch, _i(c.skipAll), _i(c.skipZone),
         ]);
       }
-      ch.dispose();
+      ch.close();
       for (var pos = 0; pos < cp.zones.length; pos++) {
         final z = cp.zones[pos];
         db.execute('INSERT INTO zones (pos, name) VALUES (?, ?)', [pos, z.name]);
@@ -510,7 +516,7 @@ class Store {
       st.execute([id, network, name]);
       n++;
     }
-    st.dispose();
+    st.close();
     return n;
   }
 
@@ -525,7 +531,7 @@ class Store {
       for (final p in items) {
         st.execute([name, p.name, p.rxHz, p.txHz, _i(p.dmr), p.tone, _i(p.rxOnly), p.note]);
       }
-      st.dispose();
+      st.close();
       return items.length;
     });
   }
@@ -575,7 +581,7 @@ class Store {
         for (final r in list) {
           st.execute([source, r.callsign, r.rxHz, r.txHz, r.colorCode, r.city, r.country, r.network, r.mode, r.tone, r.lat, r.lon]);
         }
-        st.dispose();
+        st.close();
         return list.length;
       });
 
@@ -631,7 +637,7 @@ class Store {
         for (final e in ids) {
           st.execute([e.id, e.callsign, e.name, source]);
         }
-        st.dispose();
+        st.close();
         return ids.length;
       });
 
