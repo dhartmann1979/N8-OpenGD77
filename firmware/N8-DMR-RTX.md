@@ -6,7 +6,7 @@ OpenGD77-Code**. Dadurch kann sie den freien **N8-Vocoder** (GPL-3.0) als DMR-Sp
 Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
 
 > [!WARNING]
-> **Vorschau.** Version 0.3 kann FM (und GPS auf dem RT3S), aber **noch kein DMR**. DMR mit dem N8-Vocoder folgt in den nächsten Etappen.
+> **Vorschau.** Version 0.4 kann FM (und GPS auf dem RT3S), aber **noch kein DMR**. DMR mit dem N8-Vocoder folgt in den nächsten Etappen.
 > Bisher nur im Emulator getestet, noch nicht auf echter Hardware.
 
 | GD-77 / DM-1801 (128x64) | Retevis RT3S (160x128, Farbe) |
@@ -21,7 +21,7 @@ Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
 | Baofeng DM-1801 / DM-860 | `N8-DMR-RTX-DM1801.bin` | N8-CPS, SGL-Bootloader | Vorschau |
 | **Retevis RT3S**, TYT MD-UV380/390 | `N8-DMR-RTX-RT3S-MD-UV380.bin` | N8-CPS, USB-DFU | Vorschau, mit GPS |
 
-## Was schon drin ist (0.3)
+## Was schon drin ist (0.4)
 
 - **N8-Design:** animierte Startgrafik (Mondsichel und N8, Abtastkante, Balken), N8-Akzentfarbe auf Farbdisplays,
   „N8 DMR-RTX“ im Über-Menü.
@@ -34,6 +34,8 @@ Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
   Betriebsart als Pille und runde Auswahlbalken.
 - **S-Meter mit Farbverlauf:** N8-Blau bis S5, Grün bei S9, Bernstein und Rot darüber, S-Stufe und dBm als Text,
   Squelch-Marke als kleines Dreieck und Spitzenwert-Strich.
+- **Menü mit Symbolen (ab 0.4):** Das Hauptmenü ist ein Raster aus eigenen N8-Symbolen, auf dem RT3S als farbige
+  Kacheln (3x2 je Seite), auf GD-77/DM-1801 als 4 Symbole je Seite. ◄/► ein Symbol weiter, ▲/▼ eine Zeile.
 - **Squelch im Hauptmenü:** erster Menüpunkt. Große Anzeige der Stufe (AUS, S1 bis S9+20), Segmentleiste und darunter
   das Live-S-Meter, so sieht man sofort, ab wann die Rauschsperre öffnet. Mit ◄/► oder ▲/▼ einstellen.
 - **GPS (RT3S):** Position, Höhe, Geschwindigkeit, Satelliten und Kompass auf der GPS-Seite, Uhrzeit aus GPS.
@@ -47,7 +49,7 @@ Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
 
 | Etappe | Inhalt | Stand |
 |---|---|---|
-| 1 | Fundament: OpenRTX-Basis, N8-Design, deutsche Menüs, S-Meter, Freifunk, CI | **fertig (0.1)**, RT3S und Farbdesign in 0.2, N8-Glas-Design und Squelch-Menü in 0.3 |
+| 1 | Fundament: OpenRTX-Basis, N8-Design, deutsche Menüs, S-Meter, Freifunk, CI | **fertig (0.1)**, RT3S und Farbdesign in 0.2, N8-Glas-Design und Squelch-Menü in 0.3, Symbol-Menü in 0.4 |
 | 2 | Weitere Geräte: DM-1801A, RD-5R, GD-77S (ohne Display, mit Sprachansagen) | geplant |
 | 3 | DMR-Empfang: HR-C6000 im DMR-Modus, Zeitschlitze, Color Code, Rufzeichenanzeige, N8-Vocoder-Decoder | geplant |
 | 4 | DMR-Senden: N8-Vocoder-Encoder, TG- und Privatrufe, Freifunk-Sperre für DMR, **DMR-APRS** (siehe unten) | geplant |

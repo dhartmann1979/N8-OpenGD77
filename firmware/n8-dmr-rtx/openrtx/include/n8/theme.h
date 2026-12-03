@@ -40,4 +40,13 @@ static const color_t n8_glass       = { 0, 0, 0, 255 };
 #define N8_TOPBAR_H 11
 #endif
 
+/* Spalten des Icon-Hauptmenues */
+#ifdef N8_COLOR_DISPLAY
+#define N8_MENU_COLS 3
+#define N8_MENU_ROWS 2
+#else
+#define N8_MENU_COLS 4
+#define N8_MENU_ROWS 1
+#endif
+
 #endif /* N8_THEME_H */

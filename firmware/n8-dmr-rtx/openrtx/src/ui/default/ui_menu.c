@@ -12,6 +12,7 @@
 #include "ui/ui_default.h"
 #include "n8/theme.h"
 #include "n8/gfx_n8.h"
+#include "n8/icons.h"
 
 // N8: Auswahlbalken in Akzentfarbe (Farbdisplay) bzw. Weiss (S/W)
 #ifdef N8_COLOR_DISPLAY
@@ -686,14 +687,142 @@ int _ui_getContactName(char *buf, uint8_t max_len, uint8_t index)
     return result;
 }
 
+/*
+ * N8: Hauptmenue als Icon-Raster (Bedienkonzept wie bei Geraeten mit
+ * Symbolmenue), eigene N8-Icons. Farbdisplay: 3x2 Kacheln je Seite im Stil
+ * von App-Symbolen, Schwarz-Weiss: 4 Kacheln je Seite. Unten Seitenpunkte.
+ */
+static enum n8Icon n8_menuIcon(uint8_t index)
+{
+    static const struct {
+        const char *name;
+        enum n8Icon icon;
+    } map[] = {
+        { "Squelch",  N8_ICON_SQUELCH },
+        { "Banks",    N8_ICON_BANKS },
+        { "Channels", N8_ICON_CHANNELS },
+        { "Contacts", N8_ICON_CONTACTS },
+        { "GPS",      N8_ICON_GPS },
+        { "Messages", N8_ICON_MESSAGES },
+        { "Settings", N8_ICON_SETTINGS },
+        { "Info",     N8_ICON_INFO },
+        { "About",    N8_ICON_ABOUT },
+    };
+    for (size_t i = 0; i < sizeof(map) / sizeof(map[0]); i++)
+        if (strcmp(menu_items[index], map[i].name) == 0)
+            return map[i].icon;
+    return N8_ICON_ABOUT;
+}
+
+static void n8_pageDots(uint8_t pages, uint8_t page, int16_t y)
+{
+    if (pages < 2)
+        return;
+    int16_t x = (CONFIG_SCREEN_WIDTH - (pages * 8 - 4)) / 2;
+    for (uint8_t i = 0; i < pages; i++) {
+#ifdef N8_COLOR_DISPLAY
+        static const color_t off = { 255, 255, 255, 70 };
+        n8_fillRoundRect(x + i * 8, y, (i == page) ? 8 : 4, 4, 2,
+                         (i == page) ? n8_accent : off);
+        if (i == page)
+            x += 4;
+#else
+        if (i == page)
+            n8_fillRoundRect(x + i * 8, y, 4, 4, 2, color_white);
+        else
+            n8_drawRoundRect(x + i * 8, y, 4, 4, 2, color_white);
+#endif
+    }
+}
+
 void _ui_drawMenuTop(ui_state_t* ui_state)
 {
+    const uint8_t perPage = N8_MENU_COLS * N8_MENU_ROWS;
+    uint8_t sel = ui_state->menu_selected;
+    if (sel >= menu_num)
+        sel = menu_num - 1;
+    uint8_t page = sel / perPage;
+    uint8_t pages = (menu_num + perPage - 1) / perPage;
+    char label[MAX_ENTRY_LEN];
+
     gfx_clearScreen();
-    // Print "Menu" on top bar
     gfx_print(layout.top_pos, layout.top_font, TEXT_ALIGN_CENTER,
               color_white, currentLanguage->menu);
-    // Print menu entries
-    _ui_drawMenuList(ui_state->menu_selected, _ui_getMenuTopEntryName);
+
+    for (uint8_t k = 0; k < perPage; k++) {
+        uint8_t idx = page * perPage + k;
+        if (idx >= menu_num)
+            break;
+        uint8_t col = k % N8_MENU_COLS;
+        uint8_t row = k / N8_MENU_COLS;
+        bool on = (idx == sel);
+        enum n8Icon icon = n8_menuIcon(idx);
+        sniprintf(label, sizeof(label), "%s", ui_tr(menu_items[idx]));
+        // kurze Namen, damit alles in eine Kachel passt
+        if (icon == N8_ICON_SETTINGS)
+            sniprintf(label, sizeof(label), "Optionen");
+        else if (icon == N8_ICON_MESSAGES)
+            sniprintf(label, sizeof(label), "SMS");
+
+#ifdef N8_COLOR_DISPLAY
+        const int16_t cw = CONFIG_SCREEN_WIDTH / N8_MENU_COLS;
+        const int16_t cx = col * cw + cw / 2;
+        const int16_t ty = 21 + row * 50;
+        const int16_t tx = cx - 15;
+
+        if (on) {
+            static const color_t halo = { 0x5a, 0xc8, 0xfa, 45 };
+            n8_fillRoundRect(cx - 26, ty - 4, 52, 48, 10, halo);
+            n8_drawRoundRect(cx - 26, ty - 4, 52, 48, 10, n8_accent);
+        }
+        color_t tc = n8_iconColor(icon);
+        n8_fillRoundRect(tx, ty, 30, 30, 8, tc);
+        /* Glas: oben heller, unten dunkler, feiner Rand */
+        static const color_t gloss = { 255, 255, 255, 50 };
+        static const color_t shade = { 0, 0, 0, 40 };
+        static const color_t rim = { 255, 255, 255, 90 };
+        n8_fillRoundRect(tx + 1, ty + 1, 28, 13, 7, gloss);
+        n8_fillRoundRect(tx + 2, ty + 20, 26, 9, 5, shade);
+        n8_drawRoundRect(tx, ty, 30, 30, 8, rim);
+        if (icon == N8_ICON_ABOUT) {
+            n8_drawIcon(icon, tx + 7, ty + 7, n8_accent, tc);
+        } else {
+            static const color_t white = { 255, 255, 255, 255 };
+            n8_drawIcon(icon, tx + 7, ty + 7, white, tc);
+        }
+
+        fontSize_t f = FONT_SIZE_6PT;
+        if (gfx_getTextWidth(f, label) > (uint16_t)(cw + 6))
+            f = FONT_SIZE_5PT;
+        uint16_t lw = gfx_getTextWidth(f, label);
+        point_t lp = { (int16_t)(cx - lw / 2), (int16_t)(ty + 40) };
+        static const color_t dim = { 0xc8, 0xd4, 0xe4, 255 };
+        gfx_print(lp, f, TEXT_ALIGN_LEFT, on ? n8_accent : dim, "%s", label);
+#else
+        const int16_t cw = CONFIG_SCREEN_WIDTH / N8_MENU_COLS;
+        const int16_t tx = col * cw + (cw - 24) / 2;
+        const int16_t ty = 13;
+        (void) row;
+        if (on) {
+            n8_fillRoundRect(tx, ty, 24, 24, 6, color_white);
+            n8_drawIcon(icon, tx + 4, ty + 4, color_black, color_white);
+            point_t lp = { 0, 49 };
+            gfx_print(lp, FONT_SIZE_6PT, TEXT_ALIGN_CENTER, color_white,
+                      "%s", label);
+        } else {
+            n8_drawRoundRect(tx, ty, 24, 24, 6, color_white);
+            n8_drawIcon(icon, tx + 4, ty + 4, color_white, color_black);
+        }
+#endif
+        if (on)
+            announceMenuItemIfNeeded(label, NULL, false);
+    }
+
+#ifdef N8_COLOR_DISPLAY
+    n8_pageDots(pages, page, CONFIG_SCREEN_HEIGHT - 6);
+#else
+    n8_pageDots(pages, page, CONFIG_SCREEN_HEIGHT - 6);
+#endif
 }
 
 void _ui_drawMenuBank(ui_state_t* ui_state)

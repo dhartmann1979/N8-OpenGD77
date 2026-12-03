@@ -52,6 +52,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "ui/ui_default.h"
+#include "n8/theme.h"
 #include "rtx/rtx.h"
 #include "interfaces/platform.h"
 #include "interfaces/display.h"
@@ -1832,10 +1833,25 @@ void ui_updateFSM(bool *sync_rtx)
                 break;
             // Top menu screen
             case MENU_TOP:
-                if(msg.keys & KEY_UP || msg.keys & KNOB_LEFT)
+                // N8: Icon-Raster, links/rechts ein Feld, hoch/runter eine Zeile
+                if(msg.keys & KEY_LEFT || msg.keys & KNOB_LEFT)
                     _ui_menuUp(menu_num);
-                else if(msg.keys & KEY_DOWN || msg.keys & KNOB_RIGHT)
+                else if(msg.keys & KEY_RIGHT || msg.keys & KNOB_RIGHT)
                     _ui_menuDown(menu_num);
+                else if(msg.keys & KEY_UP)
+                {
+                    if(ui_state.menu_selected >= N8_MENU_COLS)
+                        ui_state.menu_selected -= N8_MENU_COLS;
+                    else
+                        _ui_menuUp(menu_num);
+                }
+                else if(msg.keys & KEY_DOWN)
+                {
+                    if(ui_state.menu_selected + N8_MENU_COLS < menu_num)
+                        ui_state.menu_selected += N8_MENU_COLS;
+                    else
+                        _ui_menuDown(menu_num);
+                }
                 else if(msg.keys & KEY_ENTER)
                 {
                     switch(ui_state.menu_selected)

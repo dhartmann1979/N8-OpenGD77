@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.2
+
+### N8-DMR-RTX 0.4: Hauptmenü mit Symbolen
+- **Symbol-Menü** statt Liste, mit eigenen N8-Symbolen für Squelch, Bänke, Kanäle, Kontakte, GPS, SMS, Optionen,
+  Info und Über. Auf dem RT3S farbige Glas-Kacheln wie App-Symbole (3x2 je Seite) mit leuchtender N8-Blau-Auswahl, auf
+  GD-77/DM-1801 vier Symbole je Seite mit invertierter Auswahl und dem Namen darunter. Seitenpunkte unten.
+- Bedienung: ◄/► ein Symbol weiter, ▲/▼ eine Zeile, Menütaste öffnet.
+
 ## v0.6.1
 
 ### N8-DMR-RTX 0.3: N8-Design und Squelch im Hauptmenü

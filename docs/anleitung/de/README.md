@@ -312,7 +312,7 @@ Die Vorschau 0.3 kann **nur FM** (auf dem RT3S plus GPS). Wer DMR braucht, bleib
 | ![Startbild](../../screenshots/n8-dmr-rtx-start.png) | **Startgrafik:** Mondsichel und N8 bauen sich mit einer Abtastkante auf, darunter läuft ein Balken, unten steht dein Rufzeichen. |
 | ![S-Meter](../../screenshots/n8-dmr-rtx-smeter.png) | **S-Meter:** läuft stufenlos mit ca. 30 Bildern pro Sekunde, steigt schnell und fällt weich. Der senkrechte Strich ist der Spitzenwert der letzten gut 1 Sekunde. |
 | ![Squelch](../../screenshots/n8-dmr-rtx-squelch.png) | **Squelch:** erster Punkt im Menü. Mit ◄/► (oder ▲/▼) die Stufe wählen, AUS heißt immer offen. Die Kreise zeigen die Stufe, darunter läuft das S-Meter mit. Mit der Menütaste oder der roten Taste zurück. |
-| ![Menü](../../screenshots/n8-dmr-rtx-menue.png) | **Menü:** mit der grünen Menütaste öffnen, mit ▲/▼ wählen, mit der Menütaste bestätigen, mit der roten Taste zurück. Alles auf Deutsch. |
+| ![Menü](../../screenshots/n8-dmr-rtx-menue.png) | **Menü mit Symbolen:** mit der grünen Menütaste öffnen. Die Punkte stehen als Symbole nebeneinander (Squelch, Bänke, Kanäle, Kontakte, GPS, SMS, Optionen, Info, Über). Mit ◄/► ein Symbol weiter, mit ▲/▼ eine Zeile, mit der Menütaste öffnen, mit der roten Taste zurück. Der Name des gewählten Symbols steht darunter, die Punkte unten zeigen die Seite. |
 | ![Freifunk](../../screenshots/n8-dmr-rtx-freifunk.png) | **Freifunk:** *Einstellungen › Funk › Freifunk*, mit ◄/► umschalten. **AN** = nur auf PMR446- und Freenet-Kanälen senden. Die Kanal-, Bandbreiten- und 500-mW-Grenzen in diesen Bändern gelten immer. |
 | ![Info](../../screenshots/n8-dmr-rtx-info.png) | **Info:** zeigt die Version (z. B. *N8 0.1.0-…*), Akkuspannung und den Empfangspegel in dBm. |
 
@@ -331,7 +331,7 @@ Datei am Namen und verschlüsselt sie passend. Kommandozeile: `n8gd77 flash-stm 
 | ![Start RT3S](../../screenshots/n8-dmr-rtx-rt3s-start.png) | **Startgrafik in Farbe:** N8-Logo in N8-Blau auf dem Nachthimmel mit weichen Lichtern wie im N8-CPS, darunter ein Ladebalken im S-Meter-Verlauf und dein Rufzeichen. |
 | ![S-Meter RT3S](../../screenshots/n8-dmr-rtx-rt3s-smeter.png) | **Hauptbild:** Glas-Kopfzeile mit Uhr und Akku, Pillen für Betriebsart, Ton und Kanal, Frequenz auf einer Glas-Karte. Das S-Meter wechselt von Blau über Grün (S9) zu Rot, das gelbe Dreieck ist die Squelch-Schwelle. |
 | ![Squelch RT3S](../../screenshots/n8-dmr-rtx-rt3s-squelch.png) | **Squelch:** erster Menüpunkt, Stufe groß in der Farbe des S-Meters, darunter das Live-S-Meter. |
-| ![Menü RT3S](../../screenshots/n8-dmr-rtx-rt3s-menue.png) | **Menü:** Auswahlbalken in N8-Blau, sonst wie beim GD-77. |
+| ![Menü RT3S](../../screenshots/n8-dmr-rtx-rt3s-menue.png) | **Menü mit Symbolen:** 6 farbige Symbol-Kacheln je Seite wie App-Symbole, die Auswahl leuchtet in N8-Blau. Bedienung wie beim GD-77. In den Untermenüs bleibt die Liste mit N8-Blau-Auswahl. |
 | ![GPS RT3S](../../screenshots/n8-dmr-rtx-rt3s-gps.png) | **GPS:** *Menü › GPS* zeigt Fix, Position und Kompass auf einer Glas-Karte, Höhe, Tempo und Satelliten als Pillen und die Signale der Satelliten im S-Meter-Verlauf. Ein- und ausschalten unter *Einstellungen › GPS*. |
 | ![Freifunk RT3S](../../screenshots/n8-dmr-rtx-rt3s-freifunk.png) | **Freifunk:** gleiche Sperre wie beim GD-77. |
 
