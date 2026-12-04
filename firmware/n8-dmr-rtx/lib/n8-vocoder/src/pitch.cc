@@ -105,6 +105,20 @@ int8_t to_int8(float x) {
 
 // N8: first layer over the pruned sparse inputs; the products of the int8 layers go two at a time (SMLAD on ARM).
 namespace {
+#if defined(__ARM_FEATURE_DSP)
+// Own inline-asm versions: older toolchains (e.g. arm-miosix-eabi-gcc 9) lack them in arm_acle.h.
+inline uint32_t n8_sxtb16(uint32_t x) {
+	uint32_t r;
+	__asm__("sxtb16 %0, %1" : "=r"(r) : "r"(x));
+	return r;
+}
+inline int32_t n8_smlad(uint32_t x, uint32_t y, int32_t acc) {
+	int32_t r;
+	__asm__("smlad %0, %1, %2, %3" : "=r"(r) : "r"(x), "r"(y), "r"(acc));
+	return r;
+}
+#endif
+
 inline int32_t dot_s8(const int8_t* a, const int8_t* b, int n) {
 	int32_t acc = 0;
 	int i = 0;
@@ -113,8 +127,8 @@ inline int32_t dot_s8(const int8_t* a, const int8_t* b, int n) {
 		uint32_t x, y;
 		std::memcpy(&x, a + i, 4);
 		std::memcpy(&y, b + i, 4);
-		acc = __smlad(__sxtb16(x), __sxtb16(y), acc);
-		acc = __smlad(__sxtb16((x >> 8) | (x << 24)), __sxtb16((y >> 8) | (y << 24)), acc);
+		acc = n8_smlad(n8_sxtb16(x), n8_sxtb16(y), acc);
+		acc = n8_smlad(n8_sxtb16((x >> 8) | (x << 24)), n8_sxtb16((y >> 8) | (y << 24)), acc);
 	}
 #endif
 	for (; i < n; i++) acc += a[i] * b[i];
