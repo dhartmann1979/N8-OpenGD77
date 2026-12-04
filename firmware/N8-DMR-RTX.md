@@ -35,6 +35,8 @@ Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
    die Sprachquelle (**V** = Vocoder-Schnittstelle, **R** = RX-RAM, **?** = noch offen). Ein Foto dieser Zeile
    während eines Rufs hilft beim Einmessen, falls etwas nicht klappt.
 
+![DMR-Gruppenruf auf dem RT3S (Emulator)](../docs/screenshots/n8-dmr-rtx-rt3s-dmr.png)
+
 Im Emulator simuliert `dmr 262 2621234` einen Gruppenruf, `dmr 2629999 2621234 p` einen Privatruf, `dmr 0` beendet ihn.
 
 ## Was schon drin ist (0.4)
