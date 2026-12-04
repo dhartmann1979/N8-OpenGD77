@@ -956,6 +956,15 @@ static void _ui_fsm_menuMacro(kbd_msg_t msg, bool *sync_rtx)
     switch(ui_state.input_number)
     {
         case 1:
+            #ifdef CONFIG_DMR
+            if(state.channel.mode == OPMODE_DMR)
+            {
+                // N8: Farbcode 0..15 durchschalten
+                state.channel.dmr.rxColorCode = (state.channel.dmr.rxColorCode + 1) % 16;
+                state.channel.dmr.txColorCode = state.channel.dmr.rxColorCode;
+                *sync_rtx = true;
+            }
+            #endif
             if(state.channel.mode == OPMODE_FM)
             {
                 _ui_handleToneSelectScroll(true);
@@ -990,6 +999,14 @@ static void _ui_fsm_menuMacro(kbd_msg_t msg, bool *sync_rtx)
             break;
 
         case 3:
+            #ifdef CONFIG_DMR
+            if(state.channel.mode == OPMODE_DMR)
+            {
+                // N8: Zeitschlitz 1/2
+                state.channel.dmr.dmr_timeslot = (state.channel.dmr.dmr_timeslot == 1) ? 2 : 1;
+                *sync_rtx = true;
+            }
+            #endif
             if(state.channel.mode == OPMODE_FM)
             {
                 state.channel.fm.txTone++;
@@ -1014,6 +1031,26 @@ static void _ui_fsm_menuMacro(kbd_msg_t msg, bool *sync_rtx)
             break;
         case 5:
             // Cycle through radio modes
+            #ifdef CONFIG_DMR
+            // N8: FM -> DMR -> M17 -> FM
+            if(state.channel.mode == OPMODE_FM)
+            {
+                state.channel.mode = OPMODE_DMR;
+                if((state.channel.dmr.dmr_timeslot < 1) || (state.channel.dmr.dmr_timeslot > 2))
+                {
+                    state.channel.dmr.dmr_timeslot = 1;
+                    state.channel.dmr.rxColorCode  = 1;
+                    state.channel.dmr.txColorCode  = 1;
+                }
+            }
+            else if(state.channel.mode == OPMODE_DMR)
+                #ifdef CONFIG_M17
+                state.channel.mode = OPMODE_M17;
+                #else
+                state.channel.mode = OPMODE_FM;
+                #endif
+            else
+            #endif
             #ifdef CONFIG_M17
             if(state.channel.mode == OPMODE_FM)
                 state.channel.mode = OPMODE_M17;

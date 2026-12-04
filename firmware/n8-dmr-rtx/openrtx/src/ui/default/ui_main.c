@@ -683,13 +683,77 @@ void _ui_n8DrawMeterCard(void)
     }
 }
 
+#ifdef CONFIG_DMR
+/*
+ * N8: DMR-Testanzeige. Unter den Pillen eine Diagnosezeile (Ereignis 0x82,
+ * Rahmentyp 0x51, Farbcode 0x52, FEC-Fehler, Bursts, Sprachquelle), bei
+ * einem Ruf statt der Frequenz eine Karte mit Ziel und Quelle.
+ */
+static void n8_drawDmrDiag(const rtxStatus_t *st)
+{
+    static const char srcSel[] = { '?', 'V', 'R' };
+    point_t p = { 6, N8_NAME_Y };
+    gfx_print(p, FONT_SIZE_5PT, TEXT_ALIGN_LEFT, n8_dim,
+              "%02X %02X %02X %02X E%d B%u %c", st->dmrReg[0], st->dmrReg[1],
+              st->dmrReg[2], st->dmrReg[3], st->dmrErr, st->dmrBursts,
+              srcSel[(st->dmrSrcSel < 3) ? st->dmrSrcSel : 0]);
+}
+
+static void n8_drawDmrCall(const rtxStatus_t *st)
+{
+    n8_glassCard(4, N8_FREQ_Y, N8_W - 8, N8_FREQ_H, 8);
+
+    /* gruener Punkt: Empfang laeuft */
+    n8_fillRoundRect(11, N8_FREQ_Y + 7, 6, 6, 3, n8_green);
+
+    char dst[20];
+    if (st->dmrDst == 0)
+        sniprintf(dst, sizeof(dst), "DMR-Sprache");
+    else
+        sniprintf(dst, sizeof(dst), "%s %lu", st->dmrPrivate ? "PC" : "TG",
+                  (unsigned long)st->dmrDst);
+
+    char ts[6];
+    sniprintf(ts, sizeof(ts), "TS%d", st->dmrTimeslot);
+    uint16_t tw = gfx_getTextWidth(FONT_SIZE_6PT, ts);
+
+    /* Ziel in 10 pt, wenn es neben "TSx" passt, sonst kleiner */
+    fontSize_t df = FONT_SIZE_10PT;
+    if (gfx_getTextWidth(df, dst) > (N8_W - 12 - tw - 4 - 21))
+        df = FONT_SIZE_8PT;
+    point_t tp = { 21, (int16_t)(N8_FREQ_Y + 14) };
+    gfx_print(tp, df, TEXT_ALIGN_LEFT, n8_accent, "%s", dst);
+    point_t sp = { (int16_t)(N8_W - 12 - tw), (int16_t)(N8_FREQ_Y + 12) };
+    gfx_print(sp, FONT_SIZE_6PT, TEXT_ALIGN_LEFT, n8_dim, "%s", ts);
+
+    point_t ip = { 12, (int16_t)(N8_FREQ_Y + 27) };
+    if (st->dmrSrc != 0)
+        gfx_print(ip, FONT_SIZE_8PT, TEXT_ALIGN_LEFT, color_white, "von %lu",
+                  (unsigned long)st->dmrSrc);
+    else
+        gfx_print(ip, FONT_SIZE_8PT, TEXT_ALIGN_LEFT, n8_dim, "Spaeteinstieg");
+}
+#endif
+
 static void n8_drawMain(ui_state_t *ui_state, bool mem)
 {
     gfx_clearScreen();
     n8_drawTop(ui_state);
     if (n8_m17Busy()) {
         _ui_drawModeInfo(ui_state);
-    } else {
+    }
+#ifdef CONFIG_DMR
+    else if (last_state.channel.mode == OPMODE_DMR) {
+        rtxStatus_t st = *rtx_getStatus();
+        n8_drawPills(mem);
+        n8_drawDmrDiag(&st);
+        if (st.dmrCall && (st.opMode == OPMODE_DMR))
+            n8_drawDmrCall(&st);
+        else
+            n8_drawFreqCard();
+    }
+#endif
+    else {
         n8_drawPills(mem);
         n8_drawName(mem);
         n8_drawFreqCard();

@@ -103,7 +103,9 @@ void radio_setOpmode(const enum opmode mode)
         case OPMODE_DMR:
             at1846s.setOpMode(AT1846S_OpMode::DMR);
             at1846s.setBandwidth(AT1846S_BW::_12P5);
-//             C6000.dmrMode();
+            #ifdef CONFIG_DMR
+            C6000.dmrMode();                        // N8: HR_C6000 in DMR mode
+            #endif
             break;
 
         case OPMODE_M17:
@@ -349,3 +351,64 @@ enum opstatus radio_getStatus()
 {
     return radioStatus;
 }
+
+#ifdef CONFIG_DMR
+/*
+ * N8: DMR-Basisband (HR_C6000, Layer 2). Registerwerte nach dem
+ * HR_C6000-Handbuch, Kapitel 5.1 (Interrupts) und 5.4.5 (Sprachempfang).
+ */
+#include "n8/dmr_bb.h"
+
+void dmrbb_rxStart(uint8_t colorCode)
+{
+    C6000.writeCfgRegister(0x10, 0x6A);                     // DMR, Layer 2, ohne Relais
+    C6000.writeCfgRegister(0x1F, (colorCode & 0x0F) << 4);  // Farbcode, keine Verschluesselung
+    C6000.writeCfgRegister(0x81, 0x1E);                     // Ereignisse: Zugang, Steuerrahmen, Daten, Sprachabbruch
+    C6000.writeCfgRegister(0x83, 0xFF);                     // alte Ereignisse loeschen
+    C6000.writeCfgRegister(0x22, 0x10);                     // Sprachdekodierung aus
+    C6000.writeCfgRegister(0x40, 0x43);                     // passiver Empfang
+    C6000.writeCfgRegister(0x41, 0x40);                     // dauernd empfangen (blind)
+}
+
+void dmrbb_stop(void)
+{
+    C6000.writeCfgRegister(0x22, 0x10);
+    C6000.writeCfgRegister(0x40, 0x03);                     // Senden und Empfangen aus
+    C6000.writeCfgRegister(0x41, 0x20);                     // Sync verwerfen
+    C6000.writeCfgRegister(0x41, 0x00);
+}
+
+void dmrbb_voiceOut(bool on)
+{
+    C6000.writeCfgRegister(0x22, on ? 0x20 : 0x10);         // Sprachdekodierung ein/aus
+    C6000.writeCfgRegister(0x41, on ? 0x50 : 0x40);         // Sprachrahmen ausgeben
+}
+
+uint8_t dmrbb_pollIrq(void)
+{
+    uint8_t irq = C6000.readCfgRegister(0x82);
+    if (irq != 0)
+        C6000.writeCfgRegister(0x83, irq);
+    return irq;
+}
+
+uint8_t dmrbb_readReg(uint8_t reg)
+{
+    return C6000.readCfgRegister(reg);
+}
+
+void dmrbb_writeReg(uint8_t reg, uint8_t value)
+{
+    C6000.writeCfgRegister(reg, value);
+}
+
+void dmrbb_readRxRam(uint8_t addr, uint8_t *buf, size_t len)
+{
+    C6000.readRxRam(addr, buf, len);
+}
+
+void dmrbb_readVoice(uint8_t *buf27)
+{
+    C6000.readVocoderFrames(buf27);
+}
+#endif

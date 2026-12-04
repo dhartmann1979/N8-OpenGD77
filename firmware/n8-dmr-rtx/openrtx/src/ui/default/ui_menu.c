@@ -1534,6 +1534,21 @@ bool _ui_drawMacroMenu(ui_state_t* ui_state)
     }
 #endif
 
+#ifdef CONFIG_DMR
+    // N8: DMR - 1 Farbcode weiter, 3 Zeitschlitz wechseln
+    if (last_state.channel.mode == OPMODE_DMR)
+    {
+        gfx_print(layout.line1_pos, layout.top_font, TEXT_ALIGN_LEFT,
+                  yellow_fab413, "1");
+        gfx_print(layout.line1_pos, layout.top_font, TEXT_ALIGN_LEFT,
+                  color_white, "  CC%d", last_state.channel.dmr.rxColorCode);
+        gfx_print(layout.line1_pos, layout.top_font, TEXT_ALIGN_RIGHT,
+                  yellow_fab413, "3        ");
+        gfx_print(layout.line1_pos, layout.top_font, TEXT_ALIGN_RIGHT,
+                  color_white, " TS%d", last_state.channel.dmr.dmr_timeslot);
+    }
+#endif
+
     // Second row
     // Calculate symmetric second row position, line2_pos is asymmetric like main screen
     point_t pos_2 = {layout.line1_pos.x, layout.line1_pos.y +

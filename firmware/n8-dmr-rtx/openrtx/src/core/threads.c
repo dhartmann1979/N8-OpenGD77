@@ -97,6 +97,8 @@ void *ui_threadFunc(void *arg)
             rtx_cfg.txToneEn    = state.channel.fm.txToneEn;
             rtx_cfg.txTone      = ctcss_tone[state.channel.fm.txTone];
             rtx_cfg.toneEn      = state.tone_enabled;
+            rtx_cfg.dmrColorCode = state.channel.dmr.rxColorCode;
+            rtx_cfg.dmrTimeslot  = state.channel.dmr.dmr_timeslot;
 
             // Hard channel TX lockout: rx-only channels block all transmission.
             // PTT gate: additionally blocked when the UI is outside VFO/MEM screens.

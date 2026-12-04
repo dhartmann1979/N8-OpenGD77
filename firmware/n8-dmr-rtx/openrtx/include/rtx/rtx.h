@@ -54,6 +54,19 @@ typedef struct {
     char M17_link[10];            /**  M17 LSF traffic originator */
     char M17_refl[10];            /**  M17 LSF reflector module   */
     char M17_meta_text[53];       /**< M17 Meta Text              */
+
+    /* N8: DMR */
+    uint8_t  dmrColorCode;        /**< DMR RX color code (channel)  */
+    uint8_t  dmrTimeslot;         /**< DMR timeslot (channel)       */
+    bool     dmrCall;             /**< DMR voice call received      */
+    bool     dmrPrivate;          /**< Call is a private call       */
+    uint32_t dmrSrc;              /**< DMR source ID                */
+    uint32_t dmrDst;              /**< DMR destination TG/ID        */
+    uint8_t  dmrReg[4];           /**< Diagnosis: 0x82, 0x51, 0x52, 0x50 */
+    int8_t   dmrErr;              /**< Diagnosis: FEC errors, last burst */
+    uint8_t  dmrSrcSel;           /**< Diagnosis: voice source 0=?, 1=VOC, 2=RAM */
+    uint16_t dmrEvents;           /**< Diagnosis: control events    */
+    uint16_t dmrBursts;           /**< Diagnosis: voice bursts      */
 } rtxStatus_t;
 
 /**

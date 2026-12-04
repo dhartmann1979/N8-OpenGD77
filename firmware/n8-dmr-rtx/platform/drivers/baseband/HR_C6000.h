@@ -76,6 +76,45 @@ public:
      */
     void sendTone(const uint32_t freq, const uint8_t deviation);
 
+    /**
+     * N8: read a block from the RX side 1.2K RAM (Layer 2 deframed data,
+     * e.g. the 72 bit LC of a voice header at address 0x00).
+     *
+     * @param addr: start address in the RX RAM.
+     * @param buf: destination buffer.
+     * @param len: number of bytes to read.
+     */
+    void readRxRam(const uint8_t addr, uint8_t *buf, const size_t len)
+    {
+        uint8_t cmd[2];
+
+        cmd[0] = SPI_FLAGS_READ | static_cast< uint8_t >(C6000_SpiOpModes::DATA);
+        cmd[1] = addr;
+
+        ScopedChipSelect cs(uSpi, uCs);
+        spi_send(uSpi, cmd, sizeof(cmd));
+        spi_receive(uSpi, buf, len);
+    }
+
+    /**
+     * N8: read one 27 byte vocoder block (three 72 bit voice frames of a DMR
+     * burst), frame format Cmd 0x83, Addr 0x00 as in the HR_C6000 manual
+     * (chapter 4.6.1).
+     *
+     * @param buf: destination buffer, at least 27 bytes.
+     */
+    void readVocoderFrames(uint8_t *buf)
+    {
+        uint8_t cmd[2];
+
+        cmd[0] = SPI_FLAGS_READ | static_cast< uint8_t >(C6000_SpiOpModes::SOUND);
+        cmd[1] = 0x00;
+
+        ScopedChipSelect cs(uSpi, uCs);
+        spi_send(uSpi, cmd, sizeof(cmd));
+        spi_receive(uSpi, buf, 27);
+    }
+
 private:
 
     /**

@@ -39,6 +39,11 @@ typedef struct {
     float chSelector;
     bool PTTstatus;
     bool powerOff;
+    /* N8: simulierter DMR-Ruf (Befehl "dmr <ziel> <quelle> [p]") */
+    volatile int      dmrActive;
+    volatile uint32_t dmrDst;
+    volatile uint32_t dmrSrc;
+    volatile int      dmrPrivate;
 } emulator_state_t;
 
 extern emulator_state_t emulator_state;

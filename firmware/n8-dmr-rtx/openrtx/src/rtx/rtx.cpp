@@ -10,6 +10,9 @@
 #include "rtx/rtx.h"
 #include "rtx/OpMode_FM.hpp"
 #include "rtx/OpMode_M17.hpp"
+#ifdef CONFIG_DMR
+#include "rtx/OpMode_DMR.hpp"
+#endif
 
 static pthread_mutex_t *cfgMutex; // Mutex for incoming config messages
 static const rtxStatus_t *newCnf; // Pointer for incoming config messages
@@ -20,6 +23,9 @@ static bool reinitFilter;         // Flag for RSSI filter re-initialisation
 static OpMode *currMode;          // Pointer to currently active opMode handler
 static OpMode noMode;             // Empty opMode handler for opmode::NONE
 static OpMode_FM fmMode;          // FM mode handler
+#ifdef CONFIG_DMR
+static OpMode_DMR dmrMode;        // N8: DMR mode handler
+#endif
 #ifdef CONFIG_M17
 static OpMode_M17 m17Mode;        // M17 mode handler
 #endif
@@ -143,6 +149,11 @@ void rtx_task()
                 case OPMODE_FM:
                     currMode = &fmMode;
                     break;
+#ifdef CONFIG_DMR
+                case OPMODE_DMR:
+                    currMode = &dmrMode;
+                    break;
+#endif
 #ifdef CONFIG_M17
                 case OPMODE_M17:
                     currMode = &m17Mode;

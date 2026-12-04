@@ -390,7 +390,7 @@ linux_def  += {'sniprintf':'snprintf', 'vsniprintf':'vsnprintf'}
 # Standard UI
 #
 linux_default_src = linux_src + ui_src_default
-linux_default_def = linux_def + {'CONFIG_SCREEN_WIDTH': '160', 'CONFIG_SCREEN_HEIGHT': '128', 'CONFIG_PIX_FMT_RGB565': '',
+linux_default_def = linux_def + {'CONFIG_DMR': '', 'CONFIG_SCREEN_WIDTH': '160', 'CONFIG_SCREEN_HEIGHT': '128', 'CONFIG_PIX_FMT_RGB565': '',
                                  'CONFIG_GPS': '', 'CONFIG_RTC': ''}
 linux_small_def   = linux_def + {'CONFIG_SCREEN_WIDTH': '128', 'CONFIG_SCREEN_HEIGHT': '64', 'CONFIG_PIX_FMT_BW': '',
                                  'CONFIG_GPS': '', 'CONFIG_RTC': ''}
@@ -625,6 +625,59 @@ dm1701_inc += openrtx_inc + stm32f405_inc
 dm1701_def += openrtx_def + stm32f405_def
 
 ##
+## N8: N8-Vocoder (AMBE+2-Halbrate, GPL-3.0) und DMR fuer STM32-Geraete
+##
+n8vocoder_src = ['lib/n8v_glue_openrtx.cc',
+                  'lib/n8-vocoder/src/analysis.cc',
+                  'lib/n8-vocoder/src/analysis_bins.cc',
+                  'lib/n8-vocoder/src/api.cc',
+                  'lib/n8-vocoder/src/codebook.cc',
+                  'lib/n8-vocoder/src/codebook_set.cc',
+                  'lib/n8-vocoder/src/cosine.cc',
+                  'lib/n8-vocoder/src/decoder.cc',
+                  'lib/n8-vocoder/src/decoder_api.cc',
+                  'lib/n8-vocoder/src/decoder_options.cc',
+                  'lib/n8-vocoder/src/decoder_synth.cc',
+                  'lib/n8-vocoder/src/decoder_tables.cc',
+                  'lib/n8-vocoder/src/dequant.cc',
+                  'lib/n8-vocoder/src/enc_analysis.cc',
+                  'lib/n8-vocoder/src/encoder.cc',
+                  'lib/n8-vocoder/src/encoder_api.cc',
+                  'lib/n8-vocoder/src/enhance.cc',
+                  'lib/n8-vocoder/src/fastmath.cc',
+                  'lib/n8-vocoder/src/fec.cc',
+                  'lib/n8-vocoder/src/fft.cc',
+                  'lib/n8-vocoder/src/frame.cc',
+                  'lib/n8-vocoder/src/frame_layout.cc',
+                  'lib/n8-vocoder/src/golay.cc',
+                  'lib/n8-vocoder/src/n8_pitch_net.cc',
+                  'lib/n8-vocoder/src/options.cc',
+                  'lib/n8-vocoder/src/pitch.cc',
+                  'lib/n8-vocoder/src/shape_quantizer.cc']
+
+n8vocoder_lib = static_library('n8vocoder', n8vocoder_src,
+                               include_directories : ['lib/n8-vocoder/include', 'lib/n8-vocoder/src'],
+                               cpp_args : ['-std=c++17', '-O2', '-fno-threadsafe-statics',
+                                           '-fno-tree-loop-distribute-patterns',
+                                           '-fno-single-precision-constant', '-Wno-double-promotion',
+                                           '-Wno-pedantic', '-Wno-unused-parameter',
+                                           '-DN8_FIT_DECIMATE=16'] +
+                                          (meson.is_cross_build() ? ['-DSTM32F405xx'] : []),
+                               build_by_default : false)
+
+n8vocoder_dep = declare_dependency(link_with : n8vocoder_lib,
+                                   include_directories : ['lib/n8-vocoder/include'])
+
+n8dmr_src = ['openrtx/src/rtx/OpMode_DMR.cpp',
+             'openrtx/src/n8/dmr_codec.c']
+n8dmr_def = {'CONFIG_DMR': ''}
+
+mduv3x0_src += n8dmr_src
+mduv3x0_def += n8dmr_def
+dm1701_src  += n8dmr_src
+dm1701_def  += n8dmr_def
+
+##
 ## Radtel RT-4D
 ##
 
@@ -779,9 +832,9 @@ foreach k, v : rt4d_def
 endforeach
 
 linux_opts = {
-  'sources'            : linux_default_src,
+  'sources'            : linux_default_src + n8dmr_src,
   'include_directories': linux_inc,
-  'dependencies'       : [sdl_dep, threads_dep, codec2_dep],
+  'dependencies'       : [sdl_dep, threads_dep, codec2_dep, n8vocoder_dep],
   'c_args'             : linux_c_args,
   'cpp_args'           : linux_cpp_args,
   'link_args'          : linux_l_args
@@ -817,7 +870,7 @@ md3x0_opts = {
 mduv3x0_opts = {
   'sources'            : mduv3x0_src,
   'include_directories': mduv3x0_inc,
-  'dependencies'       : [codec2_dep],
+  'dependencies'       : [codec2_dep, n8vocoder_dep],
   'c_args'             : mduv3x0_args,
   'cpp_args'           : mduv3x0_args,
   'link_args'          : ['-Wl,-T../platform/mcu/STM32F4xx/linker_script_MDx.ld']
@@ -900,7 +953,7 @@ cs7000p_opts = {
 dm1701_opts = {
   'sources'            : dm1701_src,
   'include_directories': dm1701_inc,
-  'dependencies'       : [codec2_dep],
+  'dependencies'       : [codec2_dep, n8vocoder_dep],
   'c_args'             : dm1701_args,
   'cpp_args'           : dm1701_args,
   'link_args'          : ['-Wl,-T../platform/mcu/STM32F4xx/linker_script_MDx.ld']

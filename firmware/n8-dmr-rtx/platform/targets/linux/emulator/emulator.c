@@ -307,6 +307,29 @@ static int printState(void *_self, int _argc, char **_argv)
     return SH_CONTINUE;
 }
 
+/* N8: DMR-Ruf simulieren: "dmr 262 2621234" (Gruppe), "dmr 2621234 2629999 p"
+ * (privat), "dmr 0" beendet den Ruf */
+static int shell_dmr(void *_self, int _argc, char **_argv)
+{
+    (void)_self;
+    if (!_argc || _argv[0] == NULL) {
+        printf("dmr <ziel> <quelle> [p] | dmr 0\n");
+        return SH_ERR;
+    }
+
+    uint32_t dst = strtoul(_argv[0], NULL, 10);
+    if (dst == 0) {
+        emulator_state.dmrActive = 0;
+        return SH_CONTINUE;
+    }
+
+    emulator_state.dmrDst     = dst;
+    emulator_state.dmrSrc     = (_argc > 1 && _argv[1]) ? strtoul(_argv[1], NULL, 10) : 0;
+    emulator_state.dmrPrivate = (_argc > 2 && _argv[2] && _argv[2][0] == 'p');
+    emulator_state.dmrActive  = 1;
+    return SH_CONTINUE;
+}
+
 static int shell_nop(void *_self, int _argc, char **_argv)
 {
     (void)_self;
@@ -337,6 +360,7 @@ static _climenu_option _options[] = {
                                 NULL,   screenshot
     },
     {"sleep",   "Wait some number of ms",           NULL,   shell_sleep },
+    {"dmr",     "Simulate a DMR call: dmr <dst> <src> [p], dmr 0 ends", NULL, shell_dmr },
     {"help",    "Print this help",                  NULL,   shell_help },
     {"nop",     "Do nothing (useful for comments)", NULL,   shell_nop},
     {"quit",    "Quit, close the emulator",         NULL,   shell_quit },
