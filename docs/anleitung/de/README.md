@@ -368,6 +368,21 @@ Seiten ein.
 Ein Klick auf einen Kanal öffnet den Editor mit Bandwahl. Er zeigt sofort, ob die Frequenz ein Freifunk-Kanal ist und
 ob dort gesendet werden darf; außerhalb eines Sendebands verlangt er „nur Empfang“.
 
+![DMR im Kanal-Editor](bilder/dart-kanal-dmr.webp)
+
+**DMR im Kanal-Editor** (Art „DMR“):
+
+- **Ziel direkt:** Talkgroup (TG), Private Call (PC) oder All Call wählen, Nummer eintippen, **Als Kontakt setzen**. Gibt
+  es den Kontakt noch nicht, legt der CPS ihn an (bei Talkgroups mit dem Namen aus den Listen). Die Kontaktliste zeigt
+  vor jedem Eintrag TG, PC oder Alle.
+- **DMR-Extras** (für N8-OpenGD77-NEXT):
+  - **Talker Alias TS 1 / TS 2:** sendet beim Senden dein Rufzeichen als Text und/oder deine **APRS-Position (dAPRS
+    in-band)** mit, ganz ohne eigenen APRS-Kanal. Die Position kommt aus dem Funkgerät (Optionen → Standort oder GPS);
+    ist dort keine eingetragen, wird keine gesendet.
+  - **Eigene DMR-ID:** eine andere ID nur für diesen Kanal, z. B. für ein Zweitrufzeichen. Leer heißt: die normale ID.
+  - **VOX**, **Talkaround** (Senden auf der Empfangsfrequenz), **kein Quittungston**, **Eco aus** (schnellerer Empfang,
+    etwas mehr Stromverbrauch).
+
 ![Listen und IDs](bilder/dart-lists.webp)
 
 **Listen & IDs:** holt DMR-IDs, Talkgroups und Relais von FreeRadioID.net und der N8schicht (optional RadioID.net und
@@ -382,7 +397,18 @@ repeatermap.de) und schreibt die IDs ins Gerät. Eigene Relaislisten lassen sich
 
 ![Firmware](bilder/dart-firmware.webp)
 
-**Firmware:** MK22-Geräte (GD-77, DM-1801, RD-5R) im Bootloader per HID, STM32-Geräte (MD-UV380/390, RT3S, DM-1701,
+**Neueste Firmware direkt aus GitHub:** oben auf der Seite das Funkgerät wählen. Der CPS fragt das neueste Release ab und
+bietet an, was es dafür gibt: **N8-DMR-RTX** (eigene N8-Firmware), **N8-OpenGD77-NEXT** und **N8-OpenGD77** (GD-77,
+DM-1801, RD-5R) oder **OpenRTX** (STM32-Geräte). **Herunterladen und flashen** lädt die Datei und flasht sie sofort.
+Für die OpenGD77-Linien wird der Codec wie bisher lokal aus der offiziellen GD-77-Firmware eingesetzt; die `.sgl` wählst
+du nur einmal unter „3 · Offizielle Firmware“, danach merkt der CPS sie sich auf diesem Rechner.
+
+> [!NOTE]
+> **OpenGD77-NEXT gibt es nur für GD-77, GD-77S, DM-1801/A und RD-5R.** Für RT3S, MD-UV380 und DM-1701 wurde der
+> OpenGD77-Quellcode nie veröffentlicht. Dort ist **N8-DMR-RTX** die N8-Firmware mit DMR (RT3S schon im Release, DM-1701
+> folgt), alternativ OpenRTX.
+
+**Eigene Datei flashen:** MK22-Geräte (GD-77, DM-1801, RD-5R) im Bootloader per HID, STM32-Geräte (MD-UV380/390, RT3S, DM-1701,
 MD-9600) per USB-DFU. Unter Windows braucht das DFU-Flashen den WinUSB-Treiber: einmal mit
 [Zadig](https://zadig.akeo.ie/) für `STM32 BOOTLOADER` (0483:df11) installieren.
 

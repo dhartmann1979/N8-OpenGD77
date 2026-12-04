@@ -420,6 +420,14 @@ class AppState extends ChangeNotifier {
     return '${numbers.length} Kanäle hinzugefügt$zoneText${full ? ' – alle 1024 Kanäle sind belegt' : ''}';
   }
 
+  /// Name einer Talkgroup aus den Listen (genaue Nummer), sonst null.
+  String? talkgroupName(int id) {
+    for (final t in store.talkgroups('$id', 20)) {
+      if (t.id == id && t.name.isNotEmpty) return t.name;
+    }
+    return null;
+  }
+
   String addContact(String name, int id, CallType type) {
     if (cp.contacts.any((c) => c.id == id && c.callType == type)) return '$name ist schon da';
     final n = freeContactNumber();

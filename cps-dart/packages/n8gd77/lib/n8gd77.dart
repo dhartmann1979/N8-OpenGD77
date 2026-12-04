@@ -12,6 +12,7 @@ export 'src/dmrid.dart';
 export 'src/errors.dart';
 export 'src/exchange.dart';
 export 'src/freifunk.dart' hide band, channel;
+export 'src/github.dart';
 export 'src/model.dart';
 export 'src/plug.dart';
 export 'src/net.dart';

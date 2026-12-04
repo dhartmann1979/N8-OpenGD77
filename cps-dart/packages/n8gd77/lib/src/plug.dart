@@ -66,6 +66,17 @@ class Channel {
   bool skipAll;
   bool skipZone;
 
+  /// Talker Alias senden je Zeitschlitz (OpenGD77-NEXT): 0 aus, 1 APRS-Position (dAPRS in-band), 2 Text, 3 beides.
+  int taTs1;
+  int taTs2;
+
+  /// Eigene DMR-ID nur für diesen Kanal (0 = die normale ID des Geräts).
+  int dmrId;
+  bool vox;
+  bool talkaround;
+  bool noBeep;
+  bool noEco;
+
   Channel({
     this.number = 0,
     this.name = '',
@@ -85,7 +96,17 @@ class Channel {
     this.squelch = 0,
     this.skipAll = false,
     this.skipZone = false,
+    this.taTs1 = 0,
+    this.taTs2 = 0,
+    this.dmrId = 0,
+    this.vox = false,
+    this.talkaround = false,
+    this.noBeep = false,
+    this.noEco = false,
   });
+
+  /// Talker Alias als Text.
+  static const taLabels = ['aus', 'APRS-Position', 'Text', 'APRS + Text'];
 
   Channel copy() => Channel.fromJson(toJson());
 
@@ -108,6 +129,14 @@ class Channel {
         'squelch': squelch,
         'skip_all': skipAll,
         'skip_zone': skipZone,
+        // DMR-Extras nur, wenn gesetzt (gleiches JSON wie der bisherige Kern)
+        if (taTs1 != 0) 'ta_ts1': taTs1,
+        if (taTs2 != 0) 'ta_ts2': taTs2,
+        if (dmrId != 0) 'dmr_id': dmrId,
+        if (vox) 'vox': vox,
+        if (talkaround) 'talkaround': talkaround,
+        if (noBeep) 'no_beep': noBeep,
+        if (noEco) 'no_eco': noEco,
       };
 
   factory Channel.fromJson(Map<String, dynamic> j) => Channel(
@@ -129,6 +158,13 @@ class Channel {
         squelch: j['squelch'] ?? 0,
         skipAll: j['skip_all'] ?? false,
         skipZone: j['skip_zone'] ?? false,
+        taTs1: j['ta_ts1'] ?? 0,
+        taTs2: j['ta_ts2'] ?? 0,
+        dmrId: j['dmr_id'] ?? 0,
+        vox: j['vox'] ?? false,
+        talkaround: j['talkaround'] ?? false,
+        noBeep: j['no_beep'] ?? false,
+        noEco: j['no_eco'] ?? false,
       );
 
   @override
@@ -304,7 +340,7 @@ bool _channelInUse(List<int> cp, int index) {
 }
 
 Channel _parseChannel(List<int> b, int number) {
-  final flag2 = b[49], flag4 = b[51];
+  final flag2 = b[49], flag4 = b[51], libre = b[38] == 0xFF ? 0 : b[38], flag1 = b[48] == 0xFF ? 0 : b[48];
   return Channel(
     number: number,
     name: readName(b.sublist(0, 16)),
@@ -324,8 +360,18 @@ Channel _parseChannel(List<int> b, int number) {
     squelch: b[55] > 21 ? 0 : b[55],
     skipAll: flag4 & 0x10 != 0,
     skipZone: flag4 & 0x20 != 0,
+    taTs1: flag1 & 0x03,
+    taTs2: flag1 >> 2 & 0x03,
+    dmrId: libre & 0x80 != 0 ? b[39] << 16 | b[40] << 8 | b[41] : 0,
+    vox: flag4 & 0x40 != 0,
+    talkaround: flag4 & 0x08 != 0,
+    noBeep: libre & 0x40 != 0,
+    noEco: libre & 0x20 != 0,
   );
 }
+
+/// Gültige DMR-ID (wie OpenGD77: 1 bis 16776415).
+bool validDmrId(int id) => id >= 1 && id <= 16776415;
 
 int _min(int a, int b) => a < b ? a : b;
 
@@ -343,13 +389,35 @@ void _writeChannel(Uint8List cp, int o, Channel c) {
   cp[o + 43] = _min(c.rxGroup, rxGroupsMax);
   _put16(cp, o + 46, c.contact);
   cp[o + 49] = c.timeslot == 2 ? cp[o + 49] | 0x40 : cp[o + 49] & ~0x40 & 0xFF;
-  var f4 = cp[o + 51] & ~(0x02 | 0x04 | 0x10 | 0x20) & 0xFF;
+  var f4 = cp[o + 51] & ~(0x02 | 0x04 | 0x08 | 0x10 | 0x20 | 0x40) & 0xFF;
+  if (c.vox) f4 |= 0x40;
+  if (c.talkaround) f4 |= 0x08;
   if (c.wide) f4 |= 0x02;
   if (c.rxOnly) f4 |= 0x04;
   if (c.skipAll) f4 |= 0x10;
   if (c.skipZone) f4 |= 0x20;
   cp[o + 51] = f4;
   cp[o + 55] = _min(c.squelch, 21);
+  // Talker Alias (untere 4 Bits von flag1, je 2 Bits pro Zeitschlitz). Unbenutzte Bytes bleiben unangetastet.
+  final ta = (c.taTs1 & 3) | (c.taTs2 & 3) << 2;
+  final f1 = cp[o + 48] == 0xFF ? 0 : cp[o + 48];
+  if (ta != (f1 & 0x0F) || cp[o + 48] == 0xFF && ta != 0) cp[o + 48] = (f1 & 0xF0) | ta;
+  // LibreDMR-Flags: 0x80 eigene DMR-ID, 0x40 kein Piep, 0x20 kein Eco; übrige Bits bleiben
+  final old = cp[o + 38] == 0xFF ? 0 : cp[o + 38];
+  var lib = old & ~(0x80 | 0x40 | 0x20) & 0xFF;
+  if (c.noBeep) lib |= 0x40;
+  if (c.noEco) lib |= 0x20;
+  if (validDmrId(c.dmrId)) {
+    lib |= 0x80;
+    cp[o + 39] = c.dmrId >> 16 & 0xFF;
+    cp[o + 40] = c.dmrId >> 8 & 0xFF;
+    cp[o + 41] = c.dmrId & 0xFF;
+  } else if (old & 0x80 != 0) {
+    cp[o + 39] = 0;
+    cp[o + 40] = 0x16; // Standardwert der Firmware
+    cp[o + 41] = 0;
+  }
+  if (lib != old) cp[o + 38] = lib;
 }
 
 void _channelTemplate(Uint8List cp, int o) {

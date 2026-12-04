@@ -14,6 +14,12 @@
 - **N8-Iconset und Banner-Logo:** 33 eigene Symbole, neues App-Symbol und Banner, Glas-Design wie Portal und Hotspot.
 - **Kanal-Editor** mit Bandwahl und Live-Hinweisen: Freifunk-Kanalname, Sendeband, „nur Empfang“, wenn außerhalb.
   Der Freifunk-Modus lässt beim Senden nie mehr Leistung oder Frequenz zu als erlaubt, empfangen geht überall.
+- **Firmware direkt aus GitHub:** Funkgerät wählen (GD-77, GD-77S, DM-1801/A, RD-5R, RT3S/MD-UV380, DM-1701, MD-9600,
+  MD-380), der CPS zeigt die Firmware des neuesten Releases (N8-DMR-RTX, N8-OpenGD77-NEXT, N8-OpenGD77, OpenRTX), lädt sie
+  und flasht sie in einem Rutsch. Die offizielle GD-77-Firmware für den Codec wird nur einmal gewählt und lokal gemerkt.
+- **DMR im Kanal-Editor:** Ziel direkt als Talkgroup, Private Call oder All Call eintragen (Kontakt wird angelegt),
+  **dAPRS in-band** über Talker Alias je Zeitschlitz (APRS-Position, Text oder beides), eigene DMR-ID pro Kanal, VOX,
+  Talkaround, Quittungston und Eco-Modus. Gilt für N8-OpenGD77-NEXT.
 - Bluetooth-Flashen gibt es nicht: GD-77, DM-1801, RD-5R und die TYT-Geräte haben kein Bluetooth im Bootloader.
 - Datenbank und Codeplug-Format sind bitgleich zum bisherigen CPS (automatische Tests gegen den Rust-Kern).
 - Dateien: `N8-CPS-Dart-windows-x64.zip`, `N8-CPS-Dart-macos.dmg`, `N8-CPS-Dart-linux-x64.tar.gz`,

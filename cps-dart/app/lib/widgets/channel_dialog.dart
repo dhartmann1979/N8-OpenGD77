@@ -32,6 +32,10 @@ class _ChannelDialogState extends State<_ChannelDialog> {
   late final cc = TextEditingController(text: '${c.colorCode}');
   late final tot = TextEditingController(text: '${c.tot}');
   late final sq = TextEditingController(text: '${c.squelch}');
+  late final ownId = TextEditingController(text: c.dmrId == 0 ? '' : '${c.dmrId}');
+  final quickId = TextEditingController();
+  CallType quickType = CallType.group;
+  late bool extras = c.taTs1 != 0 || c.taTs2 != 0 || c.dmrId != 0 || c.vox || c.talkaround || c.noBeep || c.noEco;
 
   int? get rxHz => toHz(rx.text);
   int? get txHz => toHz(tx.text);
@@ -45,7 +49,31 @@ class _ChannelDialogState extends State<_ChannelDialog> {
     ..txTone = normalizeTone(txTone.text)
     ..colorCode = (int.tryParse(cc.text) ?? 0).clamp(0, 15)
     ..tot = (int.tryParse(tot.text) ?? 0).clamp(0, 495)
-    ..squelch = (int.tryParse(sq.text) ?? 0).clamp(0, 21);
+    ..squelch = (int.tryParse(sq.text) ?? 0).clamp(0, 21)
+    ..dmrId = int.tryParse(ownId.text.trim()) ?? 0;
+
+  static String typeShort(CallType t) => switch (t) { CallType.group => 'TG', CallType.private => 'PC', CallType.all => 'Alle' };
+
+  /// TG oder Private Call direkt eintragen: vorhandenen Kontakt nehmen oder neu anlegen.
+  void _quickContact(AppState s) {
+    final id = int.tryParse(quickId.text.trim());
+    if (id == null || !validDmrId(id)) {
+      s.toast('Bitte eine gültige TG- oder DMR-ID eingeben', bad: true);
+      return;
+    }
+    var k = s.cp.contacts.where((x) => x.id == id && x.callType == quickType).firstOrNull;
+    if (k == null) {
+      final tg = s.talkgroupName(id);
+      s.addContact(quickType == CallType.group ? (tg ?? 'TG $id') : 'PC $id', id, quickType);
+      k = s.cp.contacts.where((x) => x.id == id && x.callType == quickType).firstOrNull;
+    }
+    if (k == null) return;
+    final n = k.number;
+    setState(() {
+      c.contact = n;
+      quickId.clear();
+    });
+  }
 
   List<String> _notes(AppState s) {
     if (rxHz == null || txHz == null) return ['Frequenz bitte in MHz angeben, z. B. 145.500'];
@@ -56,6 +84,10 @@ class _ChannelDialogState extends State<_ChannelDialog> {
       out.add('TX ${mhzText(r.txHz)} MHz liegt ${tb != null ? 'in „${tb.name}“ (nur Empfang)' : 'in keinem Sendeband'} – bitte „nur Empfang“ setzen');
     }
     if (tb != null && tb.tx == 'afu' && !r.rxOnly) out.add('${tb.name}: Senden nur mit Amateurfunk-Zulassung');
+    if (r.mode == Mode.dmr && r.dmrId != 0 && !validDmrId(r.dmrId)) out.add('Eigene DMR-ID ist ungültig und wird nicht gespeichert');
+    if (r.mode == Mode.dmr && (r.taTs1 & 1 == 1 || r.taTs2 & 1 == 1)) {
+      out.add('dAPRS in-band: die Position kommt aus dem Funkgerät (Optionen → Standort oder GPS), sonst wird nichts gesendet');
+    }
     return out;
   }
 
@@ -166,7 +198,7 @@ class _ChannelDialogState extends State<_ChannelDialog> {
                   width: 220,
                   label: 'Kontakt',
                   value: c.contact,
-                  items: [(0, '–'), for (final k in s.cp.contacts) (k.number, '${k.name} (${k.id})')],
+                  items: [(0, '–'), for (final k in s.cp.contacts) (k.number, '${typeShort(k.callType)} ${k.id} · ${k.name}')],
                   onChanged: (v) => setState(() => c.contact = v),
                 ),
                 Select8<int>(
@@ -186,6 +218,64 @@ class _ChannelDialogState extends State<_ChannelDialog> {
               check('Suchlauf: in Zone überspringen', c.skipZone, (v) => c.skipZone = v),
               check('Suchlauf: überall überspringen', c.skipAll, (v) => c.skipAll = v),
             ]),
+            if (dmr) ...[
+              const SizedBox(height: 8),
+              Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Select8<CallType>(
+                  width: 210,
+                  label: 'Ziel direkt',
+                  value: quickType,
+                  items: const [(CallType.group, 'Talkgroup (TG)'), (CallType.private, 'Private Call (PC)'), (CallType.all, 'Alle (All Call)')],
+                  onChanged: (v) => setState(() {
+                    quickType = v;
+                    if (v == CallType.all) quickId.text = '16777215';
+                  }),
+                ),
+                f(quickType == CallType.private ? 'DMR-ID' : 'TG-Nummer', quickId, w: 140, num: true),
+                PillButton('Als Kontakt setzen', icon: 'add', small: true, onPressed: () => _quickContact(s)),
+                PillButton(extras ? 'DMR-Extras ausblenden' : 'DMR-Extras: dAPRS, eigene ID, VOX …',
+                    icon: 'expert', small: true, onPressed: () => setState(() => extras = !extras)),
+              ]),
+              if (extras)
+                Container(
+                  margin: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0x14BF5AF2),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0x4DBF5AF2)),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Dim('Für N8-OpenGD77-NEXT. Talker Alias sendet beim Drücken der PTT dein Rufzeichen als Text und/oder '
+                        'deine APRS-Position (dAPRS in-band) mit, ohne eigenen APRS-Kanal.'),
+                    const SizedBox(height: 10),
+                    Wrap(spacing: 10, runSpacing: 12, children: [
+                      Select8<int>(
+                        width: 190,
+                        label: 'Talker Alias TS 1',
+                        value: c.taTs1,
+                        items: [for (var i = 0; i < 4; i++) (i, Channel.taLabels[i])],
+                        onChanged: (v) => setState(() => c.taTs1 = v),
+                      ),
+                      Select8<int>(
+                        width: 190,
+                        label: 'Talker Alias TS 2',
+                        value: c.taTs2,
+                        items: [for (var i = 0; i < 4; i++) (i, Channel.taLabels[i])],
+                        onChanged: (v) => setState(() => c.taTs2 = v),
+                      ),
+                      f('Eigene DMR-ID', ownId, w: 200, num: true, hint: 'leer = Geräte-ID'),
+                    ]),
+                    const SizedBox(height: 6),
+                    Wrap(children: [
+                      check('VOX', c.vox, (v) => c.vox = v),
+                      check('Talkaround (TX = RX)', c.talkaround, (v) => c.talkaround = v),
+                      check('kein Quittungston', c.noBeep, (v) => c.noBeep = v),
+                      check('Eco aus (schneller Empfang)', c.noEco, (v) => c.noEco = v),
+                    ]),
+                  ]),
+                ),
+            ],
             if (notes.isNotEmpty)
               Container(
                 margin: const EdgeInsets.only(top: 8),

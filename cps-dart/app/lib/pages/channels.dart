@@ -1,5 +1,6 @@
 // Kanäle: Tabelle mit Suche, Filtern, Sortierung, Mehrfachauswahl, Sammeländerung und Austausch.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +23,21 @@ class _ChannelsPageState extends State<ChannelsPage> {
   int dir = 1;
   final sel = <int>{};
   int? lastPicked;
+
+  @override
+  void initState() {
+    super.initState();
+    // N8_EDIT=<kanal> öffnet beim Start den Editor (für Handbuch-Bilder).
+    final e = int.tryParse(Platform.environment['N8_EDIT'] ?? '');
+    if (e != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final s = AppScope.read(context);
+        final c = s.cp.channels.where((x) => x.number == e).firstOrNull;
+        if (c != null) editChannel(context, c);
+      });
+    }
+  }
 
   List<Channel> _visible(AppState s) {
     final ql = q.toLowerCase();

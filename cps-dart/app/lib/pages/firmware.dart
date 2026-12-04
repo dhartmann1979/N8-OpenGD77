@@ -1,4 +1,5 @@
 // Firmware: N8-Firmware flashen – GD-77-Familie über den HID-Bootloader, STM32-Geräte über USB-DFU.
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart' hide Radio;
@@ -7,6 +8,7 @@ import 'package:n8gd77/n8gd77.dart';
 import '../common.dart';
 import '../io/devices.dart';
 import '../main.dart';
+import '../state.dart';
 import '../theme.dart';
 
 class FirmwarePage extends StatefulWidget {
@@ -20,6 +22,86 @@ class _FirmwarePageState extends State<FirmwarePage> {
   (String, Uint8List)? fw;
   (String, Uint8List)? official;
   bool officialNotNeeded = false;
+
+  // Neueste Firmware aus GitHub
+  FlashTarget target = FlashTarget.gd77;
+  Release? release;
+  String? releaseError;
+  bool loadingRelease = false;
+  FirmwareLine? line;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRelease();
+  }
+
+  Future<void> _loadRelease() async {
+    setState(() {
+      loadingRelease = true;
+      releaseError = null;
+    });
+    try {
+      final r = await latestRelease();
+      if (!mounted) return;
+      setState(() {
+        release = r;
+        _pickLine();
+      });
+    } catch (e) {
+      if (mounted) setState(() => releaseError = '$e');
+    } finally {
+      if (mounted) setState(() => loadingRelease = false);
+    }
+  }
+
+  void _pickLine() {
+    final lines = release?.linesFor(target) ?? const <FirmwareLine>[];
+    if (line == null || !lines.contains(line)) line = lines.isEmpty ? null : lines.first;
+  }
+
+  /// Lokal gemerkte offizielle Firmware (nur auf diesem Rechner, nie hochgeladen).
+  Directory _donorDir(AppState s) => Directory('${s.dataDir}${Platform.pathSeparator}codec-spender');
+
+  Future<void> _rememberDonor(AppState s, String name, Uint8List bytes) async {
+    try {
+      final layout = decryptOfficialFirmware(bytes).layout;
+      final d = _donorDir(s);
+      await d.create(recursive: true);
+      await File('${d.path}${Platform.pathSeparator}${layout.name}.sgl').writeAsBytes(bytes, flush: true);
+    } catch (_) {}
+  }
+
+  Future<OfficialFirmware?> _storedDonor(AppState s, Layout layout) async {
+    final f = File('${_donorDir(s).path}${Platform.pathSeparator}${layout.name}.sgl');
+    if (!await f.exists()) return null;
+    try {
+      final o = decryptOfficialFirmware(await f.readAsBytes());
+      return o.layout == layout ? o : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Codec lokal einsetzen, falls das Image ihn braucht.
+  Future<Uint8List> _withCodec(AppState s, Uint8List img) async {
+    if (!needsCodec(img)) return img;
+    final layout = Layout.ofImage(img) ?? Layout.classic;
+    OfficialFirmware? donor;
+    final o = official;
+    if (o != null) {
+      donor = decryptOfficialFirmware(o.$2);
+      if (donor.layout != layout) donor = null;
+    }
+    donor ??= await _storedDonor(s, layout);
+    if (donor == null) {
+      throw N8Exception(layout == Layout.next
+          ? 'Für N8-OpenGD77-NEXT bitte einmal die offizielle GD-77-Firmware 4.3.6 (.sgl) unten bei „3 · Offizielle Firmware“ wählen. '
+              'Der CPS merkt sie sich lokal und setzt daraus den Codec ein.'
+          : 'Bitte einmal die offizielle GD-77-Firmware 3.1.1 (.sgl) unten wählen. Der CPS merkt sie sich lokal.');
+    }
+    return patchCodec(img, donor);
+  }
 
   bool get stm => radio.startsWith('stm:');
 
@@ -57,7 +139,59 @@ class _FirmwarePageState extends State<FirmwarePage> {
           decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(12)),
           child: Text(text, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: N8.mono, fontSize: 12.5, color: N8.dim)),
         );
+    final rel = release;
+    final lines = rel?.linesFor(target) ?? const <FirmwareLine>[];
+    final asset = rel != null && line != null ? rel.find(target, line!) : null;
     return PageBody(children: [
+      Glass(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const N8Icon('download', size: 22, color: N8.accent),
+            const SizedBox(width: 10),
+            const Expanded(child: H2('Neueste Firmware direkt aus GitHub')),
+            if (rel != null) Chip8(rel.tag, color: N8.green, icon: 'check'),
+            const SizedBox(width: 8),
+            PillButton('Neu laden', icon: 'refresh', small: true, onPressed: loadingRelease ? null : _loadRelease),
+          ]),
+          const SizedBox(height: 12),
+          Wrap(spacing: 10, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Select8<FlashTarget>(
+              width: 300,
+              label: 'Funkgerät',
+              value: target,
+              items: [for (final t in FlashTarget.values) (t, t.label)],
+              onChanged: (v) => setState(() {
+                target = v;
+                _pickLine();
+              }),
+            ),
+            if (lines.isNotEmpty)
+              Select8<FirmwareLine>(
+                width: 230,
+                label: 'Firmware',
+                value: line ?? lines.first,
+                items: [for (final l in lines) (l, l.label)],
+                onChanged: (v) => setState(() => line = v),
+              ),
+            PillButton('Herunterladen und flashen', icon: 'flash', primary: true,
+                onPressed: asset == null || s.busy ? null : () => _flashFromGithub(context, asset)),
+          ]),
+          const SizedBox(height: 10),
+          if (loadingRelease)
+            const Dim('Frage GitHub nach dem neuesten Release …')
+          else if (releaseError != null)
+            Dim('GitHub nicht erreichbar: $releaseError. Die Firmware kann unten auch als Datei gewählt werden.')
+          else if (rel != null && lines.isEmpty)
+            Dim('Im Release ${rel.tag} gibt es noch keine Firmware für ${target.label}.')
+          else if (line != null)
+            Dim('${line!.note}. Datei: ${asset?.name ?? '–'}'
+                '${asset != null && asset.size > 0 ? ' (${(asset.size / 1024).round()} KiB)' : ''}. '
+                '${target.stm != null ? _stmHint : _mk22Hint}'),
+        ]),
+      ),
+      const SizedBox(height: 16),
+      const H2('Eigene Datei flashen'),
+      const SizedBox(height: 10),
       Banner8(
         child: Text(stm
             ? 'STM32-Geräte (DM-1701, MD-UV380/390, RT3S, MD-9600, MD-380/390) bekommen N8-DMR-RTX oder eine selbst gewählte '
@@ -115,7 +249,9 @@ class _FirmwarePageState extends State<FirmwarePage> {
                     ? null
                     : () async {
                         final f = await pickBytes(['sgl']);
-                        if (f != null) setState(() => official = f);
+                        if (f == null) return;
+                        setState(() => official = f);
+                        await _rememberDonor(s, f.$1, f.$2);
                       }),
               ]),
             ]),
@@ -143,17 +279,31 @@ class _FirmwarePageState extends State<FirmwarePage> {
         return '${r.label} erfolgreich geflasht – Gerät aus- und wieder einschalten';
       }
       final r = Radio.parse(radio);
-      var img = image;
-      if (needsCodec(img)) {
-        final o = official;
-        if (o == null) {
-          throw const N8Exception('Bitte die offizielle GD-77-Firmware (.sgl) auswählen – 3.1.1, für NEXT-Images 4.3.6. '
-              'Daraus wird der Codec lokal eingesetzt.');
-        }
-        img = patchCodec(img, decryptOfficialFirmware(o.$2));
-      }
+      final img = await _withCodec(s, image);
       await runDeviceJob(flashMk22Job(r, img), s.onProgress);
       return '${r.label} erfolgreich geflasht';
+    });
+  }
+
+  Future<void> _flashFromGithub(BuildContext context, ReleaseAsset asset) async {
+    final s = AppScope.read(context);
+    final t = target;
+    if (!await confirm(context, 'Firmware aus GitHub flashen',
+        '${asset.name} (${release?.tag}) auf ${t.label} flashen?\nDas Gerät muss im Bootloader-Modus sein. Nicht trennen!',
+        warn: true)) {
+      return;
+    }
+    await s.run(() async {
+      s.onProgress(0, 'Lade ${asset.name} …');
+      final bytes = await downloadAsset(asset, progress: (f) => s.onProgress(f, 'Lade ${asset.name} …'));
+      final stmRadio = t.stm;
+      if (stmRadio != null) {
+        await runDeviceJob(flashStmJob(prepareStm(bytes, stmRadio)), s.onProgress);
+        return '${t.label}: ${asset.name} geflasht – Gerät aus- und wieder einschalten';
+      }
+      final img = await _withCodec(s, bytes);
+      await runDeviceJob(flashMk22Job(t.mk22!, img), s.onProgress);
+      return '${t.label}: ${asset.name} geflasht';
     });
   }
 }

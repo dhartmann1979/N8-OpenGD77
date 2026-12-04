@@ -262,6 +262,9 @@ class Store {
     ]) {
       if (!cols.contains(col)) db.execute('ALTER TABLE repeaters ADD COLUMN $col $def');
     }
+    // DMR-Extras der Kanäle (Talker Alias, eigene ID, VOX …) als JSON; der bisherige CPS lässt die Spalte leer.
+    final chCols = db.select('PRAGMA table_info(channels)').map((r) => r['name'] as String).toSet();
+    if (!chCols.contains('extra')) db.execute("ALTER TABLE channels ADD COLUMN extra TEXT NOT NULL DEFAULT ''");
     final s = Store._(db);
     if ((int.tryParse(s.setting('schema') ?? '') ?? 0) < _schemaVersion) {
       s.setSetting('schema', '$_schemaVersion');
@@ -367,12 +370,13 @@ class Store {
       db.execute('DELETE FROM channels; DELETE FROM zone_channels; DELETE FROM zones; DELETE FROM contacts; '
           'DELETE FROM rx_group_contacts; DELETE FROM rx_groups;');
       final ch = db.prepare('INSERT INTO channels (number, name, rx_hz, tx_hz, mode, power, wide, rx_only, rx_tone, '
-          'tx_tone, color_code, timeslot, contact, rx_group, tot, squelch, skip_all, skip_zone) '
-          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+          'tx_tone, color_code, timeslot, contact, rx_group, tot, squelch, skip_all, skip_zone, extra) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
       for (final c in cp.channels) {
         ch.execute([
           c.number, c.name, c.rxHz, c.txHz, c.mode.name, c.power, _i(c.wide), _i(c.rxOnly), c.rxTone, c.txTone, //
-          c.colorCode, c.timeslot, c.contact, c.rxGroup, c.tot, c.squelch, _i(c.skipAll), _i(c.skipZone),
+          c.colorCode, c.timeslot, c.contact, c.rxGroup, c.tot, c.squelch, _i(c.skipAll), _i(c.skipZone), //
+          _extra(c),
         ]);
       }
       ch.close();
@@ -396,10 +400,27 @@ class Store {
     });
   }
 
+  static const _extraKeys = ['ta_ts1', 'ta_ts2', 'dmr_id', 'vox', 'talkaround', 'no_beep', 'no_eco'];
+
+  static String _extra(Channel c) {
+    final j = c.toJson();
+    final e = {for (final k in _extraKeys) if (j.containsKey(k)) k: j[k]};
+    return e.isEmpty ? '' : jsonEncode(e);
+  }
+
+  static Channel _withExtra(Channel c, Object? raw) {
+    if (raw is! String || raw.isEmpty) return c;
+    try {
+      return Channel.fromJson({...c.toJson(), ...Map<String, dynamic>.from(jsonDecode(raw) as Map)});
+    } catch (_) {
+      return c;
+    }
+  }
+
   Codeplug loadCodeplug() {
     final channels = db
         .select('SELECT * FROM channels ORDER BY number')
-        .map((r) => Channel(
+        .map((r) => _withExtra(Channel(
               number: r['number'],
               name: r['name'],
               rxHz: r['rx_hz'],
@@ -418,7 +439,7 @@ class Store {
               squelch: r['squelch'],
               skipAll: _b(r['skip_all']),
               skipZone: _b(r['skip_zone']),
-            ))
+            ), r['extra']))
         .toList();
     final zones = [
       for (final z in db.select('SELECT pos, name FROM zones ORDER BY pos'))
