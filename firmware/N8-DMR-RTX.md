@@ -20,6 +20,7 @@ Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
 | Radioddity GD-77 | `N8-DMR-RTX-GD77.bin` | N8-CPS, SGL-Bootloader | Vorschau |
 | Baofeng DM-1801 / DM-860 | `N8-DMR-RTX-DM1801.bin` | N8-CPS, SGL-Bootloader | Vorschau |
 | **Retevis RT3S**, TYT MD-UV380/390 | `N8-DMR-RTX-RT3S-MD-UV380.bin` | N8-CPS, USB-DFU | Vorschau, mit GPS |
+| **Baofeng DM-1701**, Retevis RT84 | `N8-DMR-RTX-DM1701.bin` | N8-CPS, USB-DFU | Vorschau, ab 0.4 |
 
 ## Was schon drin ist (0.4)
 
@@ -92,7 +93,7 @@ firmware/build-n8-dmr-rtx.sh check      # Herkunftsprüfung: keine OpenGD77-Kenn
 firmware/build-n8-dmr-rtx.sh emulator   # Linux-Emulator 128x64 (SDL2, libcodec2)
 ```
 
-Ergebnis: `dist/firmware/N8-DMR-RTX-GD77.bin`, `N8-DMR-RTX-DM1801.bin` und `N8-DMR-RTX-RT3S-MD-UV380.bin`.
+Ergebnis: `dist/firmware/N8-DMR-RTX-GD77.bin`, `N8-DMR-RTX-DM1801.bin`, `N8-DMR-RTX-RT3S-MD-UV380.bin` und `N8-DMR-RTX-DM1701.bin`.
 `build-n8-dmr-rtx.sh emulator` baut zusätzlich den Farb-Emulator 160x128 wie beim RT3S.
 
 ## Flashen
@@ -108,6 +109,7 @@ n8gd77 sgl N8-DMR-RTX-GD77.bin -r GD77 -o N8-DMR-RTX-GD77.sgl   # für den Herst
 **RT3S / MD-UV380:** Gerät mit gedrückter PTT- und oberer Seitentaste einschalten (LED blinkt, DFU-Modus), im CPS
 `N8-DMR-RTX-RT3S-MD-UV380.bin` wählen und flashen. Der CPS verschlüsselt das Image passend zum Modell, der
 Bootloader bleibt unangetastet. Kommandozeile: `n8gd77 flash-stm N8-DMR-RTX-RT3S-MD-UV380.bin -r RT3S`.
+**DM-1701 / RT84:** genauso per USB-DFU mit `N8-DMR-RTX-DM1701.bin`.
 Den Codeplug bearbeitet man auf dem RT3S vorerst am Gerät, der Codeplug-Editor im CPS folgt mit Etappe 5.
 
 Zurück zu OpenGD77 oder zur Hersteller-Firmware geht jederzeit über den Bootloader. Der OpenGD77-Codeplug wird von
