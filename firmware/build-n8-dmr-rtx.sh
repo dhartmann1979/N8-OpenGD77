@@ -5,7 +5,7 @@
 # meson), z. B. im Container ghcr.io/openrtx/openrtx-devcontainer.
 #
 # Aufruf:
-#   firmware/build-n8-dmr-rtx.sh [gd77|dm1801|mduv3x0|all]   Firmware bauen
+#   firmware/build-n8-dmr-rtx.sh [gd77|dm1801|mduv3x0|dm1701|all]   Firmware bauen
 #   firmware/build-n8-dmr-rtx.sh test                 Host-Tests (gcc)
 #   firmware/build-n8-dmr-rtx.sh emulator             Linux-Emulator 128x64 (SDL2, codec2)
 #   firmware/build-n8-dmr-rtx.sh check                Herkunftspruefung (kein OpenGD77-Code)
@@ -16,7 +16,7 @@ SRC="$ROOT/firmware/n8-dmr-rtx"
 DIST="$ROOT/dist/firmware"
 VERSION="$(tr -d ' \n' < "$SRC/N8-VERSION")"
 TARGETS=("$@")
-[[ ${#TARGETS[@]} -eq 0 || "${TARGETS[0]}" == "all" ]] && TARGETS=(gd77 dm1801 mduv3x0)
+[[ ${#TARGETS[@]} -eq 0 || "${TARGETS[0]}" == "all" ]] && TARGETS=(gd77 dm1801 mduv3x0 dm1701)
 
 # radio_tool wird nur zum Flashen per Meson gebraucht, nicht zum Bauen
 stub_radio_tool() {
@@ -67,6 +67,8 @@ for t in "${TARGETS[@]}"; do
     dm1801) name="DM1801" ;;
     # Retevis RT3S = TYT MD-UV380/390 (STM32F405, Farbdisplay, GPS)
     mduv3x0) name="RT3S-MD-UV380" ;;
+    # Baofeng DM-1701 / Retevis RT84 (STM32F405, Farbdisplay)
+    dm1701) name="DM1701" ;;
     *) echo "Unbekanntes Ziel: $t" >&2; exit 2 ;;
   esac
   echo "==> N8-DMR-RTX $VERSION fuer $name"
