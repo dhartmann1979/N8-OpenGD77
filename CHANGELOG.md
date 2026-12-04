@@ -2,6 +2,16 @@
 
 ## v0.7.0
 
+### N8-DMR-RTX 0.5: DMR-Empfang mit dem N8-Vocoder (Testfassung)
+- **DMR-Empfang auf RT3S/MD-UV380 und DM-1701:** eigener Treiber für den HR-C6000 nach dessen Handbuch (Layer 2,
+  passiver Empfang), Voice-LC-Header mit Talkgroup oder Privatruf und DMR-ID, Sprach-Bursts mit FEC-Prüfung,
+  Späteinstieg in laufende Rufe, Ende per Terminator. Die Sprache dekodiert der freie **N8-Vocoder** (GPL-3.0) direkt im
+  Funkgerät, kein Hersteller-Codec nötig.
+- **Rufkarte im N8-Design** statt der Frequenz (TG/PC, „von“ DMR-ID, Zeitschlitz) und eine Diagnosezeile zum Einmessen.
+- Bedienung: MONI+5 Betriebsart FM/DMR/M17, MONI+1 Farbcode, MONI+3 Zeitschlitz. Senden in DMR und die Auswahl nach
+  Zeitschlitz folgen. Noch nicht auf echter Hardware getestet.
+- **Baofeng DM-1701 / Retevis RT84** neu: `N8-DMR-RTX-DM1701.bin`.
+
 ### Neuer N8-CPS in Dart/Flutter (Vorschau)
 - **Flasher und Kanal-Editor komplett neu in reinem Dart** – eine App für **Windows, macOS, Linux und Android**
   (Android per USB-OTG-Kabel). Alles aus dem bisherigen CPS ist dabei: die einfache Startseite mit Meine Frequenzen,

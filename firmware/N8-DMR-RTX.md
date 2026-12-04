@@ -6,7 +6,8 @@ OpenGD77-Code**. Dadurch kann sie den freien **N8-Vocoder** (GPL-3.0) als DMR-Sp
 Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
 
 > [!WARNING]
-> **Vorschau.** Version 0.4 kann FM (und GPS auf dem RT3S), aber **noch kein DMR**. DMR mit dem N8-Vocoder folgt in den nächsten Etappen.
+> **Vorschau.** Version 0.5 kann FM (und GPS auf dem RT3S). **DMR-Empfang** mit dem N8-Vocoder ist als **Testfassung**
+> auf RT3S und DM-1701 drin (siehe „DMR testen“), Senden in DMR folgt. GD-77/DM-1801 haben noch kein DMR.
 > Bisher nur im Emulator getestet, noch nicht auf echter Hardware.
 
 | GD-77 / DM-1801 (128x64) | Retevis RT3S (160x128, Farbe) |
@@ -19,8 +20,22 @@ Hersteller-Codec und ohne Lizenzkonflikt verteilt werden.
 |---|---|---|---|
 | Radioddity GD-77 | `N8-DMR-RTX-GD77.bin` | N8-CPS, SGL-Bootloader | Vorschau |
 | Baofeng DM-1801 / DM-860 | `N8-DMR-RTX-DM1801.bin` | N8-CPS, SGL-Bootloader | Vorschau |
-| **Retevis RT3S**, TYT MD-UV380/390 | `N8-DMR-RTX-RT3S-MD-UV380.bin` | N8-CPS, USB-DFU | Vorschau, mit GPS |
-| **Baofeng DM-1701**, Retevis RT84 | `N8-DMR-RTX-DM1701.bin` | N8-CPS, USB-DFU | Vorschau, ab 0.4 |
+| **Retevis RT3S**, TYT MD-UV380/390 | `N8-DMR-RTX-RT3S-MD-UV380.bin` | N8-CPS, USB-DFU | Vorschau, mit GPS, DMR-Empfang (Test) |
+| **Baofeng DM-1701**, Retevis RT84 | `N8-DMR-RTX-DM1701.bin` | N8-CPS, USB-DFU | Vorschau, DMR-Empfang (Test) |
+
+## DMR testen (0.5, RT3S und DM-1701)
+
+1. **MONI + 5** schaltet die Betriebsart FM → **DMR** → M17. **MONI + 1** wählt den Farbcode (CC0 bis CC15),
+   **MONI + 3** den Zeitschlitz. Am besten zuerst mit einem Hotspot oder simplex testen: Diese Fassung empfängt
+   beide Zeitschlitze, die Auswahl nach TS kommt in der nächsten Fassung.
+2. Bei einem Ruf zeigt die Karte statt der Frequenz **TG** bzw. **PC** (Privatruf) mit Nummer und darunter die
+   **DMR-ID** des Sprechers, die LED leuchtet grün und der N8-Vocoder spielt die Sprache ab.
+3. Unter den Pillen steht eine **Diagnosezeile**, z. B. `08 10 10 00 E0 B42 V`: Ereignis (0x82), Rahmentyp (0x51),
+   Farbcode (0x52), Register 0x50, **E** = FEC-Fehler des letzten Sprach-Bursts, **B** = Zahl der Bursts, am Ende
+   die Sprachquelle (**V** = Vocoder-Schnittstelle, **R** = RX-RAM, **?** = noch offen). Ein Foto dieser Zeile
+   während eines Rufs hilft beim Einmessen, falls etwas nicht klappt.
+
+Im Emulator simuliert `dmr 262 2621234` einen Gruppenruf, `dmr 2629999 2621234 p` einen Privatruf, `dmr 0` beendet ihn.
 
 ## Was schon drin ist (0.4)
 
