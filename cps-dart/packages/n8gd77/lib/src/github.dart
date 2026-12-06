@@ -15,6 +15,7 @@ const githubReleases = 'https://api.github.com/repos/dhartmann1979/N8-OpenGD77/r
 
 /// Firmware-Linien, die der CPS aus dem Release anbietet.
 enum FirmwareLine {
+  openN8('OpenN8', 'OpenGD77 für DM-1701 und RT3S im N8-Design; Codec lokal aus der offiziellen TYT MD-9600 v26.45'),
   dmrRtx('N8-DMR-RTX', 'eigene N8-Firmware mit freiem N8-Vocoder, kein Codec nötig'),
   next('N8-OpenGD77-NEXT', 'OpenGD77 Stand 2023 mit DMR, Talker Alias und APRS-Position; Codec aus GD-77 4.3.6'),
   classic('N8-OpenGD77', 'klassisches OpenGD77; Codec aus GD-77 3.1.1'),
@@ -33,6 +34,7 @@ enum FlashTarget {
   dm1801a('Baofeng DM-1801A', 'DM1801A', mk22: Radio.dm1801),
   rd5r('Baofeng RD-5R / DM-5R Tier 2', 'RD5R', mk22: Radio.rd5r),
   rt3s('Retevis RT3S / TYT MD-UV380/390', 'RT3S', stm: StmRadio.mdUv380),
+  rt3s10w('TYT MD-UV380/390 Plus (10 W)', 'RT3S-10W', stm: StmRadio.mdUv380),
   dm1701('Baofeng DM-1701 / Retevis RT84', 'DM1701', stm: StmRadio.dm1701),
   md9600('TYT MD-9600 / Retevis RT90', 'MD9600', stm: StmRadio.md9600),
   md380('TYT MD-380/390', 'MD380', stm: StmRadio.md380);
@@ -45,8 +47,12 @@ enum FlashTarget {
 
   /// Mögliche Asset-Namen je Linie, bevorzugte zuerst.
   List<String> assetNames(FirmwareLine line) => switch (line) {
+    FirmwareLine.openN8 => switch (this) {
+      rt3s || rt3s10w || dm1701 => ['OpenN8-$tag-nocodec.bin'],
+      _ => const [],
+    },
     FirmwareLine.dmrRtx => switch (this) {
-      rt3s => ['N8-DMR-RTX-RT3S-MD-UV380.bin', 'N8-DMR-RTX-MDUV380.bin', 'N8-DMR-RTX-RT3S.bin'],
+      rt3s || rt3s10w => ['N8-DMR-RTX-RT3S-MD-UV380.bin', 'N8-DMR-RTX-MDUV380.bin', 'N8-DMR-RTX-RT3S.bin'],
       dm1801a => ['N8-DMR-RTX-DM1801A.bin', 'N8-DMR-RTX-DM1801.bin'],
       gd77s => ['N8-DMR-RTX-GD77s.bin', 'N8-DMR-RTX-GD77S.bin'],
       _ => ['N8-DMR-RTX-$tag.bin'],

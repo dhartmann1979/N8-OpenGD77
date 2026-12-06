@@ -21,6 +21,8 @@ class _FirmwarePageState extends State<FirmwarePage> {
   String radio = Radio.values.first.id;
   (String, Uint8List)? fw;
   (String, Uint8List)? official;
+  // Codec-Spender für OpenN8 (offizielle TYT MD-9600 v26.45, .bin)
+  (String, Uint8List)? stmDonor;
   bool officialNotNeeded = false;
 
   // Neueste Firmware aus GitHub
@@ -101,6 +103,40 @@ class _FirmwarePageState extends State<FirmwarePage> {
           : 'Bitte einmal die offizielle GD-77-Firmware 3.1.1 (.sgl) unten wählen. Der CPS merkt sie sich lokal.');
     }
     return patchCodec(img, donor);
+  }
+
+  File _md9600DonorFile(AppState s) => File('${_donorDir(s).path}${Platform.pathSeparator}MD9600-v26.45.bin');
+
+  Future<void> _rememberMd9600(AppState s, Uint8List bytes) async {
+    if (!isMd9600Donor(bytes)) return;
+    try {
+      await _donorDir(s).create(recursive: true);
+      await _md9600DonorFile(s).writeAsBytes(bytes, flush: true);
+    } catch (_) {}
+  }
+
+  /// OpenN8: Codec lokal aus der MD-9600-Firmware einsetzen, falls das Image ihn braucht.
+  Future<Uint8List> _withStmCodec(AppState s, Uint8List img) async {
+    if (!isOpenN8(img) || !openN8NeedsCodec(img)) return img;
+    Uint8List? donor;
+    final d = stmDonor;
+    if (d != null) {
+      if (!isMd9600Donor(d.$2)) {
+        throw const N8Exception('Die gewählte Spender-Datei ist nicht die offizielle $md9600DonorLabel.');
+      }
+      donor = d.$2;
+    } else {
+      final f = _md9600DonorFile(s);
+      if (await f.exists()) {
+        final b = await f.readAsBytes();
+        if (isMd9600Donor(b)) donor = b;
+      }
+    }
+    if (donor == null) {
+      throw const N8Exception('OpenN8 braucht für DMR einmal die offizielle $md9600DonorLabel (.bin) als Codec-Spender. '
+          'Bitte unten bei „3 · Codec-Spender“ wählen. Der CPS merkt sie sich lokal, sie wird nie hochgeladen.');
+    }
+    return patchOpenN8Codec(img, donor);
   }
 
   bool get stm => radio.startsWith('stm:');
@@ -194,8 +230,9 @@ class _FirmwarePageState extends State<FirmwarePage> {
       const SizedBox(height: 10),
       Banner8(
         child: Text(stm
-            ? 'STM32-Geräte (DM-1701, MD-UV380/390, RT3S, MD-9600, MD-380/390) bekommen N8-DMR-RTX oder eine selbst gewählte '
-                'OpenRTX-Firmware. Eine offizielle Firmware ist dafür nicht nötig.'
+            ? 'STM32-Geräte (DM-1701, MD-UV380/390, RT3S, MD-9600, MD-380/390) bekommen OpenN8, N8-DMR-RTX oder eine selbst gewählte '
+                'OpenRTX-Firmware. Nur OpenN8 braucht für DMR den Codec: der CPS setzt ihn lokal aus der offiziellen '
+                '$md9600DonorLabel ein, die du selbst bei TYT/Retevis herunterlädst.'
             : 'Die N8-Firmware enthält keinen AMBE-Codec. Er wird beim Flashen lokal aus der offiziellen GD-77-Firmware eingesetzt, '
                 'die du selbst beim Hersteller herunterlädst: 3.1.1 für N8-OpenGD77, 4.3.6 für N8-OpenGD77-NEXT. '
                 'N8-DMR-RTX bringt den freien N8-Vocoder mit und braucht keinen Codec.'),
@@ -237,6 +274,27 @@ class _FirmwarePageState extends State<FirmwarePage> {
             ]),
           ]),
         ),
+        if (stm)
+          Glass(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const H2('3 · Codec-Spender (nur OpenN8)'),
+              const SizedBox(height: 10),
+              fileBox(stmDonor?.$1 ?? 'Keine Datei gewählt – ein früher gewählter Spender wird lokal wiederverwendet'),
+              const SizedBox(height: 10),
+              Row(children: [
+                PillButton('MD-9600 v26.45 .bin wählen …', icon: 'open', onPressed: () async {
+                  final f = await pickBytes(['bin']);
+                  if (f == null) return;
+                  if (!isMd9600Donor(f.$2)) {
+                    s.toast('Das ist nicht die offizielle $md9600DonorLabel – die Prüfsumme passt nicht', bad: true);
+                    return;
+                  }
+                  setState(() => stmDonor = f);
+                  await _rememberMd9600(s, f.$2);
+                }),
+              ]),
+            ]),
+          ),
         if (!stm)
           Glass(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -275,7 +333,7 @@ class _FirmwarePageState extends State<FirmwarePage> {
     await s.run(() async {
       if (stm) {
         final r = StmRadio.parse(radio.substring(4));
-        await runDeviceJob(flashStmJob(prepareStm(image, r)), s.onProgress);
+        await runDeviceJob(flashStmJob(prepareStm(await _withStmCodec(s, image), r)), s.onProgress);
         return '${r.label} erfolgreich geflasht – Gerät aus- und wieder einschalten';
       }
       final r = Radio.parse(radio);
@@ -298,7 +356,7 @@ class _FirmwarePageState extends State<FirmwarePage> {
       final bytes = await downloadAsset(asset, progress: (f) => s.onProgress(f, 'Lade ${asset.name} …'));
       final stmRadio = t.stm;
       if (stmRadio != null) {
-        await runDeviceJob(flashStmJob(prepareStm(bytes, stmRadio)), s.onProgress);
+        await runDeviceJob(flashStmJob(prepareStm(await _withStmCodec(s, bytes), stmRadio)), s.onProgress);
         return '${t.label}: ${asset.name} geflasht – Gerät aus- und wieder einschalten';
       }
       final img = await _withCodec(s, bytes);

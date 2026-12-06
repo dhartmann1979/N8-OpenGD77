@@ -16,6 +16,7 @@ export 'src/github.dart';
 export 'src/model.dart';
 export 'src/plug.dart';
 export 'src/net.dart';
+export 'src/openn8.dart';
 export 'src/sgl.dart';
 export 'src/store.dart';
 export 'src/transport.dart';

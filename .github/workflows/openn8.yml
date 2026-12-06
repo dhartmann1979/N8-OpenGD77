@@ -1,0 +1,51 @@
+name: OpenN8
+
+# OpenN8: N8-Firmware fuer DM-1701 und RT3S auf Basis von OpenGD77 (STM32, Quellstand R20260131).
+# Lizenz wie OpenGD77: nicht-kommerziell. Gebaut wird ohne AMBE-Codec; der N8-CPS setzt ihn lokal ein.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["firmware/openn8/**", "firmware/build-openn8.sh", "firmware/check_nocodec.py", ".github/workflows/openn8.yml"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: OpenN8-${{ matrix.radio }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        radio: [RT3S, RT3S-10W, DM1701]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ARM-Toolchain installieren
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi
+          arm-none-eabi-gcc --version | head -1
+
+      - name: Firmware bauen (ohne AMBE-Codec)
+        run: firmware/build-openn8.sh ${{ matrix.radio }} 2>&1 | tee build.log
+
+      - name: Groesse und N8-Dateien ohne Warnungen
+        run: |
+          arm-none-eabi-size dist/firmware/OpenN8-${{ matrix.radio }}.elf >> "$GITHUB_STEP_SUMMARY"
+          n=$(grep "warning:" build.log | grep -c -E "freifunk|uiSplashScreen|menuFirmwareInfoScreen" || true)
+          echo "### OpenN8-${{ matrix.radio }}: $(grep -c 'warning:' build.log || true) Warnungen gesamt, $n in N8-Dateien" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$n" -gt 0 ]; then grep "warning:" build.log | grep -E "freifunk|uiSplashScreen|menuFirmwareInfoScreen"; exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenN8-${{ matrix.radio }}
+          path: |
+            dist/firmware/OpenN8-${{ matrix.radio }}-nocodec.bin
+            dist/firmware/OpenN8-${{ matrix.radio }}.elf
+            dist/firmware/OpenN8-${{ matrix.radio }}.map
+          if-no-files-found: error
