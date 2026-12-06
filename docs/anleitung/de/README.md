@@ -440,6 +440,8 @@ und DM-1701 ist es genau diese MD-9600-Datei.
 
 **Flashen mit dem N8-CPS (Dart):**
 
+![OpenN8 im Flasher](bilder/dart-openn8.webp)
+
 1. Seite **Firmware**, oben Funkgerät wählen (z. B. „Retevis RT3S / TYT MD-UV380/390“) und als Firmware **OpenN8**.
 2. Beim ersten Mal unten bei **3 · Codec-Spender** die MD-9600-Datei wählen.
 3. Gerät in den Bootloader bringen: aus, PTT und die Taste darüber halten, einschalten (LED blinkt).
