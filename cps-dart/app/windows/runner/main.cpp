@@ -27,7 +27,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1400, 900);
-  if (!window.Create(L"N8 OpenGD77 CPS", origin, size)) {
+  if (!window.Create(L"OpenN8-CPS", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

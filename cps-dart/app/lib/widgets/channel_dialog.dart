@@ -246,7 +246,7 @@ class _ChannelDialogState extends State<_ChannelDialog> {
                     border: Border.all(color: const Color(0x4DBF5AF2)),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Dim('Für N8-OpenGD77-NEXT. Talker Alias sendet beim Drücken der PTT dein Rufzeichen als Text und/oder '
+                    const Dim('Für OpenN8. Talker Alias sendet beim Drücken der PTT dein Rufzeichen als Text und/oder '
                         'deine APRS-Position (dAPRS in-band) mit, ohne eigenen APRS-Kanal.'),
                     const SizedBox(height: 10),
                     Wrap(spacing: 10, runSpacing: 12, children: [

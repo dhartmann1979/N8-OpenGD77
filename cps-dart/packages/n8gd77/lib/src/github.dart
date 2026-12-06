@@ -13,13 +13,9 @@ import 'tyt.dart';
 /// Release-Liste des Projekts (neuestes zuerst).
 const githubReleases = 'https://api.github.com/repos/dhartmann1979/N8-OpenGD77/releases?per_page=10';
 
-/// Firmware-Linien, die der CPS aus dem Release anbietet.
+/// Firmware-Linien, die der CPS aus dem Release anbietet. Seit v0.9.0 gibt es nur noch OpenN8.
 enum FirmwareLine {
-  openN8('OpenN8', 'OpenGD77 für DM-1701 und RT3S im N8-Design; Codec lokal aus der offiziellen TYT MD-9600 v26.45'),
-  dmrRtx('N8-DMR-RTX', 'eigene N8-Firmware mit freiem N8-Vocoder, kein Codec nötig'),
-  next('N8-OpenGD77-NEXT', 'OpenGD77 Stand 2023 mit DMR, Talker Alias und APRS-Position; Codec aus GD-77 4.3.6'),
-  classic('N8-OpenGD77', 'klassisches OpenGD77; Codec aus GD-77 3.1.1'),
-  openrtx('N8-OpenRTX', 'OpenRTX: FM und M17, kein DMR');
+  openN8('OpenN8', 'OpenGD77 im N8-Design mit DMR; Codec lokal aus der offiziellen Hersteller-Firmware');
 
   final String label;
   final String note;
@@ -35,9 +31,7 @@ enum FlashTarget {
   rd5r('Baofeng RD-5R / DM-5R Tier 2', 'RD5R', mk22: Radio.rd5r),
   rt3s('Retevis RT3S / TYT MD-UV380/390', 'RT3S', stm: StmRadio.mdUv380),
   rt3s10w('TYT MD-UV380/390 Plus (10 W)', 'RT3S-10W', stm: StmRadio.mdUv380),
-  dm1701('Baofeng DM-1701 / Retevis RT84', 'DM1701', stm: StmRadio.dm1701),
-  md9600('TYT MD-9600 / Retevis RT90', 'MD9600', stm: StmRadio.md9600),
-  md380('TYT MD-380/390', 'MD380', stm: StmRadio.md380);
+  dm1701('Baofeng DM-1701 / Retevis RT84', 'DM1701', stm: StmRadio.dm1701);
 
   final String label;
   final String tag;
@@ -45,26 +39,11 @@ enum FlashTarget {
   final StmRadio? stm;
   const FlashTarget(this.label, this.tag, {this.mk22, this.stm});
 
+  /// Codec-Spender, den OpenN8 auf diesem Gerät braucht.
+  String get donor => stm != null ? 'TYT MD-9600 v26.45 (.bin)' : 'GD-77 4.3.6 (.sgl)';
+
   /// Mögliche Asset-Namen je Linie, bevorzugte zuerst.
-  List<String> assetNames(FirmwareLine line) => switch (line) {
-    FirmwareLine.openN8 => switch (this) {
-      rt3s || rt3s10w || dm1701 => ['OpenN8-$tag-nocodec.bin'],
-      _ => const [],
-    },
-    FirmwareLine.dmrRtx => switch (this) {
-      rt3s || rt3s10w => ['N8-DMR-RTX-RT3S-MD-UV380.bin', 'N8-DMR-RTX-MDUV380.bin', 'N8-DMR-RTX-RT3S.bin'],
-      dm1801a => ['N8-DMR-RTX-DM1801A.bin', 'N8-DMR-RTX-DM1801.bin'],
-      gd77s => ['N8-DMR-RTX-GD77s.bin', 'N8-DMR-RTX-GD77S.bin'],
-      _ => ['N8-DMR-RTX-$tag.bin'],
-    },
-    FirmwareLine.next => mk22 == null ? const [] : ['N8-OpenGD77-NEXT-$tag-nocodec.bin'],
-    FirmwareLine.classic => switch (this) {
-      dm1801a => ['N8-OpenGD77-DM1801-nocodec.bin'],
-      _ when mk22 != null => ['N8-OpenGD77-$tag-nocodec.bin'],
-      _ => const [],
-    },
-    FirmwareLine.openrtx => stm == null ? const [] : [stm!.artifact],
-  };
+  List<String> assetNames(FirmwareLine line) => ['OpenN8-$tag-nocodec.bin'];
 }
 
 class ReleaseAsset {
@@ -118,7 +97,7 @@ Future<Release> latestRelease({http.Client? client}) async {
   final c = client ?? http.Client();
   try {
     final r = await c
-        .get(Uri.parse(githubReleases), headers: {'Accept': 'application/vnd.github+json', 'User-Agent': 'N8-OpenGD77-CPS'})
+        .get(Uri.parse(githubReleases), headers: {'Accept': 'application/vnd.github+json', 'User-Agent': 'OpenN8-CPS'})
         .timeout(const Duration(seconds: 30));
     if (r.statusCode != 200) throw N8Exception('GitHub: HTTP ${r.statusCode}');
     final all = parseReleases(utf8.decode(r.bodyBytes));
@@ -137,7 +116,7 @@ Future<Release> latestRelease({http.Client? client}) async {
 Future<Uint8List> downloadAsset(ReleaseAsset a, {void Function(double)? progress, http.Client? client}) async {
   final c = client ?? http.Client();
   try {
-    final req = http.Request('GET', Uri.parse(a.url))..headers['User-Agent'] = 'N8-OpenGD77-CPS';
+    final req = http.Request('GET', Uri.parse(a.url))..headers['User-Agent'] = 'OpenN8-CPS';
     final res = await c.send(req).timeout(const Duration(seconds: 30));
     if (res.statusCode != 200) throw N8Exception('${a.name}: HTTP ${res.statusCode}');
     final total = res.contentLength ?? a.size;

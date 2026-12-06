@@ -34,22 +34,14 @@ jobs:
             echo "new=true" >> "$GITHUB_OUTPUT"; echo "Neues Release $tag" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  firmware:
-    uses: ./.github/workflows/firmware.yml
-  openrtx:
-    uses: ./.github/workflows/openrtx.yml
-  n8-dmr-rtx:
-    uses: ./.github/workflows/n8-dmr-rtx.yml
   openn8:
     uses: ./.github/workflows/openn8.yml
-  cps:
-    uses: ./.github/workflows/cps.yml
   cps-dart:
     uses: ./.github/workflows/cps-dart.yml
 
   release:
     name: GitHub-Release
-    needs: [version, firmware, openrtx, n8-dmr-rtx, openn8, cps, cps-dart]
+    needs: [version, openn8, cps-dart]
     if: needs.version.outputs.new == 'true'
     runs-on: ubuntu-24.04
     steps:
@@ -60,16 +52,9 @@ jobs:
       - name: Dateien sammeln
         run: |
           mkdir -p upload
-          find artifacts -type f \( -name '*-nocodec.bin' -o -name 'N8-OpenRTX-*.wrapped.bin' -o -name 'N8-DMR-RTX-*.bin' -o -name 'n8-opengd77-cps*.deb' -o -name 'n8-opengd77-cps*.rpm' \
-            -o -name 'n8-opengd77-cps*.pkg.tar.zst' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' -o -name '99-n8-opengd77.rules' -o -name 'N8-CPS-Dart-*' \) -exec cp {} upload/ \;
-          # CLI je Plattform eindeutig benennen
-          for d in artifacts/N8-OpenGD77-CPS-*; do
-            t=${d##*/N8-OpenGD77-CPS-}
-            [ -f "$d/N8-OpenGD77-CPS-$t/n8gd77" ] && cp "$d/N8-OpenGD77-CPS-$t/n8gd77" "upload/n8gd77-$t"
-            [ -f "$d/N8-OpenGD77-CPS-$t/n8gd77.exe" ] && cp "$d/N8-OpenGD77-CPS-$t/n8gd77.exe" "upload/n8gd77-$t.exe"
-          done
-          # Leerzeichen in Bundle-Namen vermeiden
-          cd upload && for f in *\ *; do [ -e "$f" ] && mv "$f" "${f// /_}"; done; sha256sum * > SHA256SUMS; ls -la
+          find artifacts -type f \( -name 'OpenN8-*-nocodec.bin' -o -name 'OpenN8-CPS-*' \) -exec cp {} upload/ \;
+          cp cps-dart/packaging/99-openn8.rules upload/
+          cd upload && sha256sum * > SHA256SUMS; ls -la
       - name: Release-Notizen
         run: |
           tag="${{ needs.version.outputs.tag }}"
@@ -79,7 +64,7 @@ jobs:
         with:
           tag_name: ${{ needs.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: N8-OpenGD77 ${{ needs.version.outputs.tag }}
+          name: OpenN8 ${{ needs.version.outputs.tag }}
           body_path: notes.md
           files: upload/*
           fail_on_unmatched_files: true

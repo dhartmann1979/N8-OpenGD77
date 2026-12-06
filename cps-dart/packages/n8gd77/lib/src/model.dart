@@ -21,10 +21,10 @@ Uint8List _b(String s, [int ff = 0]) =>
 
 /// Unterstützte OpenGD77-Geräte (MK22-Familie).
 enum Radio {
-  gd77('GD77', 'Radioddity GD-77', 'N8-OpenGD77-GD77-nocodec.bin'),
-  gd77s('GD77S', 'Radioddity GD-77S', 'N8-OpenGD77-GD77s-nocodec.bin'),
-  dm1801('DM1801', 'Baofeng DM-1801 / DM-1801A', 'N8-OpenGD77-DM1801-nocodec.bin'),
-  rd5r('RD5R', 'Baofeng RD-5R', 'N8-OpenGD77-RD5R-nocodec.bin');
+  gd77('GD77', 'Radioddity GD-77', 'OpenN8-GD77-nocodec.bin'),
+  gd77s('GD77S', 'Radioddity GD-77S', 'OpenN8-GD77s-nocodec.bin'),
+  dm1801('DM1801', 'Baofeng DM-1801 / DM-1801A', 'OpenN8-DM1801-nocodec.bin'),
+  rd5r('RD5R', 'Baofeng RD-5R', 'OpenN8-RD5R-nocodec.bin');
 
   final String id;
   final String label;

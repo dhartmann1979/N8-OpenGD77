@@ -1,4 +1,4 @@
-// N8 OpenGD77 CPS – Codeplug, Firmware und DMR-IDs für GD-77, DM-1801, RD-5R, DM-1701, RT3S.
+// OpenN8-CPS – Codeplug, Firmware und DMR-IDs für GD-77, DM-1801, RD-5R, DM-1701, RT3S.
 import 'dart:async';
 import 'dart:io';
 
@@ -28,7 +28,7 @@ class N8App extends StatelessWidget {
   const N8App({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'N8 OpenGD77 CPS',
+        title: 'OpenN8-CPS',
         debugShowCheckedModeBanner: false,
         theme: N8.theme(),
         home: const Shell(),
@@ -152,7 +152,7 @@ class Header extends StatelessWidget {
       const SizedBox(width: 14),
       Flexible(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          GradientText('N8 OpenGD77 CPS',
+          GradientText('OpenN8-CPS',
               style: TextStyle(fontSize: narrow ? 20 : 24, fontWeight: FontWeight.w800, letterSpacing: -0.4),
               gradient: const LinearGradient(colors: [Colors.white, Color(0xFF9BD8FF)])),
           if (!narrow)

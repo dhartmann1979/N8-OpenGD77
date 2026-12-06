@@ -1,0 +1,4 @@
+build/
+dist/
+application/source/linkerdata/codec_bin_section_1.bin
+build-*/

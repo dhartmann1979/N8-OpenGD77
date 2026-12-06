@@ -211,7 +211,7 @@ String _qdmrPower(int p) => switch (p) {
 /// Codeplug als qdmr-YAML (ab qdmr 0.12).
 String toQdmrYaml(Codeplug cp, bool freifunkMode) {
   final y = StringBuffer()
-    ..writeln('---\n# Exportiert vom N8 OpenGD77 CPS – Die N8schicht')
+    ..writeln('---\n# Exportiert vom OpenN8-CPS – Die N8schicht')
     ..writeln('version: 0.12.0')
     ..writeln('settings:\n  introLine1: ${_ys(cp.callsign)}\n  introLine2: "N8schicht"')
     ..writeln('  defaultID: id1')

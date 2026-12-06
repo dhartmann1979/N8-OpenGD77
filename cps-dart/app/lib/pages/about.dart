@@ -17,8 +17,8 @@ class AboutPage extends StatelessWidget {
               const H2('Über'),
               const SizedBox(height: 8),
               const Dim(
-                  'N8 OpenGD77 CPS ist eine Neuentwicklung von Die N8schicht für die quelloffene OpenGD77-Firmware (Kai Ludwig DG4KLU, '
-                  'Roger Clark VK3KYY, Daniel F1RMB, Alex DL4LEX, Colin G4EML u. v. a.) und N8-DMR-RTX auf OpenRTX-Basis.',
+                  'Der OpenN8-CPS ist eine Neuentwicklung von Die N8schicht für die quelloffene OpenGD77-Firmware (Kai Ludwig DG4KLU, '
+                  'Roger Clark VK3KYY, Daniel F1RMB, Alex DL4LEX, Colin G4EML u. v. a.) im N8-Design: OpenN8.',
                   small: false),
               const SizedBox(height: 8),
               const Dim('Lizenz: GPLv2. Nur für Amateurfunk und Bildungszwecke, keine kommerzielle Nutzung.', small: false),
@@ -34,7 +34,7 @@ class AboutPage extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               H2('Impressum'),
               SizedBox(height: 8),
-              Text('N8-OpenGD77 – ein Projekt von Die N8schicht', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text('OpenN8 – ein Projekt von Die N8schicht', style: TextStyle(fontWeight: FontWeight.w700)),
               SizedBox(height: 6),
               Dim('Angaben gemäß § 5 DDG und verantwortlich nach § 18 Abs. 2 MStV: Dennis Prohl\nE-Mail: info(at)auf-der-nachtschicht.de',
                   small: false),

@@ -1,3 +1,0 @@
-[submodule "firmware/openrtx"]
-	path = firmware/openrtx
-	url = https://github.com/OpenRTX/OpenRTX
