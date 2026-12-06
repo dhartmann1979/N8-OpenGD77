@@ -130,7 +130,7 @@ index 64466db..9ce8236 100644
 +	1436,1444,1452,1460,
  };
 diff --git a/core/ui/ui_screens.c b/core/ui/ui_screens.c
-index f9dbdbf..2f680d1 100644
+index f9dbdbf..7d85936 100644
 --- a/core/ui/ui_screens.c
 +++ b/core/ui/ui_screens.c
 @@ -31,6 +31,9 @@ static uint8_t ui_accent;	// UI_ACCENT_*
@@ -143,7 +143,34 @@ index f9dbdbf..2f680d1 100644
  
  #if CONFIG_N8_MENU
  static int n8_mark_width(int h);
-@@ -528,8 +531,13 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
+@@ -172,18 +175,20 @@ void ui_theme_set(uint8_t theme)
+ 	} else {
+ 		// N8 (the default, formerly Dark): Die N8schicht's night blue. Navy black background, blue-gray secondary
+ 		// text and rules, the N8 blue (#5ac8fa) as the highlight (accent_apply)
+-		ui_col.bg = N8_BG;
++		// OpenN8: pale blues as on the N8-GD-88's own panel, a pale dark blue background and lighter blue steps
++		// over it (panels, the hint bar, rules and unlit segments)
++		ui_col.bg = RGB565(28, 56, 96);
+ 		ui_col.fg = RGB565(255, 255, 255);
+-		ui_col.dim = RGB565(154, 170, 190);
+-		ui_col.line = RGB565(40, 56, 80);
++		ui_col.dim = RGB565(176, 208, 236);
++		ui_col.line = RGB565(72, 116, 164);
+ 		ui_col.tx = RGB565(232, 48, 48);
+ 		ui_col.rx = RGB565(48, 200, 96);
+ 		ui_col.warn = RGB565(250, 176, 0);
+-		ui_col.idle = RGB565(64, 80, 104);
++		ui_col.idle = RGB565(60, 100, 148);
+ 		ui_col.focus = N8_BLUE;
+-		ui_col.hint_bg = RGB565(20, 28, 44);
++		ui_col.hint_bg = RGB565(40, 80, 132);
+ 		ui_col.priv = RGB565(150, 130, 255);
+-		ui_col.banner = RGB565(18, 38, 66);	// the title banner: deep N8 blue, white text on it 14:1
++		ui_col.banner = RGB565(44, 88, 144);	// the panels and the title banner: a lighter N8 blue
+ 	}
+ 	ui_col.idle_fg = ui_col.pill_fg;
+ 	accent_apply();
+@@ -528,8 +533,13 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
  			gfx_icon_battery(rx, ty + f->ascent - bh, bw, bh, s->battery_pct, sfg, bc);
  		}
  		int sw = bh + 4;
@@ -159,7 +186,7 @@ index f9dbdbf..2f680d1 100644
  #if CONFIG_GPS
  		if (s->gps != UI_GPS_NONE) {
  			const gps_glyph_t *g = gps_glyph(bh + 1);
-@@ -1549,6 +1557,33 @@ static int n8_scale(int x, int y, int lo, int hi, const char *t)
+@@ -1549,6 +1559,33 @@ static int n8_scale(int x, int y, int lo, int hi, const char *t)
  	return tx + tw + f->w / 2;
  }
  
@@ -193,7 +220,7 @@ index f9dbdbf..2f680d1 100644
  // One meter: full (the scale row over the bar, n8_panel_h high) or compact (the bar alone, one text row high), across
  // x .. x + w. dbm, e4 or mic is read by kind; live says a call or the user's voice is there (else the bar is gray)
  static void n8_meter(int x, int y, int w, bool compact, uint8_t kind, int16_t dbm, uint16_t e4, uint8_t mic, bool live)
-@@ -1607,13 +1642,7 @@ static void n8_meter(int x, int y, int w, bool compact, uint8_t kind, int16_t db
+@@ -1607,13 +1644,7 @@ static void n8_meter(int x, int y, int w, bool compact, uint8_t kind, int16_t db
  		label = "S";
  		seg = 12;
  		gap_at = 9;
@@ -208,7 +235,7 @@ index f9dbdbf..2f680d1 100644
  		amber = 9;
  		red = 11;
  		if (dbm == 0)
-@@ -1640,15 +1669,17 @@ static void n8_meter(int x, int y, int w, bool compact, uint8_t kind, int16_t db
+@@ -1640,15 +1671,17 @@ static void n8_meter(int x, int y, int w, bool compact, uint8_t kind, int16_t db
  	if (pitch < 3)
  		return;
  	int sy = y + 3, by = compact ? y + 3 : sy + tf->h, bh = compact ? f->h - 6 : h - 3 - tf->h - 3;
@@ -229,7 +256,7 @@ index f9dbdbf..2f680d1 100644
  		gfx_fill(sx, by, pitch - 1, bh, c);
  	}
  	if (compact)
-@@ -1684,8 +1715,26 @@ static void n8_meter_panel(int y, const radio_view_t *v)
+@@ -1684,8 +1717,26 @@ static void n8_meter_panel(int y, const radio_view_t *v)
  		dbm = v->dmr.rssi_dbm;
  	e4 = v->dmr.ber_e4;
  #endif
@@ -256,7 +283,7 @@ index f9dbdbf..2f680d1 100644
  }
  #else
  // RX signal meter: segments for -120 .. -60 dBm
-@@ -2876,7 +2925,18 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
+@@ -2876,7 +2927,18 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
  	}
  #endif
  	gfx_clear(ui_col.bg);
@@ -275,7 +302,7 @@ index f9dbdbf..2f680d1 100644
  	if (s->large_text) {
  		draw_home_large(v, s);
  	} else {
-@@ -2888,13 +2948,21 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
+@@ -2888,13 +2950,21 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
  #if CONFIG_N8_HOME
  		// N8: the meter panel under the activity lines, where both fit
  		int ah = ui_layout.activity_h;
@@ -298,7 +325,7 @@ index f9dbdbf..2f680d1 100644
  		} else
  #endif
  		draw_activity(v, s);
-@@ -3515,6 +3583,120 @@ static void n8_dual_info(const ui_state_t *s, int i, int x, int y, bool tx)
+@@ -3515,6 +3585,120 @@ static void n8_dual_info(const ui_state_t *s, int i, int x, int y, bool tx)
  	gfx_text(sm, x, y, fit, rx ? ui_col.rx : tx ? ui_col.tx : ui_col.fg);
  }
  
@@ -419,7 +446,7 @@ index f9dbdbf..2f680d1 100644
  static bool n8_home_dual(const radio_view_t *v, const ui_state_t *s)
  {
  	const ui_layout_t *L = &ui_layout;
-@@ -3523,7 +3705,9 @@ static bool n8_home_dual(const radio_view_t *v, const ui_state_t *s)
+@@ -3523,7 +3707,9 @@ static bool n8_home_dual(const radio_view_t *v, const ui_state_t *s)
  	int w = gfx_width(), top = L->strip_h + 1;
  	int main_h = md->h + lg->h + sm->h + 2 + n8_panel_h();
  	int sub_h = 2 * sm->h + 2 + sm->h;
@@ -430,7 +457,7 @@ index f9dbdbf..2f680d1 100644
  		return false;
  	char buf[48], fit[48];
  	sbuf_t b;
-@@ -3582,7 +3766,9 @@ static bool n8_home_dual(const radio_view_t *v, const ui_state_t *s)
+@@ -3582,7 +3768,9 @@ static bool n8_home_dual(const radio_view_t *v, const ui_state_t *s)
  	if (tx && n8_meter_kind(v) == N8_METER_MIC)
  		kind = N8_METER_MIC;
  	int16_t dbm = rx && p->rssi_dbm != 0 ? p->rssi_dbm : (d->both || rx) ? v->rssi_dbm : 0;
@@ -440,7 +467,7 @@ index f9dbdbf..2f680d1 100644
  	y += n8_panel_h() + 2;
  	gfx_hline(0, y, w, ui_col.line);
  	y += 3;
-@@ -3619,12 +3805,9 @@ static bool n8_home_dual(const radio_view_t *v, const ui_state_t *s)
+@@ -3619,12 +3807,9 @@ static bool n8_home_dual(const radio_view_t *v, const ui_state_t *s)
  	// Its signal: the call's level, or with two receivers the second one's own
  	n8_meter(0, y, w, true, N8_METER_S, qrx ? q->rssi_dbm : 0, 0xFFFFu, 0, qrx);
  	y += sm->h + 2;
@@ -456,7 +483,7 @@ index f9dbdbf..2f680d1 100644
  	return true;
  }
  #endif
-@@ -3634,7 +3817,13 @@ void ui_draw_home_dual(const radio_view_t *v, const ui_state_t *s)
+@@ -3634,7 +3819,13 @@ void ui_draw_home_dual(const radio_view_t *v, const ui_state_t *s)
  	const ui_layout_t *L = &ui_layout;
  	int w = gfx_width();
  	gfx_clear(ui_col.bg);

@@ -1,6 +1,6 @@
 name: n8gd77
 description: Kern des OpenN8-CPS in Dart – Codeplug, Freifunk-Regeln, Firmware-Container und Geräteprotokolle für OpenGD77- und STM32-Funkgeräte.
-version: 0.14.0
+version: 0.14.1
 publish_to: none
 
 environment:

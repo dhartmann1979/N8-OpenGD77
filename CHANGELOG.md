@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.14.1
+
+### Farben wie am N8-GD-88 (RT3S, RT3S 10 W, DM-1701)
+- Das Standard-Farbschema „N8“ ist jetzt in **blassen Blautönen** gehalten wie auf dem Display des N8-GD-88: blasses
+  Dunkelblau als Hintergrund, darüber hellere Blauabstufungen für S-Meter-Felder, Tastenhilfe, Trennlinien und
+  unbeleuchtete Segmente. Schrift weiß bzw. hellblau, Senden rot, Empfang grün und Warnungen gelb bleiben.
+
 ## v0.14.0
 
 ### S-Meter mit Rauschpegel statt Signalbalken (RT3S, RT3S 10 W, DM-1701)

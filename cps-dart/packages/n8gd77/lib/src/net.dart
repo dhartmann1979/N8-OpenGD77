@@ -41,7 +41,7 @@ Future<int> fetchRepeatermapLocator(Store store, String locator, {http.Client? c
   return store.importRepeatermapSearch(await fetchText(repeatermapSearchUrl(locator), client: client));
 }
 
-const _userAgent = 'OpenN8-CPS/0.14.0';
+const _userAgent = 'OpenN8-CPS/0.14.1';
 
 /// Text von einer Adresse laden.
 Future<String> fetchText(String url, {Map<String, String> headers = const {}, http.Client? client}) async {

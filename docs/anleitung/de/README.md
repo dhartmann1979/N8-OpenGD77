@@ -251,7 +251,8 @@ unter **1 · Gerät** wird am Dateinamen erkannt. Dann **Firmware flashen**. Der
 ## 10. OpenN8 am Funkgerät
 
 OpenN8 sieht auf allen Geräten aus wie das **N8-GD-88**: gleiche Statusleiste, gleiche Startanzeige, gleiche Menüs und
-auf RT3S/DM-1701 auch die gleichen Farben. Die Bilder sind am Rechner aus dem Firmware-Code erzeugt (kein Foto vom Gerät).
+auf RT3S/DM-1701 auch die gleichen Farben: blasse Blautöne, ein blasses Dunkelblau als Hintergrund und darüber
+hellere Blauabstufungen (Farbschema „N8“, *Einstellungen › Anzeige*). Die Bilder sind am Rechner aus dem Firmware-Code erzeugt (kein Foto vom Gerät).
 
 | | GD-77-Familie (128×64, einfarbig) | RT3S (160×128, Farbe) |
 |---|---|---|
