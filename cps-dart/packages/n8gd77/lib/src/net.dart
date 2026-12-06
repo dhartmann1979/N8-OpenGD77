@@ -28,7 +28,20 @@ const n8schichtIds = 'https://raw.githubusercontent.com/dhartmann1979/n8schicht/
 /// FM- und DMR-Relais in Deutschland (API-Schlüssel auf Anfrage beim Betreiber).
 const repeatermap = 'https://repeatermap.de/api/v1/repeaters.php';
 
-const _userAgent = 'OpenN8-CPS/0.9.0';
+/// Umkreissuche von repeatermap.de (50 km um den Locator, ohne API-Schlüssel).
+const repeatermapSearch = 'https://repeatermap.de/search.php';
+
+/// Adresse der repeatermap.de-Umkreissuche für einen Locator.
+String repeatermapSearchUrl(String locator) =>
+    '$repeatermapSearch?q=${Uri.encodeQueryComponent(locator.trim().toUpperCase())}';
+
+/// Relais im Umkreis (50 km) des Locators von repeatermap.de holen; ersetzt die repeatermap.de-Liste.
+Future<int> fetchRepeatermapLocator(Store store, String locator, {http.Client? client}) async {
+  if (locatorToLatLon(locator) == null) throw N8Exception('Ungültiger Locator: "$locator"');
+  return store.importRepeatermapSearch(await fetchText(repeatermapSearchUrl(locator), client: client));
+}
+
+const _userAgent = 'OpenN8-CPS/0.12.0';
 
 /// Text von einer Adresse laden.
 Future<String> fetchText(String url, {Map<String, String> headers = const {}, http.Client? client}) async {
@@ -76,11 +89,16 @@ Future<List<UpdateResult>> updateAll(Store store,
       () async => store.importDmrIds('N8schicht', parseN8schichtUsers(await get(n8schichtIds))));
   await step('Relais RadioID', () async => store.importRepeaters('RadioID', await get(radioIdRepeaters)));
   await step('Relais FreeRadioID', () async => store.importRepeaters('FreeRadioID', await get(freeRadioIdRepeaters)));
-  // repeatermap.de (FM- und DMR-Relais in DL) braucht einen eigenen API-Schlüssel des Nutzers
+  // repeatermap.de (FM- und DMR-Relais in DL): mit eigenem API-Schlüssel die ganze Liste,
+  // sonst ohne Schlüssel die Umkreissuche (50 km) um den eigenen Locator
   final token = store.setting('repeatermap_token')?.trim() ?? '';
+  final locator = store.setting('locator')?.trim() ?? '';
   if (token.isNotEmpty) {
     await step('Relais repeatermap.de (FM + DMR)',
         () async => store.importRepeatermap(await get(repeatermap, {'X-API-Token': token})));
+  } else if (locatorToLatLon(locator) != null) {
+    await step('Relais repeatermap.de um $locator (FM + DMR)',
+        () async => store.importRepeatermapSearch(await get(repeatermapSearchUrl(locator))));
   }
   await step('Talkgroups FreeRadioID',
       () async => store.importTalkgroups('FreeRadioID', await get(freeRadioIdTalkgroups)));

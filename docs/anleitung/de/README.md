@@ -134,7 +134,19 @@ zusammen, die ein DMR-Kanal gleichzeitig hören soll (bis zu 32 je Gruppe).
 | DMR-IDs der N8schicht | Die N8schicht |
 | Talkgroups | Die N8schicht (`talkgroup_ids.json`) und FreeRadioID |
 | DMR-IDs nur Amateurfunk (optional) | RadioID.net |
-| FM- und DMR-Relais in Deutschland (optional) | repeatermap.de, mit eigenem API-Schlüssel oder als Datei (**RepeaterMap-Datei …**, JSON oder CSV) |
+| FM- und DMR-Relais in Deutschland | repeatermap.de: ohne Schlüssel alle Relais im Umkreis von 50 km um deinen Locator, mit eigenem API-Schlüssel die ganze Liste |
+
+**Relais nach Locator (repeatermap.de, ohne API-Schlüssel):** unter *Relaislisten* deinen Locator eintragen (z. B.
+`JO41OR`) und **Relais nach Locator holen** drücken. Der CPS übernimmt alle FM- und DMR-Relais im Umkreis von 50 km
+(C4FM, D-Star, TETRA usw. können die Geräte nicht und bleiben draußen); **Jetzt aktualisieren** holt sie ohne Schlüssel
+ebenfalls um den eingetragenen Locator. Die Seite liefert keinen CTCSS-Ton und keinen Farbcode: FM-Relais kommen ohne
+Ton, DMR-Relais mit Farbcode 1 – bitte vor dem Schreiben prüfen. Eine im Browser gespeicherte Suchseite
+(`repeatermap.de/search.php?q=…`, HTML) lässt sich auch mit **RepeaterMap-Datei …** einlesen, ebenso JSON und CSV.
+
+![Relais um den Locator aus repeatermap.de](bilder/openn8-cps-relais-locator.webp)
+
+Auf der Startseite zeigt **Relais in meiner Nähe …** die geholten Relais nach Entfernung sortiert; markieren und
+**Ausgewählte hinzufügen** legt sie als Kanäle an.
 
 **DMR-IDs ins Gerät:** unter *Anzeige* wählen, ob das Gerät Rufzeichen und Vorname (etwa 16.000 Einträge) oder nur das
 Rufzeichen (etwa 21.800 Einträge) zeigt. Passen nicht alle hinein, kommen die bevorzugten ID-Anfänge zuerst

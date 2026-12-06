@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.12.0
+
+### OpenN8-CPS: Relais von RepeaterMap nach Locator
+- **Ohne API-Schlüssel:** unter *Listen > Relaislisten* den eigenen Locator eintragen und **Relais nach Locator holen** –
+  der CPS übernimmt alle FM- und DMR-Relais im Umkreis von 50 km von repeatermap.de (Umkreissuche
+  `search.php?q=<Locator>`), mit Ort, Locator-Position und Entfernung. Ein- und Ausgabe werden richtig herum
+  übernommen (das Gerät empfängt die Relais-Ausgabe).
+- **Jetzt aktualisieren** nutzt die Umkreissuche automatisch, wenn kein API-Schlüssel, aber ein Locator eingetragen ist.
+- **RepeaterMap-Datei …** liest jetzt auch eine gespeicherte Suchseite (HTML).
+- Hinweis: Die Suchseite nennt weder CTCSS-Ton noch Farbcode; FM-Relais kommen ohne Ton, DMR-Relais mit Farbcode 1.
+
 ## v0.11.0
 
 ### Betriebsart AFU / Freifunk

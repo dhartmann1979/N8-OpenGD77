@@ -90,8 +90,8 @@ class _ListsPageState extends State<ListsPage> {
             const H2('Relaislisten (analog + digital)'),
             const SizedBox(height: 6),
             const Dim('DMR-Relais kommen von RadioID.net und FreeRadioID. FM- und DMR-Relais in Deutschland liefert repeatermap.de – '
-                'dafür einen eigenen API-Schlüssel beim Betreiber anfragen und hier eintragen. Eigene Listen (z. B. die Relaisliste '
-                'deines Distrikts) lassen sich als CSV einlesen.'),
+                'ohne Schlüssel alle Relais im Umkreis von 50 km um deinen Locator, mit eigenem API-Schlüssel die ganze Liste. '
+                'Eigene Listen (z. B. die Relaisliste deines Distrikts) lassen sich als CSV einlesen.'),
             const SizedBox(height: 12),
             SyncField(
               label: 'Eigener Locator (für die Umkreissuche)',
@@ -103,6 +103,12 @@ class _ListsPageState extends State<ListsPage> {
               onChanged: (_) {},
               onSubmitted: (v) => s.setSetting('locator', v.trim().toUpperCase()),
             ),
+            const SizedBox(height: 8),
+            Row(children: [
+              const Expanded(child: Dim('Relais im Umkreis von 50 km um den Locator von repeatermap.de holen (ohne API-Schlüssel).')),
+              const SizedBox(width: 8),
+              PillButton('Relais nach Locator holen', icon: 'download', onPressed: _fetching ? null : () => _fetchRepeatermap(s)),
+            ]),
             const SizedBox(height: 10),
             SyncField(
               label: 'API-Schlüssel repeatermap.de',
@@ -132,7 +138,7 @@ class _ListsPageState extends State<ListsPage> {
             ]),
             const SizedBox(height: 8),
             Row(children: [
-              const Expanded(child: Dim('Ohne API-Schlüssel: Relaisliste von repeatermap.de als Datei (JSON oder CSV) einlesen.')),
+              const Expanded(child: Dim('Relaisliste von repeatermap.de als Datei einlesen (API-Antwort JSON, gespeicherte Suchseite HTML oder CSV).')),
               const SizedBox(width: 8),
               PillButton('RepeaterMap-Datei …', icon: 'open', onPressed: () => _importRepeatermap(s)),
             ]),
@@ -223,8 +229,27 @@ class _ListsPageState extends State<ListsPage> {
     }
   }
 
+  bool _fetching = false;
+
+  Future<void> _fetchRepeatermap(AppState s) async {
+    final loc = s.setting('locator').trim().toUpperCase();
+    if (locatorToLatLon(loc) == null) {
+      s.toast('Bitte zuerst deinen Locator eintragen (z. B. JO41OR)', bad: true);
+      return;
+    }
+    setState(() => _fetching = true);
+    try {
+      final n = await fetchRepeatermapLocator(s.store, loc);
+      s.toast('$n FM- und DMR-Relais um $loc von repeatermap.de übernommen');
+    } catch (e) {
+      s.toast('$e', bad: true);
+    } finally {
+      if (mounted) setState(() => _fetching = false);
+    }
+  }
+
   Future<void> _importRepeatermap(AppState s) async {
-    final f = await pickBytes(['json', 'csv', 'txt']);
+    final f = await pickBytes(['json', 'csv', 'txt', 'html', 'htm']);
     if (f == null) return;
     try {
       final (n, notes) = s.store.importRepeatermapFile(utf8.decode(f.$2, allowMalformed: true));

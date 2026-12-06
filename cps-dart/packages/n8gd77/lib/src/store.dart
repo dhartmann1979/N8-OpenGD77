@@ -574,10 +574,13 @@ class Store {
     });
   }
 
-  /// Relaisliste von repeatermap.de aus einer Datei: die JSON-Antwort der API (auch als reine Liste)
-  /// oder eine CSV-Datei. Ersetzt die bisherige repeatermap.de-Liste.
+  /// Relaisliste von repeatermap.de aus einer Datei: die JSON-Antwort der API (auch als reine Liste),
+  /// eine gespeicherte Suchseite (HTML) oder eine CSV-Datei. Ersetzt die bisherige repeatermap.de-Liste.
   (int, List<String>) importRepeatermapFile(String text) {
     final t = text.trimLeft();
+    if (t.startsWith('<') || t.toLowerCase().contains('<table')) {
+      return (importRepeatermapSearch(text), const <String>[]);
+    }
     if (t.startsWith('{') || t.startsWith('[')) {
       final list = parseRepeatermap(t.startsWith('[') ? '{"repeaters":$t}' : t);
       if (list.isEmpty) throw const N8Exception('Keine FM- oder DMR-Relais in der Datei');
@@ -678,6 +681,9 @@ class Store {
 
   /// Relais von repeatermap.de ersetzen (Format `{"repeaters": [...]}`, FM und DMR).
   int importRepeatermap(String json) => _replaceRepeaters('repeatermap.de', parseRepeatermap(json));
+
+  /// Ergebnis der Umkreissuche von repeatermap.de übernehmen (ersetzt die bisherige repeatermap.de-Liste).
+  int importRepeatermapSearch(String html) => _replaceRepeaters('repeatermap.de', parseRepeatermapSearch(html));
 
   /// Eigene Relaisliste aus CSV ersetzen. Liefert Anzahl und Hinweise zu übersprungenen Zeilen.
   (int, List<String>) importRepeatersCsv(String source, String csv) {
@@ -889,6 +895,81 @@ List<Repeater> parseRepeatermap(String json) {
       lon: lon == 0 ? null : lon,
     ));
   }
+  return out;
+}
+
+/// Umkreissuche von repeatermap.de (`search.php?q=<Locator>`, ohne API-Schlüssel) lesen.
+/// Die Seite liefert eine HTML-Tabelle: Rufzeichen, RX (MHz) = Relais-Eingabe, TX (MHz) = Relais-Ausgabe,
+/// Mode, QTH, Locator, Entfernung (km). Nur FM und DMR, denn mehr können die Geräte nicht.
+List<Repeater> parseRepeatermapSearch(String html) {
+  String clean(String s) => s
+      .replaceAll(RegExp(r'<[^>]*>'), ' ')
+      .replaceAllMapped(RegExp(r'&#(x?)([0-9a-fA-F]+);'),
+          (m) => String.fromCharCode(int.tryParse(m[2]!, radix: m[1]!.isEmpty ? 10 : 16) ?? 32))
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll('&auml;', 'ä')
+      .replaceAll('&ouml;', 'ö')
+      .replaceAll('&uuml;', 'ü')
+      .replaceAll('&Auml;', 'Ä')
+      .replaceAll('&Ouml;', 'Ö')
+      .replaceAll('&Uuml;', 'Ü')
+      .replaceAll('&szlig;', 'ß')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&amp;', '&')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  double? num(String s) => double.tryParse(s.replaceAll(RegExp(r'[^0-9,.\-]'), '').replaceAll(',', '.'));
+  final rowRe = RegExp(r'<tr[^>]*>(.*?)</tr>', caseSensitive: false, dotAll: true);
+  final cellRe = RegExp(r'<t([hd])[^>]*>(.*?)</t[hd]>', caseSensitive: false, dotAll: true);
+  Map<String, int>? cols;
+  final out = <Repeater>[];
+  for (final row in rowRe.allMatches(html)) {
+    final cells = [for (final c in cellRe.allMatches(row[1]!)) clean(c[2]!)];
+    if (cells.isEmpty) continue;
+    final low = cells.map((c) => c.toLowerCase()).toList();
+    if (low.any((c) => c.startsWith('rufzeichen') || c.startsWith('callsign'))) {
+      int find(bool Function(String) f) => low.indexWhere(f);
+      cols = {
+        'call': find((c) => c.startsWith('rufzeichen') || c.startsWith('callsign')),
+        'rx': find((c) => c.startsWith('rx')),
+        'tx': find((c) => c.startsWith('tx')),
+        'mode': find((c) => c.startsWith('mode') || c.startsWith('betriebsart')),
+        'qth': find((c) => c.startsWith('qth') || c.startsWith('ort')),
+        'loc': find((c) => c.startsWith('locator')),
+        'dist': find((c) => c.startsWith('entfernung') || c.startsWith('distance')),
+      };
+      continue;
+    }
+    final c = cols;
+    if (c == null || c['rx']! < 0 || c['tx']! < 0) continue;
+    String get(String k) => c[k]! >= 0 && c[k]! < cells.length ? cells[c[k]!] : '';
+    final mode = get('mode').toLowerCase();
+    if (mode != 'fm' && mode != 'dmr') continue;
+    final inp = num(get('rx')), outp = num(get('tx'));
+    if (inp == null || outp == null) continue;
+    final rx = (outp * 1e6).round(), tx = (inp * 1e6).round();
+    if (rx <= 0 || tx <= 0 || rx > _u32max || tx > _u32max) continue;
+    final loc = get('loc').replaceAll(' ', '');
+    final p = locatorToLatLon(loc);
+    out.add(Repeater(
+      source: 'repeatermap.de',
+      callsign: get('call').split(' ').first.toUpperCase(),
+      rxHz: rx,
+      txHz: tx,
+      colorCode: 1,
+      city: get('qth'),
+      country: 'Germany',
+      network: '',
+      mode: mode,
+      tone: '',
+      lat: p?.$1,
+      lon: p?.$2,
+      distanceKm: num(get('dist')),
+    ));
+  }
+  if (cols == null) throw const N8Exception('repeatermap.de: keine Relaistabelle in der Antwort');
   return out;
 }
 

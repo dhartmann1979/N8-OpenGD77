@@ -68,7 +68,7 @@ Firmware und OpenN8-CPS gibt es unter [Releases](https://github.com/dhartmann197
 - **Betriebsart AFU/Freifunk** umschalten; Freifunk: senden nur auf PMR446 (500 mW) und Freenet (1 W), empfangen überall.
 - **Grundeinstellungen** (Rufzeichen, DMR-ID, Betriebsart, Vorgaben für neue Kanäle, eigener Bandplan, eigene Listen) als
   Datei sichern und laden, auf Wunsch automatisch in jeden gelesenen Codeplug übernehmen.
-- **Eigene Band- und Frequenzpläne** als CSV ein- und auslesen, **RepeaterMap-Relaislisten** per API-Schlüssel oder als Datei.
+- **Eigene Band- und Frequenzpläne** als CSV ein- und auslesen, **RepeaterMap-Relais nach Locator** (50 km Umkreis, ohne API-Schlüssel), per API-Schlüssel oder als Datei.
 
 ## Aufbau
 

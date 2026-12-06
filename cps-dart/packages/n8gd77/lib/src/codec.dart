@@ -4,7 +4,6 @@
 /// und Next (Spender GD-77 4.3.6).
 library;
 
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'bytes.dart';
