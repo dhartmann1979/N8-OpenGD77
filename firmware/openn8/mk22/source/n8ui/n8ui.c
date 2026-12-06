@@ -288,6 +288,81 @@ void n8ui_home(const n8ui_home_t *h)
 		n8ui_hint(h->hint_left, h->hint_right);
 }
 
+// One dual watch pane at y0, h rows high (ui_screens.c dual_pane, 128x64: box 10 px wide, name in 6x12, info in 5x8)
+static void dual_pane(int i, const n8ui_pane_t *p, int y0, int h)
+{
+	const n8font_t *sm = n8ui_small, *md = n8ui_medium;
+	int w = L.w, tw = md->w + 4, x0 = tw + (sm->w + 1) / 2;
+	bool fill = p->selected || p->rx;
+	if (fill)
+		n8gfx_round_fill(0, y0, tw, h, FG);
+	else
+		n8gfx_rect(0, y0, tw, h, FG);
+	n8gfx_text(md, (tw - md->w + 1) / 2, y0, i ? "B" : "A", fill ? BG : FG);
+	if (p->selected) {	// the marker: a small arrow under the letter
+		int my = y0 + h - 5;
+		for (int r = 0; r < 5; r++) {
+			int len = r < 3 ? r + 1 : 5 - r;
+			n8gfx_hline(3, my + r, len, BG);
+		}
+	}
+	// The name row: number, name, and at its right the pill or the note
+	int end = w;
+	if (p->pill != NULL) {
+		int pw = n8gfx_text_width(sm, p->pill) + 6;
+		n8gfx_round_fill(w - pw, y0 + 2, pw, sm->h, FG);
+		n8gfx_text(sm, w - pw + 3, y0 + 2, p->pill, BG);
+		end = w - pw - sm->w / 2;
+	} else if (p->note != NULL && p->note[0]) {
+		int nw = n8gfx_text_width(sm, p->note);
+		if (nw <= end - x0 - 6 * md->w) {
+			n8gfx_text(sm, end - nw, y0 + (md->h - sm->h + 1) / 2, p->note, FG);
+			end -= nw + sm->w;
+		}
+	}
+	int x = x0;
+	if (p->number != NULL)
+		x = n8gfx_text(md, x, y0, p->number, FG) + md->w / 2;
+	char fit[32];
+	n8gfx_text_fit(md, p->name != NULL ? p->name : "", end - x, fit, sizeof fit);
+	if (p->rx) {
+		n8gfx_fill(x - 1, y0, n8gfx_text_width(md, fit) + 2, md->h, FG);
+		n8gfx_text(md, x, y0, fit, BG);
+	} else {
+		n8gfx_text(md, x, y0, fit, FG);
+	}
+	// The info row: at its right the note (where the pill took the name row's right) or info_right
+	int iy = y0 + md->h;
+	const char *r = p->pill != NULL ? p->note : p->info_right;
+	end = w;
+	if (r != NULL && r[0]) {
+		int rw = n8gfx_text_width(sm, r);
+		if (rw <= w - x0 - 6 * sm->w) {
+			n8gfx_text(sm, w - rw, iy, r, FG);
+			end = w - rw - sm->w;
+		}
+	}
+	if (p->info != NULL)
+		text_fit(sm, x0, iy, end - x0, p->info, FG);
+}
+
+void n8ui_dual(const n8ui_pane_t *a, const n8ui_pane_t *b, const char *hint_left, const char *hint_right)
+{
+	int w = L.w, top = L.strip_h + 1;
+	n8gfx_fill(0, L.strip_h, w, L.hint_y - L.strip_h, BG);
+	int ph = n8ui_medium->h + n8ui_small->h;	// 20 on the 64 px panel
+	int gap = L.hint_y - 1 - top - 2 * ph;	// the rule between them in the middle of the gap, as on the N8-GD-88
+	if (gap > 4)
+		gap = 4;
+	if (gap < 2)
+		gap = 2;
+	dual_pane(0, a, top, ph);
+	n8gfx_hline(0, top + ph + gap / 2, w, FG);
+	if (top + 2 * ph + gap <= L.hint_y - 1)
+		dual_pane(1, b, top + ph + gap, ph);
+	n8ui_hint(hint_left, hint_right);
+}
+
 static int call_line(const n8font_t *f, int y, const char *t)
 {
 	if (t == NULL || !t[0] || y + f->h > L.hint_y)

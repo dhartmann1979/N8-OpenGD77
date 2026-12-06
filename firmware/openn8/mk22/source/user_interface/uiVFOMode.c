@@ -363,6 +363,18 @@ void uiVFOModeUpdateScreen(int txTimeSecs)
 		case QSO_DISPLAY_DEFAULT_SCREEN:
 			lastHeardClearLastID();
 
+			// OpenN8: dual watch as on the N8-GD-88: VFO A and B as two panes
+			if ((screenOperationMode[nonVolatileSettings.currentVFONumber] == VFO_SCREEN_OPERATION_DUAL_SCAN) &&
+					(uiDataGlobal.FreqEnter.index == 0) && uiDataGlobal.Scan.active)
+			{
+				uiDataGlobal.displayQSOStatePrev = QSO_DISPLAY_DEFAULT_SCREEN;
+				uiDataGlobal.isDisplayingQSOData = false;
+				uiDataGlobal.receivedPcId = 0x00;
+				n8RenderVFOHome(txTimeSecs, nonVolatileSettings.currentVFONumber);
+				displayRender();
+				break;
+			}
+
 			// OpenN8: Home as on the N8-GD-88, in the plain VFO (scan, sweep, typing and the details keep OpenGD77's layout)
 			if ((uiDataGlobal.displayChannelSettings == false) && (uiDataGlobal.FreqEnter.index == 0) &&
 					(screenOperationMode[nonVolatileSettings.currentVFONumber] == VFO_SCREEN_OPERATION_NORMAL) &&

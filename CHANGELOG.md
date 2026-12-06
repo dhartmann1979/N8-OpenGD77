@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.13.0
+
+### Hauptanzeige wie am N8-GD-88 (Zweikanal)
+- **RT3S, RT3S 10 W, DM-1701:** neuer N8-GD-88-Stand (v26.12b13) und die Zweikanal-Hauptanzeige nach dem Vorbild des
+  N8-GD-88 jetzt auch auf dem 160×128-Display: gewählter Kanal groß (A/B, Nummer, Name, **PTT**, große Frequenz mit MHz,
+  Zone und Leistung, Ton/Bandbreite bzw. Sprechziel, „Gehört … her“, S-Meter), darunter der andere Kanal klein mit
+  eigenem S-Meter, der letzte Ruf und „# Optionen / Zurück stopp“. Einschalten: `*` und **7 Dual**.
+- Die kleine Schrift auf RT3S/DM-1701 kann jetzt **ä, ö, ü, Ä, Ö, Ü und ß** („Gehört“ statt „Gehort“).
+- **GD-77, GD-77S, DM-1801/A, RD-5R:** Dual Watch (VFO A und B) zeigt beide VFOs als Felder A und B wie die
+  128×64-Anzeige des N8-GD-88, mit **PTT**/**RX**, Ton bzw. Zeitschlitz/Farbcode und „Gehört … her“; in der Statusleiste
+  steht **DUAL**.
+- Betriebsart AFU/Freifunk: Eine Umstellung im OpenN8-CPS wird auf RT3S/DM-1701 jetzt auch in die
+  Codeplug-Einstellung des N8-GD-88 übernommen, damit sie beim nächsten Codeplug-Schreiben nicht zurückspringt.
+- Mit dem neuen N8-GD-88-Stand kommt auf RT3S/DM-1701 der Schalter **Grenzstreifen BE/PL** (*Einstellungen › Sprechen &
+  Hören*): innerhalb von 10 km zur Grenze nach Belgien oder Polen sendet Freenet höchstens mit 500 mW (Vfg. 45/2025).
+
 ## v0.12.0
 
 ### OpenN8-CPS: Relais von RepeaterMap nach Locator

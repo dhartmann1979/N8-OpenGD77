@@ -142,6 +142,80 @@ static bool n8Receiving(void)
 	return (trxTransmissionEnabled == false) && ((getAudioAmpStatus() & AUDIO_AMP_MODE_RF) != 0);
 }
 
+// --- dual watch --------------------------------------------------------------------------------------------------
+
+// OpenGD77's dual watch (VFO A and B in turn): the N8-GD-88 dual Home, when each was last heard
+static uint32_t n8HeardMs[2];
+static bool n8HeardSeen[2];
+
+static bool n8DualActive(void)
+{
+	return (menuSystemGetCurrentMenuNumber() == UI_VFO_MODE) && uiDataGlobal.Scan.active &&
+			(uiDataGlobal.Scan.scanType == SCAN_TYPE_DUAL_WATCH);
+}
+
+// "8s her", "42m her", "3h her" (N8-GD-88 sb_age)
+static void n8Age(char *out, size_t len, uint32_t ms)
+{
+	uint32_t s = ms / 1000u;
+	if (s < 60u)
+	{
+		snprintf(out, len, "%us her", (unsigned)s);
+	}
+	else if (s < 3600u)
+	{
+		snprintf(out, len, "%um her", (unsigned)(s / 60u));
+	}
+	else
+	{
+		snprintf(out, len, "%uh her", (unsigned)(s / 3600u));
+	}
+}
+
+static void n8DualPane(int i, n8ui_pane_t *p, char *name, char *info, char *note, size_t len)
+{
+	struct_codeplugChannel_t *ch = &settingsVFOChannel[i];
+	bool cur = (nonVolatileSettings.currentVFONumber == i);
+	bool rx = cur && n8Receiving();
+	memset(p, 0, sizeof(*p));
+	n8Freq(name, len, ch->rxFreq);
+	p->name = name;
+	if (ch->chMode == RADIO_MODE_DIGITAL)
+	{
+		snprintf(info, len, "TS%d CC%d", codeplugChannelIsFlagSet(ch, CHANNEL_FLAG_TIMESLOT_TWO) ? 2 : 1, ch->rxColor);
+		p->info_right = "DMR";
+	}
+	else
+	{
+		char t[12];
+		n8Tone(t, sizeof(t), (ch->txTone != CODEPLUG_CSS_TONE_NONE) ? ch->txTone : ch->rxTone, 'T');
+		snprintf(info, len, "%s %s", t[0] ? t : "Kein Ton", codeplugChannelIsFlagSet(ch, CHANNEL_FLAG_BW_25K) ? "25k" : "12.5k");
+		p->info_right = "FM";
+	}
+	p->info = info;
+	if (rx && (ch->chMode == RADIO_MODE_DIGITAL) && (LinkHead != NULL) && (LinkHead->id != 0))
+	{
+		p->info = LinkHead->contact;	// the caller, as on the N8-GD-88
+	}
+	if (n8HeardSeen[i])
+	{
+		n8Age(note, len, ticksGetMillis() - n8HeardMs[i]);
+		p->note = note;
+	}
+	p->selected = cur;
+	p->rx = rx;
+	p->pill = rx ? "RX" : (cur ? "PTT" : NULL);
+}
+
+static void n8RenderDual(void)
+{
+	n8ui_pane_t a, b;
+	char an[16], ai[24], aa[12], bn[16], bi[24], ba[12];
+	n8DualPane(0, &a, an, ai, aa, sizeof(an));
+	n8DualPane(1, &b, bn, bi, ba, sizeof(bn));
+	n8ui_dual(&a, &b, "Dual A+B", "Taste stopp");
+}
+
 // --- status strip ------------------------------------------------------------------------------------------------
 
 void n8RenderHeader(bool isVFODualWatchScanning, bool isVFOSweepScanning)
@@ -171,9 +245,14 @@ void n8RenderHeader(bool isVFODualWatchScanning, bool isVFOSweepScanning)
 			blink = !blink;
 		}
 	}
-	if (isVFODualWatchScanning)
+	if (isVFODualWatchScanning || n8DualActive())
 	{
-		s.word = "DW";
+		s.word = "DUAL";	// as on the N8-GD-88
+		if (n8Receiving() && (nonVolatileSettings.currentVFONumber < 2))
+		{
+			n8HeardMs[nonVolatileSettings.currentVFONumber] = ticksGetMillis();
+			n8HeardSeen[nonVolatileSettings.currentVFONumber] = true;
+		}
 	}
 	else if (isVFOSweepScanning)
 	{
@@ -382,6 +461,11 @@ void n8RenderVFOHome(int txTimeSecs, int vfoNumber)
 	if (trxTransmissionEnabled)
 	{
 		n8Tx(txTimeSecs, true);
+		return;
+	}
+	if (n8DualActive())
+	{
+		n8RenderDual();
 		return;
 	}
 	n8ui_home_t h;

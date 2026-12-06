@@ -131,6 +131,32 @@ int main(int argc, char **argv)
 	save(dir, "home_frei");
 	s.word = "AFU";
 
+	// Dual watch (VFO A and B)
+	n8ui_begin(W, H);
+	n8ui_clear();
+	s.mode = "FM";
+	s.word = "DUAL";
+	n8ui_strip(&s, NULL);
+	n8ui_pane_t da = { NULL, "149.025", "PTT", "3h her", "Kein Ton 12.5k", NULL, true, false };
+	n8ui_pane_t db = { NULL, "446.19375", NULL, "42m her", "TS2 CC1", "DMR", false, false };
+	n8ui_dual(&da, &db, "Dual A+B", "Taste stopp");
+	save(dir, "home_dual");
+	s.state = N8UI_RX;
+	s.mode = "DMR";
+	s.bars = 4;
+	n8ui_strip(&s, NULL);
+	da.pill = NULL;
+	da.selected = false;
+	db.pill = "RX";
+	db.rx = true;
+	db.selected = true;
+	db.info = "DL1ABC TG 262";
+	n8ui_dual(&da, &db, "Dual A+B", "Taste stopp");
+	save(dir, "home_dual_rx");
+	s.state = N8UI_IDLE;
+	s.bars = 2;
+	s.word = "AFU";
+
 	H = 48;
 	n8ui_begin(W, H);
 	n8ui_clear();

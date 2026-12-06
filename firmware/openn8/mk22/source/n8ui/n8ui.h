@@ -71,6 +71,20 @@ void n8ui_list_marks(bool more_above, bool more_below);
 // A value being set (OpenGD77 QuickKeys): label on the inverse bar, value under it
 void n8ui_setting(const char *label, const char *value);
 
+// Dual watch (N8-GD-88 ui_draw_home_dual, 128 px class): two panes, A above B, each a letter box (filled on the
+// selected pane, an outline on the other, a marker under the selected letter), the name in the medium font with a pill
+// or a note at its right, then a row in the small font with a note at its right; a rule between the panes
+typedef struct {
+	const char *number;	// "3" before the name, NULL: none
+	const char *name;	// channel name, or the frequency
+	const char *pill;	// "PTT", "RX", NULL
+	const char *note;	// right of the name where no pill is ("8s her"), else right of the info row
+	const char *info;	// "TG 3100 USA", "T100.0 25k"
+	const char *info_right;	// right of the info row ("444.500"), NULL
+	bool selected;
+	bool rx;		// a call comes in here: the box filled, the name inverse
+} n8ui_pane_t;
+void n8ui_dual(const n8ui_pane_t *a, const n8ui_pane_t *b, const char *hint_left, const char *hint_right);
 // Split OpenGD77's "Label:Value" entry text into its two parts (in place)
 const char *n8ui_split_entry(char *text);
 

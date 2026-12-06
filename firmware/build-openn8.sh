@@ -34,7 +34,7 @@ n8gd88_src() {
     git -C "$dir" checkout -q "$commit"
   fi
   [ -n "$(ls -A "$dir/third_party/tinyusb" 2>/dev/null)" ] || ( cd "$dir" && tools/checkout-submodules.sh >&2 )
-  # OpenN8-Aenderungen an N8-GD-88 (firmware/n8-gd-88-patches): Freenet FM+digital, Betriebsart im Codeplug
+  # OpenN8-Aenderungen an N8-GD-88 (firmware/n8-gd-88-patches): Betriebsart auch im OpenN8-Codeplug (0xEE)
   local p
   for p in "$ROOT"/firmware/n8-gd-88-patches/*.patch; do
     [ -f "$p" ] || continue

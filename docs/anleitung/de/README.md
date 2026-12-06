@@ -260,12 +260,23 @@ auf RT3S/DM-1701 auch die gleichen Farben. Die Bilder sind am Rechner aus dem Fi
 | Eingehender Ruf | ![](../../screenshots/openn8-gd77-anruf.png) | ![](../../screenshots/openn8-rt3s-anruf.png) |
 | Senden | ![](../../screenshots/openn8-gd77-senden.png) | ![](../../screenshots/openn8-rt3s-senden.png) |
 | Menü | ![](../../screenshots/openn8-gd77-menue.png) | ![](../../screenshots/openn8-rt3s-menue.png) |
+| Zweikanal (Dual Watch) | ![](../../screenshots/openn8-gd77-dual.png) | ![](../../screenshots/openn8-rt3s-dual.png) |
+| Zweikanal: Ruf / Senden | ![](../../screenshots/openn8-gd77-dual-empfang.png) | ![](../../screenshots/openn8-rt3s-dual-senden.png) |
 
 **Aufbau der Startanzeige:** oben die Statusleiste (Betriebsart, Zeitschlitz, Akku), darunter groß der Kanalname, die
 Zeile „Empfang“/„SPRICHT“ mit Rufzeichen, Chips für TG, Farbcode und Leistung, unten die letzte Aktivität und die
 Tastenhilfe („Grün Menü“, „Rot VFO“ bzw. „Rot Kanal“). Beim Senden erscheint groß **TX** mit Ziel und Zeit, „PTT
 loslassen zum Beenden“. Menüs sind nummeriert; der gewählte Eintrag ist ein voller heller Balken, unten steht „Grün OK“
 und „Rot Zurück“.
+
+**Zweikanal-Anzeige (wie am N8-GD-88):** Im Zweikanal-Betrieb zeigt die Startanzeige beide Kanäle A und B. Auf
+RT3S und DM-1701 ist der gewählte Kanal groß: Kennung A/B, Nummer und Name, rechts **PTT**, darunter die Frequenz in
+großer Schrift mit „MHz“, Zone und Leistung, dann Sprechziel oder Ton und Bandbreite und rechts „Gehört … her“, darunter
+das S-Meter (beim Senden MIC, bei einem DMR-Ruf BER). Unter einem Strich der andere Kanal klein mit Frequenz, Sprechziel,
+„Gehört … her“ und eigenem S-Meter, ganz unten der letzte Ruf und „# Optionen“ / „Zurück stopp“. Einschalten: `*`
+(Schnelleinstellungen) und **7 Dual**, oder die Sprechziel-Taste lang drücken. Die GD-77-Familie zeigt bei OpenGD77s
+Dual Watch (VFO A und B, im VFO-Schnellmenü „Dual Watch“) die beiden VFOs als Felder A und B wie die 128×64-Anzeige des
+N8-GD-88, mit **PTT**/**RX** und „Gehört … her“; eine beliebige Taste beendet Dual Watch.
 
 **Zwei Grundlagen, eine Oberfläche:**
 
