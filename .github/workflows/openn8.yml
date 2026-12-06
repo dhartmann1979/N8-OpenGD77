@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        radio: [RT3S, RT3S-10W, DM1701]
+        radio: [RT3S, RT3S-10W, DM1701, MD9600, MD380, MD2017]
     steps:
       - uses: actions/checkout@v4
 

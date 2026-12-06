@@ -23,6 +23,9 @@ for radio in "${TARGETS[@]}"; do
     RT3S)     platform=MDUV380;     variant="" ;;
     RT3S-10W) platform=MDUV380;     variant=UV380_PLUS_10W ;;
     DM1701)   platform=RT84_DM1701; variant=DM1701 ;;
+    MD9600)   platform=MD9600;      variant="" ;;
+    MD380)    platform=MD380;       variant="" ;;
+    MD2017)   platform=MD2017;      variant="" ;;
     *) echo "Unbekanntes Geraet: $radio (RT3S|RT3S-10W|DM1701)" >&2; exit 2 ;;
   esac
   bdir="build-$radio"
