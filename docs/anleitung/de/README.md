@@ -273,10 +273,17 @@ und „Rot Zurück“.
 RT3S und DM-1701 ist der gewählte Kanal groß: Kennung A/B, Nummer und Name, rechts **PTT**, darunter die Frequenz in
 großer Schrift mit „MHz“, Zone und Leistung, dann Sprechziel oder Ton und Bandbreite und rechts „Gehört … her“, darunter
 das S-Meter (beim Senden MIC, bei einem DMR-Ruf BER). Unter einem Strich der andere Kanal klein mit Frequenz, Sprechziel,
-„Gehört … her“ und eigenem S-Meter, ganz unten der letzte Ruf und „# Optionen“ / „Zurück stopp“. Einschalten: `*`
+„Gehört … her“ und eigenem S-Meter, ganz unten „# Optionen“ / „Zurück stopp“ (beim Senden darüber „SPRICHT auf A“
+mit der Sprechzeit). Einschalten: `*`
 (Schnelleinstellungen) und **7 Dual**, oder die Sprechziel-Taste lang drücken. Die GD-77-Familie zeigt bei OpenGD77s
 Dual Watch (VFO A und B, im VFO-Schnellmenü „Dual Watch“) die beiden VFOs als Felder A und B wie die 128×64-Anzeige des
 N8-GD-88, mit **PTT**/**RX** und „Gehört … her“; eine beliebige Taste beendet Dual Watch.
+
+**S-Meter und Rauschpegel (RT3S, DM-1701):** Die Startanzeige hat immer ein S-Meter, auch im Einkanal-Betrieb
+(ganz unten über der Tastenhilfe), im Zweikanal-Betrieb eins je Kanal. Die Signalbalken in der Statusleiste entfallen
+dafür. Ihr Wert, der Pegel, den der Empfänger gerade misst, steht als **blasser grauer Schatten** im S-Meter (im
+Zweikanal-Betrieb in dem des oberen, großen Kanals): Ohne Ruf zeigt er den Rauschpegel, bei einem Ruf leuchten die
+Segmente farbig (grün, ab S9 gelb, ab +40 rot). Die Zeile „Empfang auf A“ unter den Kanälen gibt es nicht mehr.
 
 **Zwei Grundlagen, eine Oberfläche:**
 

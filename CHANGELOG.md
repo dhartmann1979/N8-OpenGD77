@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.14.0
+
+### S-Meter mit Rauschpegel statt Signalbalken (RT3S, RT3S 10 W, DM-1701)
+- **Zweikanal-Anzeige:** Die Zeile „Empfang auf A“ unter den Kanälen entfällt, jeder Kanal hat sein eigenes S-Meter.
+  Nur beim Senden steht dort „SPRICHT auf A“ mit der Sprechzeit.
+- **Statusleiste:** Die Signalbalken vor dem Akku entfallen auf der Startanzeige. Ihr Wert erscheint als blasser grauer
+  Schatten im S-Meter (Zweikanal: im oberen, großen Kanal) und zeigt ohne Ruf den Rauschpegel; ein Ruf leuchtet farbig darüber.
+- **Einkanal-Anzeige (Simplex):** jetzt auch mit S-Meter, eine Zeile über der Tastenhilfe, mit demselben Rauschschatten.
+  Die Empfangszeile darüber nennt dann nur noch „Empfang“ bzw. „Squelch offen“.
+
 ## v0.13.0
 
 ### Hauptanzeige wie am N8-GD-88 (Zweikanal)
