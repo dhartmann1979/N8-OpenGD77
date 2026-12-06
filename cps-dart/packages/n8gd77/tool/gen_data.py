@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Erzeugt lib/src/data.g.dart aus den Binärdateien des Rust-Kerns (Schlüsseltabellen, SGL-Header)."""
-import base64, pathlib
-root = pathlib.Path(__file__).resolve().parents[4] / 'cps/crates/n8gd77-core/src/data'
+"""Erzeugt lib/src/seed.g.dart aus tool/seed/*.json (Bandplan, Frequenzlisten, Talkgroups).
+
+lib/src/data.g.dart (Schlüsseltabellen, SGL-Header) stammt aus dem früheren Rust-Kern (Git-Historie bis v0.8.0) und
+wird nur neu erzeugt, wenn dessen Datenordner angegeben wird: tool/gen_data.py <.../n8gd77-core/src/data>
+"""
+import base64, pathlib, sys
+root = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 out = ['// GENERIERT von tool/gen_data.py – nicht von Hand ändern.', "import 'dart:convert';", "import 'dart:typed_data';", '']
 def emit(name, path):
     b = base64.b64encode(path.read_bytes()).decode()
@@ -10,15 +14,15 @@ def emit(name, path):
     out.extend(f"    '{c}'" for c in chunks)
     out.append(');')
     out.append('')
-emit('sglTable', root / 'sgl_table.bin')
-for f in sorted(root.glob('header*.bin')):
-    emit('sgl' + f.stem.split('_')[0].capitalize(), f)
-for f in sorted((root / 'tyt').glob('*.bin')):
-    emit('tytKey' + f.stem.capitalize(), f)
-(pathlib.Path(__file__).resolve().parents[1] / 'lib/src/data.g.dart').write_text('\n'.join(out))
+if root is not None:
+    emit('sglTable', root / 'sgl_table.bin')
+    for f in sorted(root.glob('header*.bin')):
+        emit('sgl' + f.stem.split('_')[0].capitalize(), f)
+    for f in sorted((root / 'tyt').glob('*.bin')):
+        emit('tytKey' + f.stem.capitalize(), f)
+    (pathlib.Path(__file__).resolve().parents[1] / 'lib/src/data.g.dart').write_text('\n'.join(out))
 
-# Mitgelieferte Listen (Bandplan, Frequenzlisten, Talkgroups) aus dem Rust-Store,
-# exportiert mit `cargo test -p n8gd77-store --test golden -- --ignored`
+# Mitgelieferte Listen (Bandplan, Frequenzlisten, Talkgroups): tool/seed/*.json werden von Hand gepflegt
 seed = pathlib.Path(__file__).resolve().parent / 'seed'
 s = ['// GENERIERT von tool/gen_data.py – nicht von Hand ändern.', "import 'dart:convert';", '']
 for name, f in [('seedJson', 'seed.json'), ('talkgroupsFreeRadioIdJson', 'talkgroups-freeradioid.json')]:

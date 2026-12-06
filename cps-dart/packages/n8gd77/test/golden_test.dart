@@ -1,6 +1,6 @@
-// Vergleich mit dem Rust-Kern: dieselben Eingaben müssen bitgleiche Ergebnisse liefern.
-// Seit v0.11.0 (Betriebsart-Marker "AF"/"FK", Freifunk-Modus ohne „nur Empfang“) sind die Codeplug-Hashes neu erzeugt.
-// Vergleichsdaten: cargo test -p n8gd77-core --test golden -- --ignored
+// Bitgleichheit: dieselben Eingaben müssen dieselben Ergebnisse liefern (Hashes in test/golden/hashes.json, ursprünglich
+// aus dem früheren Rust-Kern). Seit v0.11.0 (Betriebsart-Marker "AF"/"FK", Freifunk-Modus ohne „nur Empfang“) sind die
+// Codeplug-Hashes neu erzeugt.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -69,7 +69,7 @@ void main() {
     expect(toQdmrYaml(cp, true), File('$dir/qdmr_ff.yaml').readAsStringSync());
     final (back, notes) = channelsFromCsv(channelsToCsv(cp), cp);
     expect(notes, isEmpty);
-    // „In Zone überspringen“ steht nicht in der CSV (wie im Rust-Kern)
+    // „In Zone überspringen“ steht nicht in der CSV (wie bisher)
     expect(back, [for (final c in cp.channels) c.copy()..skipZone = false]);
   });
 }

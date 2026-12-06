@@ -52,7 +52,7 @@ class Bootloader {
     return Radio.fromTag(await _transfer(List.filled(8, 0xFF)));
   }
 
-  /// Überträgt ein fertig gepatchtes Roh-Image (mit Codec bzw. N8-DMR-RTX).
+  /// Überträgt ein fertig gepatchtes Roh-Image (mit Codec).
   Future<void> flash(Radio radio, List<int> image, Progress progress) async {
     final ids = radio.ids;
     final payload = encryptPayload(radio, image);

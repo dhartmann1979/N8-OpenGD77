@@ -60,11 +60,6 @@ OfficialFirmware decryptOfficialFirmware(Uint8List sglFile) {
   throw const WrongOfficialFirmwareException('Keine passende GD-77-Firmware (3.1.1 oder 4.3.6)');
 }
 
-/// Kennung der eigenen N8-Firmware N8-DMR-RTX (braucht keinen Hersteller-Codec).
-final n8DmrRtxMarker = ascii.encode('N8-DMR-RTX');
-
-bool isN8DmrRtx(List<int> image) => indexOfBytes(image, n8DmrRtxMarker) >= 0;
-
 bool hasCodec(List<int> image) {
   final layout = Layout.ofImage(image) ?? Layout.classic;
   for (final (s, e) in layout.ranges) {
@@ -76,7 +71,7 @@ bool hasCodec(List<int> image) {
   return false;
 }
 
-bool needsCodec(List<int> image) => !isN8DmrRtx(image) && !hasCodec(image);
+bool needsCodec(List<int> image) => !hasCodec(image);
 
 Uint8List patchCodec(List<int> n8Image, OfficialFirmware official) {
   final layout = Layout.ofImage(n8Image);

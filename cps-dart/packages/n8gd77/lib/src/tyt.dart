@@ -35,15 +35,15 @@ const _headerLen = 0x80;
 const _dataOffset = 0x100;
 
 enum StmRadio {
-  dm1701('DM1701', 'Baofeng DM-1701 / Retevis RT84', 'N8-OpenRTX-DM-1701.wrapped.bin'),
-  mdUv380('MDUV380', 'TYT MD-UV380/390 / Retevis RT3S', 'N8-OpenRTX-MD-UV380-390.wrapped.bin'),
-  md9600('MD9600', 'TYT MD-9600 / Retevis RT90', 'N8-OpenRTX-MD-9600.wrapped.bin'),
-  md380('MD380', 'TYT MD-380/390', 'N8-OpenRTX-MD-380-390.wrapped.bin');
+  dm1701('DM1701', 'Baofeng DM-1701 / Retevis RT84'),
+  mdUv380('MDUV380', 'TYT MD-UV380/390 / Retevis RT3S'),
+  // MD-9600 und MD-380: keine OpenN8-Firmware, aber ihre Original-Firmware dient als Codec-Spender
+  md9600('MD9600', 'TYT MD-9600 / Retevis RT90'),
+  md380('MD380', 'TYT MD-380/390');
 
   final String id;
   final String label;
-  final String artifact;
-  const StmRadio(this.id, this.label, this.artifact);
+  const StmRadio(this.id, this.label);
 
   Uint8List get key => switch (this) {
         StmRadio.dm1701 => data.tytKeyDm1701,

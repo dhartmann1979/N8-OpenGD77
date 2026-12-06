@@ -10,7 +10,7 @@ void main() {
   final golden = jsonDecode(File('test/golden/store.json').readAsStringSync()) as Map<String, dynamic>;
   List<Map<String, dynamic>> js(List<Repeater> l) => l.map((r) => r.toJson()).toList();
 
-  test('Parser bitgleich zu Rust', () {
+  test('Parser bitgleich zu den Vergleichsdaten', () {
     const rm = '''{"repeaters":[
         {"call":"db0abc","mode":"FM","rx":145.075,"tx":145.675,"lat":52.4,"lon":13.06,"qth":"Potsdam","ctcss":"67.0 Hz"},
         {"call":"DB0DMR","mode":"DMR","rx":"438,4","tx":430.8,"lat":48.1,"lon":11.6,"qth":"Muenchen","cc":3},

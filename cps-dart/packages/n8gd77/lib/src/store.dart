@@ -1,4 +1,4 @@
-/// SQLite-Datenbank des OpenN8-CPS (gleiches Schema wie der Rust-Store, Dateien sind austauschbar).
+/// SQLite-Datenbank des OpenN8-CPS.
 ///
 /// Eine Datei enthält den bearbeiteten Codeplug (Kanäle, Zonen, Kontakte, RX-Gruppen), die Vorlage
 /// des zuletzt gelesenen Geräts, Bandplan, Frequenzlisten, Talkgroups, Relais und DMR-IDs.
@@ -816,7 +816,7 @@ int? _mhz(String s) {
   return v == null ? null : (v * 1000000).round();
 }
 
-/// Wie Rusts `parse::<u8>()`: nur 0 bis 255, sonst null.
+/// Ganzzahl 0 bis 255, sonst null.
 int? _u8(String s) {
   if (!RegExp(r'^\+?[0-9]+$').hasMatch(s)) return null;
   final v = int.tryParse(s);

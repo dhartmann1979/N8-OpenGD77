@@ -1,7 +1,6 @@
 # Build-Ausgaben
 /dist/
 /firmware/openn8/mk22/build*/
-/firmware/openn8/stm32/build*/
 *.sgl
 *.o
 *.d
