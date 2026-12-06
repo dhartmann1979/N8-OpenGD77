@@ -21,7 +21,7 @@ class _FirmwarePageState extends State<FirmwarePage> {
   String radio = Radio.values.first.id;
   (String, Uint8List)? fw;
   (String, Uint8List)? official;
-  // Codec-Spender für OpenN8 (offizielle TYT MD-9600 v26.45, .bin)
+  // Codec-Spender für RT3S/DM-1701 (Original-Firmware .bin, z. B. TYT MD-9600 v26.45 für die DM-1701)
   (String, Uint8List)? stmDonor;
 
   // Neueste Firmware aus GitHub
@@ -106,25 +106,53 @@ class _FirmwarePageState extends State<FirmwarePage> {
 
   File _md9600DonorFile(AppState s) => File('${_donorDir(s).path}${Platform.pathSeparator}MD9600-v26.45.bin');
 
-  Future<void> _rememberMd9600(AppState s, Uint8List bytes) async {
-    if (!isMd9600Donor(bytes)) return;
+  File _rfDonorFile(AppState s, String board) => File('${_donorDir(s).path}${Platform.pathSeparator}rf-$board.bin');
+
+  /// Passt die Datei als Codec-Spender für dieses STM32-Gerät? Beschreibung oder null.
+  String? _stmDonorName(Uint8List b, StmRadio r) {
+    final n = rfDonorName(b, rfBoardFor(r.id));
+    if (n != null) return n;
+    return r == StmRadio.dm1701 && isMd9600Donor(b) ? md9600DonorLabel : null;
+  }
+
+  Future<void> _rememberStmDonor(AppState s, StmRadio r, Uint8List bytes) async {
     try {
       await _donorDir(s).create(recursive: true);
-      await _md9600DonorFile(s).writeAsBytes(bytes, flush: true);
+      if (rfDonorName(bytes, rfBoardFor(r.id)) != null) {
+        await _rfDonorFile(s, rfBoardFor(r.id)).writeAsBytes(bytes, flush: true);
+      }
+      if (isMd9600Donor(bytes)) await _md9600DonorFile(s).writeAsBytes(bytes, flush: true);
     } catch (_) {}
   }
 
-  /// OpenN8: Codec lokal aus der MD-9600-Firmware einsetzen, falls das Image ihn braucht.
-  Future<Uint8List> _withStmCodec(AppState s, Uint8List img) async {
+  /// STM32: Codec lokal aus der Original-Firmware einsetzen, falls das Image ihn braucht.
+  /// N8-GD-88-Images (seit v0.10.0) über die Codec-Karten von RadioFoundry, ältere OpenGD77-Images wie bisher.
+  Future<Uint8List> _withStmCodec(AppState s, Uint8List img, StmRadio r) async {
+    if (isRfImage(img)) {
+      final board = rfBoardFor(r.id);
+      if (rfAppBase + img.length > 0x080C0000) return img; // enthält den Codec schon
+      final cands = <Uint8List>[];
+      final d = stmDonor;
+      if (d != null) cands.add(d.$2);
+      for (final f in [_rfDonorFile(s, board), if (r == StmRadio.dm1701) _md9600DonorFile(s)]) {
+        if (await f.exists()) cands.add(await f.readAsBytes());
+      }
+      for (final c in cands) {
+        if (rfDonorName(c, board) != null) return rfMerge(img, c, board);
+      }
+      throw N8Exception(r == StmRadio.dm1701
+          ? 'OpenN8 braucht für DMR einmal eine Original-Firmware als Codec-Spender: die $md9600DonorLabel (.bin) oder '
+              'die Baofeng/Radioddity DM-1701-Firmware (z. B. V02.06). Bitte unten bei „3 · Codec-Spender“ wählen. '
+              'Der CPS merkt sie sich lokal, sie wird nie hochgeladen.'
+          : 'OpenN8 braucht für DMR einmal die Original-Firmware des RT3S/MD-UV380 (.bin, z. B. RT3S(CSV)-V19.06 oder '
+              'MD-UV380(CSV)-V19.26) als Codec-Spender. Bitte unten bei „3 · Codec-Spender“ wählen. '
+              'Der CPS merkt sie sich lokal, sie wird nie hochgeladen.');
+    }
     if (!isOpenN8(img) || !openN8NeedsCodec(img)) return img;
     Uint8List? donor;
     final d = stmDonor;
-    if (d != null) {
-      if (!isMd9600Donor(d.$2)) {
-        throw const N8Exception('Die gewählte Spender-Datei ist nicht die offizielle $md9600DonorLabel.');
-      }
-      donor = d.$2;
-    } else {
+    if (d != null && isMd9600Donor(d.$2)) donor = d.$2;
+    if (donor == null) {
       final f = _md9600DonorFile(s);
       if (await f.exists()) {
         final b = await f.readAsBytes();
@@ -132,8 +160,7 @@ class _FirmwarePageState extends State<FirmwarePage> {
       }
     }
     if (donor == null) {
-      throw const N8Exception('OpenN8 braucht für DMR einmal die offizielle $md9600DonorLabel (.bin) als Codec-Spender. '
-          'Bitte unten bei „3 · Codec-Spender“ wählen. Der CPS merkt sie sich lokal, sie wird nie hochgeladen.');
+      throw const N8Exception('Dieses ältere OpenN8-Image braucht die offizielle $md9600DonorLabel (.bin) als Codec-Spender.');
     }
     return patchOpenN8Codec(img, donor);
   }
@@ -227,8 +254,9 @@ class _FirmwarePageState extends State<FirmwarePage> {
       const SizedBox(height: 10),
       Banner8(
         child: Text(stm
-            ? 'OpenN8 für RT3S und DM-1701 enthält keinen AMBE-Codec. Der CPS setzt ihn beim Flashen lokal aus der offiziellen '
-                '$md9600DonorLabel ein, die du selbst bei TYT/Retevis herunterlädst. Sie wird nie hochgeladen.'
+            ? 'OpenN8 für RT3S und DM-1701 (N8-GD-88-Basis) enthält keinen AMBE-Codec. Der CPS setzt ihn beim Flashen lokal aus '
+                'einer Original-Firmware ein, die du selbst herunterlädst: DM-1701 aus der $md9600DonorLabel oder der '
+                'DM-1701-Firmware, RT3S aus der RT3S-/MD-UV380-Firmware. Sie wird nie hochgeladen.'
             : 'OpenN8 enthält keinen AMBE-Codec. Er wird beim Flashen lokal aus der offiziellen GD-77-Firmware 4.3.6 (.sgl) '
                 'eingesetzt, die du selbst bei Radioddity herunterlädst. Der CPS merkt sie sich, sie wird nie hochgeladen.'),
       ),
@@ -275,15 +303,19 @@ class _FirmwarePageState extends State<FirmwarePage> {
               fileBox(stmDonor?.$1 ?? 'Keine Datei gewählt – ein früher gewählter Spender wird lokal wiederverwendet'),
               const SizedBox(height: 10),
               Row(children: [
-                PillButton('MD-9600 v26.45 .bin wählen …', icon: 'open', onPressed: () async {
+                PillButton('Original-Firmware .bin wählen …', icon: 'open', onPressed: () async {
                   final f = await pickBytes(['bin']);
                   if (f == null) return;
-                  if (!isMd9600Donor(f.$2)) {
-                    s.toast('Das ist nicht die offizielle $md9600DonorLabel – die Prüfsumme passt nicht', bad: true);
+                  final r = StmRadio.parse(radio.substring(4));
+                  final name = _stmDonorName(f.$2, r);
+                  if (name == null) {
+                    s.toast('Diese Datei ist keine bekannte Original-Firmware für ${r.label} – die Prüfsumme passt nicht',
+                        bad: true);
                     return;
                   }
                   setState(() => stmDonor = f);
-                  await _rememberMd9600(s, f.$2);
+                  await _rememberStmDonor(s, r, f.$2);
+                  s.toast('Codec-Spender erkannt: $name');
                 }),
               ]),
             ]),
@@ -324,7 +356,7 @@ class _FirmwarePageState extends State<FirmwarePage> {
     await s.run(() async {
       if (stm) {
         final r = StmRadio.parse(radio.substring(4));
-        await runDeviceJob(flashStmJob(prepareStm(await _withStmCodec(s, image), r)), s.onProgress);
+        await runDeviceJob(flashStmJob(prepareStm(await _withStmCodec(s, image, r), r)), s.onProgress);
         return '${r.label} erfolgreich geflasht – Gerät aus- und wieder einschalten';
       }
       final r = Radio.parse(radio);
@@ -347,7 +379,7 @@ class _FirmwarePageState extends State<FirmwarePage> {
       final bytes = await downloadAsset(asset, progress: (f) => s.onProgress(f, 'Lade ${asset.name} …'));
       final stmRadio = t.stm;
       if (stmRadio != null) {
-        await runDeviceJob(flashStmJob(prepareStm(await _withStmCodec(s, bytes), stmRadio)), s.onProgress);
+        await runDeviceJob(flashStmJob(prepareStm(await _withStmCodec(s, bytes, stmRadio), stmRadio)), s.onProgress);
         return '${t.label}: ${asset.name} geflasht – Gerät aus- und wieder einschalten';
       }
       final img = await _withCodec(s, bytes);

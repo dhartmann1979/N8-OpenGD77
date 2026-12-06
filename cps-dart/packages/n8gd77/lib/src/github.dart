@@ -15,7 +15,7 @@ const githubReleases = 'https://api.github.com/repos/dhartmann1979/OpenN8/releas
 
 /// Firmware-Linien, die der CPS aus dem Release anbietet. Seit v0.9.0 gibt es nur noch OpenN8.
 enum FirmwareLine {
-  openN8('OpenN8', 'OpenGD77 im N8-Design mit DMR; Codec lokal aus der offiziellen Hersteller-Firmware');
+  openN8('OpenN8', 'N8-Design mit DMR (GD-77-Familie: OpenGD77, RT3S/DM-1701: N8-GD-88); Codec lokal aus der offiziellen Hersteller-Firmware');
 
   final String label;
   final String note;
@@ -40,7 +40,11 @@ enum FlashTarget {
   const FlashTarget(this.label, this.tag, {this.mk22, this.stm});
 
   /// Codec-Spender, den OpenN8 auf diesem Gerät braucht.
-  String get donor => stm != null ? 'TYT MD-9600 v26.45 (.bin)' : 'GD-77 4.3.6 (.sgl)';
+  String get donor => switch (stm) {
+        StmRadio.dm1701 => 'TYT MD-9600 v26.45 oder DM-1701-Original (.bin)',
+        StmRadio.mdUv380 => 'RT3S-/MD-UV380-Original (.bin)',
+        _ => 'GD-77 4.3.6 (.sgl)',
+      };
 
   /// Mögliche Asset-Namen je Linie, bevorzugte zuerst.
   List<String> assetNames(FirmwareLine line) => ['OpenN8-$tag-nocodec.bin'];

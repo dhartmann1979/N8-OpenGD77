@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# OpenN8 – N8-Firmware auf Basis von OpenGD77 fuer alle unterstuetzten Geraete
+# OpenN8 DMR Firmware fuer alle unterstuetzten Geraete
 # Aufruf: firmware/build-openn8.sh [Geraet ...|all|stm32|mk22]
-#   STM32 (Quelle openn8/stm32, OpenGD77 R20260131): RT3S RT3S-10W DM1701
-#   MK22  (Quelle openn8/mk22,  OpenGD77 Stand 2023): GD77 GD77s DM1801 DM1801A RD5R
+#   STM32 (Quelle N8-GD-88/RadioFoundry, MIT, Stand in firmware/n8-gd-88.lock): RT3S RT3S-10W DM1701
+#   MK22  (Quelle openn8/mk22, OpenGD77 Stand 2023): GD77 GD77s DM1801 DM1801A RD5R
 # Ergebnis: dist/firmware/OpenN8-<Geraet>-nocodec.bin (+ .elf, .map)
 #
 # Die Images enthalten KEINEN AMBE-Codec. Der OpenN8-CPS setzt ihn beim Flashen lokal ein:
-# STM32 aus der offiziellen TYT-MD-9600-Firmware v26.45, MK22 aus der offiziellen GD-77-Firmware 4.3.6.
+# DM-1701 aus TYT MD-9600 v26.45 oder DM-1701-Original, RT3S aus RT3S/MD-UV380-Original, MK22 aus GD-77 4.3.6.
+# STM32: N8GD88=<Checkout> setzen, sonst wird der Stand aus firmware/n8-gd-88.lock nach firmware/n8-gd-88 geholt.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -24,13 +25,32 @@ esac
 command -v arm-none-eabi-gcc >/dev/null || { echo "arm-none-eabi-gcc fehlt" >&2; exit 1; }
 mkdir -p "$DIST"
 
+n8gd88_src() {
+  local dir="${N8GD88:-$ROOT/firmware/n8-gd-88}" repo commit
+  repo=$(sed -n 's/^repo=//p' "$ROOT/firmware/n8-gd-88.lock")
+  commit=$(sed -n 's/^commit=//p' "$ROOT/firmware/n8-gd-88.lock")
+  if [ ! -f "$dir/Makefile" ]; then
+    git clone -q "$repo" "$dir" >&2
+    git -C "$dir" checkout -q "$commit"
+  fi
+  [ -n "$(ls -A "$dir/third_party/tinyusb" 2>/dev/null)" ] || ( cd "$dir" && tools/checkout-submodules.sh >&2 )
+  # Name im Geraet: OpenN8 (Herkunft N8-GD-88/RadioFoundry bleibt im Info-Text)
+  sed -i 's/"N8-GD-88  ", "N8 ", ""/"OpenN8  ", "N8 ", ""/' "$dir/core/ui/ui_screens.c"
+  sed -i 's|sb_str(&b, "N8-GD-88 (RadioFoundry)\\n");|sb_str(\&b, "OpenN8 (N8-GD-88/RadioFoundry)\\n");|' "$dir/core/ui/ui_menus.c"
+  grep -q '"OpenN8  "' "$dir/core/ui/ui_screens.c" && grep -q 'OpenN8 (N8-GD-88/RadioFoundry)' "$dir/core/ui/ui_menus.c" \
+    || { echo "OpenN8-Namen nicht eingesetzt" >&2; exit 1; }
+  echo "$dir"
+}
+
 build_stm() {
-  local radio=$1 platform=$2 variant=$3 src="$ROOT/firmware/openn8/stm32" bdir="build-$1"
-  rm -rf "$src/$bdir"
-  make -C "$src" -j"$JOBS" all BUILD_DIR="$bdir" PLATFORM="$platform" VARIANT="$variant" OUT_NAME="OpenN8-$radio-nocodec"
-  cp "$src/$bdir/OpenN8-$radio-nocodec.bin" "$DIST/"
-  cp "$src/$bdir/MDUV380_FW.elf" "$DIST/OpenN8-$radio.elf"
-  cp "$src/$bdir/MDUV380_FW.map" "$DIST/OpenN8-$radio.map"
+  local radio=$1 board=$2 power=${3:-} src out
+  src=$(n8gd88_src)
+  out=$board${power:+-$power}
+  # Spanisch aus, damit die N8-Funktionen in die 720 KB passen; Deutsch ist Standard
+  make -C "$src" -j"$JOBS" BOARD="$board" ${power:+POWER=$power} LTO=1 CONFIG_LANG_ES=n
+  cp "$src/build/$out/rfoundry_$out.bin" "$DIST/OpenN8-$radio-nocodec.bin"
+  cp "$src/build/$out/rfoundry_$out.elf" "$DIST/OpenN8-$radio.elf"
+  cp "$src/build/$out/rfoundry_$out.map" "$DIST/OpenN8-$radio.map" 2>/dev/null || true
 }
 
 build_mk22() {
@@ -45,9 +65,9 @@ build_mk22() {
 for radio in "${TARGETS[@]}"; do
   echo "==> OpenN8 $radio"
   case "$radio" in
-    RT3S)     build_stm RT3S MDUV380 "" ;;
-    RT3S-10W) build_stm RT3S-10W MDUV380 UV380_PLUS_10W ;;
-    DM1701)   build_stm DM1701 RT84_DM1701 DM1701 ;;
+    RT3S)     build_stm RT3S mduv380 ;;
+    RT3S-10W) build_stm RT3S-10W mduv380 10w ;;
+    DM1701)   build_stm DM1701 dm1701 ;;
     GD77|GD77s|DM1801|DM1801A|RD5R) build_mk22 "$radio" ;;
     *) echo "Unbekanntes Geraet: $radio" >&2; exit 2 ;;
   esac

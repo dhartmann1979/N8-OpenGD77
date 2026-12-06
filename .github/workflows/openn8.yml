@@ -1,7 +1,7 @@
 name: OpenN8
 
-# OpenN8: N8-Firmware auf Basis von OpenGD77 fuer alle Geraete (STM32: RT3S, DM-1701; MK22: GD-77, GD-77S, DM-1801/A, RD-5R).
-# Lizenz wie OpenGD77: nicht-kommerziell. Gebaut wird ohne AMBE-Codec; der OpenN8-CPS setzt ihn lokal ein.
+# OpenN8 DMR Firmware fuer alle Geraete. RT3S und DM-1701: N8-GD-88 (RadioFoundry, MIT), Stand aus firmware/n8-gd-88.lock.
+# GD-77, GD-77S, DM-1801/A, RD-5R: OpenGD77 (nicht-kommerziell). Gebaut wird ohne AMBE-Codec; der OpenN8-CPS setzt ihn lokal ein.
 on:
   push:
     branches-ignore: [main]
