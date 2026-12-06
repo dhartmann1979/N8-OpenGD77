@@ -21,8 +21,8 @@ class HomePage extends StatelessWidget {
         const Banner8(
           color: N8.green,
           child: Text.rich(TextSpan(children: [
-            TextSpan(text: 'Freifunk-Modus ist an: ', style: TextStyle(fontWeight: FontWeight.w700)),
-            TextSpan(text: 'gesendet wird nur auf PMR446 und Freenet mit höchstens 500 mW, empfangen überall.'),
+            TextSpan(text: 'Betriebsart Freifunk: ', style: TextStyle(fontWeight: FontWeight.w700)),
+            TextSpan(text: 'gesendet wird nur auf PMR446 (500 mW) und Freenet (1 W), FM und DMR, empfangen überall.'),
           ])),
         ),
       const _Flow(),

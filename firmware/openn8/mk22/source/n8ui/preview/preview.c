@@ -33,7 +33,7 @@ static void save(const char *dir, const char *name)
 int main(int argc, char **argv)
 {
 	const char *dir = argc > 1 ? argv[1] : ".";
-	n8ui_strip_t s = { N8UI_IDLE, "DMR", NULL, false, 2, 84, false, false };
+	n8ui_strip_t s = { N8UI_IDLE, "DMR", "AFU", false, 2, 84, false, false };
 
 	n8ui_begin(W, H);
 	n8ui_clear();
@@ -104,6 +104,32 @@ int main(int argc, char **argv)
 	n8ui_list_marks(true, true);
 	n8ui_hint("Gr\xfcn OK", "Rot Zur\xfc" "ck");
 	save(dir, "menu_options");
+
+	// Betriebsart umschalten (Optionen > Radio Optionen)
+	n8ui_begin(W, H);
+	n8ui_clear();
+	n8ui_strip(&s, "Radio Optionen");
+	char o0[] = "Betriebsart:Freifunk", o1[] = "Bandgrenzen:An", o2[] = "DMR Filterzeit:10s", o3[] = "Scan Pause:5s", o4[] = "Scan Schritt:30ms";
+	char *os[] = { o0, o1, o2, o3, o4 };
+	for (int r = 0; r < 5; r++) {
+		const char *val = n8ui_split_entry(os[r]);
+		n8ui_list_row(r, r == 0, 0, os[r], val);
+	}
+	n8ui_list_marks(false, true);
+	n8ui_hint("Gr\xfcn OK", "Rot Zur\xfc" "ck");
+	save(dir, "menu_opmode");
+
+	// Freifunk-Modus auf einem PMR446-Kanal
+	n8ui_begin(W, H);
+	n8ui_clear();
+	s.mode = "FMN";
+	s.word = "FREI";
+	n8ui_strip(&s, NULL);
+	n8ui_home_t p = { 1, "PMR 1", false, false, NULL, "446.00625 MHz", false, false, "Kein Ton 12.5k", 2, "0.5W", true,
+		"SQ5", "Noch keine Aktivit\xe4t", false, -1, "Gr\xfcn Men\xfc", "Rot VFO" };
+	n8ui_home(&p);
+	save(dir, "home_frei");
+	s.word = "AFU";
 
 	H = 48;
 	n8ui_begin(W, H);

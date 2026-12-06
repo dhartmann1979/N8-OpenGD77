@@ -1,4 +1,5 @@
 // Vergleich mit dem Rust-Kern: dieselben Eingaben müssen bitgleiche Ergebnisse liefern.
+// Seit v0.11.0 (Betriebsart-Marker "AF"/"FK", Freifunk-Modus ohne „nur Empfang“) sind die Codeplug-Hashes neu erzeugt.
 // Vergleichsdaten: cargo test -p n8gd77-core --test golden -- --ignored
 import 'dart:convert';
 import 'dart:io';

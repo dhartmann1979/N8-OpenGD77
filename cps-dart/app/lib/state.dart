@@ -10,7 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'io/devices.dart';
 
-const appVersion = '0.10.0';
+const appVersion = '0.11.0';
 
 String mhzText(int hz) {
   var s = (hz / 1e6).toStringAsFixed(5);
@@ -90,7 +90,7 @@ class AppState extends ChangeNotifier {
   String lastUpdate = '';
   List<UpdateResult> updateReport = [];
 
-  static const settingKeys = ['locator', 'repeatermap_token', 'use_radioid', 'id_sources', 'expert', 'id_len', 'id_prefer'];
+  static const settingKeys = ['repeatermap_token', ...profileKeys];
 
   Future<void> init() async {
     try {
@@ -184,6 +184,75 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ------------------------------------------------------------ Grundeinstellungen
+
+  /// Leistungsstufe für einen neuen Kanal: die Vorgabe, auf PMR446/Freenet höchstens deren Grenze.
+  int defaultPower(int txHz) {
+    final d = int.tryParse(setting('def_power', '0')) ?? 0;
+    final m = ff.maxPowerFor(txHz);
+    if (m == null) return d;
+    return d == 0 || d > m ? m : d;
+  }
+
+  int get defaultColorCode => (int.tryParse(setting('def_cc', '1')) ?? 1).clamp(0, 15);
+  int get defaultTimeslot => setting('def_ts', '1') == '2' ? 2 : 1;
+
+  /// Grundeinstellungen auf den Codeplug anwenden (Rufzeichen, DMR-ID, Betriebsart).
+  String? applyBase({bool force = false}) {
+    if (!force && setting('base_apply') != '1') return null;
+    final done = <String>[];
+    final call = setting('base_callsign').trim().toUpperCase();
+    if (call.isNotEmpty && call != cp.callsign) {
+      cp.callsign = cut(call, 8);
+      done.add('Rufzeichen');
+    }
+    final id = int.tryParse(setting('base_dmr_id')) ?? 0;
+    if (id > 0 && id <= 16777215 && id != cp.dmrId) {
+      cp.dmrId = id;
+      done.add('DMR-ID');
+    }
+    if (done.isNotEmpty) changed(now: true);
+    final mode = setting('base_mode');
+    if ((mode == 'afu' && freifunk) || (mode == 'freifunk' && !freifunk)) {
+      setFreifunk(mode == 'freifunk');
+      done.add('Betriebsart');
+    }
+    notifyListeners();
+    return done.isEmpty ? null : 'Grundeinstellungen übernommen: ${done.join(', ')}';
+  }
+
+  String exportProfileJson() {
+    flush();
+    return exportProfile(store);
+  }
+
+  String importProfileJson(String text) {
+    final r = importProfile(store, text);
+    for (final k in settingKeys) {
+      final v = store.setting(k);
+      if (v != null) settings[k] = v;
+    }
+    expert = settings['expert'] == '1';
+    bands = store.bands();
+    presets = store.presets();
+    notifyListeners();
+    return 'Grundeinstellungen geladen: $r';
+  }
+
+  /// Eigenen Bandplan übernehmen (CSV oder JSON).
+  int importBandplan(String text) {
+    final n = store.importBandplan(text);
+    bands = store.bands();
+    notifyListeners();
+    return n;
+  }
+
+  void resetBandplan() {
+    store.resetBandplan();
+    bands = store.bands();
+    notifyListeners();
+  }
+
   static const idSourceNames = ['FreeRadioID', 'N8schicht', 'RadioID'];
 
   List<String> get idSources {
@@ -260,8 +329,9 @@ class AppState extends ChangeNotifier {
     _onDevice = image;
     _onDevicePort = port ?? scan.cpsPorts.firstOrNull;
     _reload();
+    final base = applyBase();
     notifyListeners();
-    return 'Codeplug gelesen. Sicherung: ${backup.path}';
+    return 'Codeplug gelesen. Sicherung: ${backup.path}${base == null ? '' : '. $base'}';
   }
 
   /// Codeplug aufs Gerät schreiben (immer mit den Freifunk-Regeln). Nur Geändertes wird übertragen,
@@ -283,8 +353,9 @@ class AppState extends ChangeNotifier {
     store.importImage(image);
     _onDevice = null;
     _reload();
+    final base = applyBase();
     notifyListeners();
-    return 'Codeplug geöffnet';
+    return base == null ? 'Codeplug geöffnet' : 'Codeplug geöffnet. $base';
   }
 
   Uint8List exportImage() {
@@ -456,9 +527,9 @@ class AppState extends ChangeNotifier {
         mode: p.dmr ? Mode.dmr : Mode.fm,
         txTone: p.tone,
         rxOnly: p.rxOnly,
-        power: ffBandName(p.txHz) != null ? 3 : 0,
-        colorCode: 1,
-        timeslot: 1,
+        power: defaultPower(p.txHz),
+        colorCode: defaultColorCode,
+        timeslot: defaultTimeslot,
         contact: p.dmr ? contact : 0,
       );
 

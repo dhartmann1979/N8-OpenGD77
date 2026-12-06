@@ -1,0 +1,167 @@
+diff --git a/core/codeplug/codeplug.c b/core/codeplug/codeplug.c
+index d2f2aed..3afbe71 100644
+--- a/core/codeplug/codeplug.c
++++ b/core/codeplug/codeplug.c
+@@ -1319,6 +1319,32 @@ bool codeplug_set_quick_keys(const uint16_t in[CODEPLUG_QUICK_KEYS])
+ 	return ok;
+ }
+ 
++#define OPMODE		EE(0x00EEu)	// OpenN8: 'FK' Freifunk, 'AF' amateur radio (codeplug.h)
++
++int codeplug_opmode(void)
++{
++	uint8_t b[2];
++	storage_lock();
++	bool ok = source == CODEPLUG_OPENFW && flash_read(OPMODE, b, sizeof(b));
++	storage_unlock();
++	if (!ok) {
++		return -1;
++	}
++	if (b[0] == 'F' && b[1] == 'K') {
++		return 1;
++	}
++	return b[0] == 'A' && b[1] == 'F' ? 0 : -1;
++}
++
++bool codeplug_set_opmode(bool freifunk)
++{
++	const uint8_t b[2] = { freifunk ? 'F' : 'A', freifunk ? 'K' : 'F' };
++	storage_lock();
++	bool ok = source == CODEPLUG_OPENFW && flash_write(OPMODE, b, sizeof(b));	// no serial++: nothing to read again
++	storage_unlock();
++	return ok;
++}
++
+ void codeplug_boot_text(char line1[CODEPLUG_NAME_LEN + 1], char line2[CODEPLUG_NAME_LEN + 1])
+ {
+ 	uint8_t b[2u * CODEPLUG_NAME_LEN];
+diff --git a/core/codeplug/codeplug.h b/core/codeplug/codeplug.h
+index 4253e77..702fd52 100644
+--- a/core/codeplug/codeplug.h
++++ b/core/codeplug/codeplug.h
+@@ -168,6 +168,10 @@ bool codeplug_set_boot_text(const char *line1, const char *line2);
+ #define CODEPLUG_QUICK_KEYS	10
+ bool codeplug_quick_keys(uint16_t out[CODEPLUG_QUICK_KEYS]);
+ bool codeplug_set_quick_keys(const uint16_t in[CODEPLUG_QUICK_KEYS]);
++// OpenN8: the operating mode the OpenN8 CPS keeps in the codeplug (general settings, 0xEE: 'FK' Freifunk, 'AF' amateur
++// radio). 1 Freifunk, 0 amateur radio, -1 none. codeplug_set_opmode writes it (only into an open-firmware codeplug)
++int codeplug_opmode(void);
++bool codeplug_set_opmode(bool freifunk);
+ 
+ #if CONFIG_APRS_AFSK
+ // An open-firmware codeplug APRS configuration (open-firmware-cps.md 7.3.8; qdmr writes them): what the APRS engine
+diff --git a/core/radio/freifunk.c b/core/radio/freifunk.c
+index 25d1da3..ff98293 100644
+--- a/core/radio/freifunk.c
++++ b/core/radio/freifunk.c
+@@ -62,7 +62,8 @@ freifunk_tx_t freifunk_tx_check(uint32_t hz, bool digital, bool only)
+ 	case FREIFUNK_PMR446:
+ 		return FREIFUNK_TX_OK;			// FM and DMR (DMR446) on all 16
+ 	case FREIFUNK_FREENET:
+-		return digital ? FREIFUNK_TX_MODE : FREIFUNK_TX_OK;
++		(void)digital;
++		return FREIFUNK_TX_OK;			// OpenN8: FM and digital on all 6 (Vfg. 45/2025, 12.5 kHz)
+ 	case FREIFUNK_OFF_GRID:
+ 		return FREIFUNK_TX_OFF_GRID;
+ 	default:
+diff --git a/core/radio/freifunk.h b/core/radio/freifunk.h
+index 7f8ecea..bc20ad3 100644
+--- a/core/radio/freifunk.h
++++ b/core/radio/freifunk.h
+@@ -1,7 +1,7 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) 2026 Die N8schicht
+ // The Freifunk lock of N8 firmware (docs/spec/freifunk.md). Receive works everywhere. On the licence-free bands
+-// (PMR446: 16 channels, 446.00625-446.19375 MHz; Freenet: 6 channels at 149 MHz, FM only) the radio transmits only on
++// (PMR446: 16 channels, 446.00625-446.19375 MHz; Freenet: 6 channels at 149 MHz, FM or digital) the radio transmits only on
+ // the channels themselves, at 12.5 kHz and at most 500 mW (PMR446) or 1 W (Freenet). With Freifunk mode on (Settings > Talk & listen) it
+ // transmits nowhere else. The rules are pure functions so the host tests check them.
+ #ifndef FREIFUNK_H
+diff --git a/core/radio/radio_sm.c b/core/radio/radio_sm.c
+index 72e62d1..ec83862 100644
+--- a/core/radio/radio_sm.c
++++ b/core/radio/radio_sm.c
+@@ -9952,6 +9952,47 @@ static int16_t rssi_held(radio_sm_t *sm, int16_t rssi_dbm)
+ }
+ #endif
+ 
++#if CONFIG_FREIFUNK
++// OpenN8: the operating mode (amateur radio / Freifunk) is kept in the codeplug too (codeplug_opmode), so the OpenN8
++// CPS reads and sets it. A new codeplug (CPS write) that carries a mode other than the last one seen brings it in; a
++// switch on the radio is written back. At start the radio's own setting holds
++static int8_t opmode_seen = -1;
++static uint32_t opmode_serial;
++
++static void opmode_sync(radio_sm_t *sm, uint32_t now_ms)
++{
++	if (sm->ptt || sm->view.state == RS_TX || sm->hotspot) {
++		return;
++	}
++	uint32_t ser = codeplug_serial();
++	if (opmode_seen < 0) {
++		opmode_serial = ser;
++		opmode_seen = (int8_t)(sm->set.freifunk ? 1 : 0);
++		int om = codeplug_opmode();
++		if (om >= 0 && om != opmode_seen) {
++			codeplug_set_opmode(sm->set.freifunk);
++		}
++		return;
++	}
++	if (ser != opmode_serial) {
++		opmode_serial = ser;
++		int om = codeplug_opmode();
++		if (om >= 0 && om != opmode_seen) {
++			opmode_seen = (int8_t)om;
++			if (sm->set.freifunk != (om != 0)) {
++				sm->set.freifunk = om != 0;
++				changed(sm);
++				radio_to_settings(&sm->set, now_ms);
++			}
++		}
++	}
++	if (opmode_seen != (int8_t)(sm->set.freifunk ? 1 : 0)) {
++		opmode_seen = (int8_t)(sm->set.freifunk ? 1 : 0);
++		codeplug_set_opmode(sm->set.freifunk);
++	}
++}
++#endif
++
+ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
+ {
+ 	radio_status_t st;
+@@ -9965,6 +10006,9 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
+ 		reload(sm, now_ms);
+ 		persist(sm, now_ms);
+ 	}
++#if CONFIG_FREIFUNK
++	opmode_sync(sm, now_ms);
++#endif
+ 	follow_volume(sm);
+ 	battery_poll(sm, now_ms);
+ #if CONFIG_RADIO_DETOUR
+diff --git a/core/ui/lang/de.po b/core/ui/lang/de.po
+index 9b895a8..aa88384 100644
+--- a/core/ui/lang/de.po
++++ b/core/ui/lang/de.po
+@@ -5170,7 +5170,7 @@ msgstr "Zum Sprechen einen Teilnehmerkanal wählen"
+ #: core/ui/ui_screens.c
+ msgctxt "DENY_FIX_FREIFUNK"
+ msgid "Pick a free channel, FM on Freenet"
+-msgstr "Freien Kanal wählen, Freenet nur FM"
++msgstr "PMR446- oder Freenet-Kanal wählen"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "DENY_FIX_END_BENCH_ON_PC"
+diff --git a/tests/host/freifunkTest.c b/tests/host/freifunkTest.c
+index 901b225..fdda51e 100644
+--- a/tests/host/freifunkTest.c
++++ b/tests/host/freifunkTest.c
+@@ -26,7 +26,7 @@ int main(void)
+ 	// Transmit rules
+ 	CHECK(freifunk_tx_check(446006250u, false, false) == FREIFUNK_TX_OK);
+ 	CHECK(freifunk_tx_check(446006250u, true, true) == FREIFUNK_TX_OK);		// DMR446
+-	CHECK(freifunk_tx_check(149050000u, true, false) == FREIFUNK_TX_MODE);	// Freenet is FM only
++	CHECK(freifunk_tx_check(149050000u, true, false) == FREIFUNK_TX_OK);	// OpenN8: Freenet FM or digital (Vfg. 45/2025)
+ 	CHECK(freifunk_tx_check(149050000u, false, true) == FREIFUNK_TX_OK);
+ 	CHECK(freifunk_tx_check(446012500u, false, false) == FREIFUNK_TX_OFF_GRID);
+ 	CHECK(freifunk_tx_check(145500000u, false, false) == FREIFUNK_TX_OK);	// a ham band, Freifunk mode off

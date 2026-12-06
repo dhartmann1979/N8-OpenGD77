@@ -1066,7 +1066,7 @@ static const float fractionalPowers[3][7] = {	{0.37f,0.54f,0.73f,0.87f,0.49f,0.6
 												{0.05f,0.25f,0.45f,0.85f,0.49f,0.64f,0.71f}};// UHF
 
 #endif
-	// N8: im Freifunk-Band hoechstens 500 mW
+	// N8: im Freifunk-Band hoechstens 500 mW (PMR446) bzw. 1 W (Freenet)
 	int powerLevel = freifunkClampPowerLevel(currentTxFrequency, txPowerLevel);
 
 	switch(powerLevel)

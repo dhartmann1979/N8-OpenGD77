@@ -583,7 +583,9 @@ class Codeplug {
   }
 
   /// Schreibt den Inhalt in einen vorhandenen Codeplug. Kanäle werden immer nach den
-  /// Freifunk-Regeln begrenzt; im Freifunk-Modus zusätzlich alle anderen auf „nur Empfang“.
+  /// Freifunk-Regeln begrenzt. Die Betriebsart (AFU/Freifunk) landet als Marker im Codeplug; im
+  /// Freifunk-Modus sperrt die OpenN8-Firmware das Senden außerhalb von PMR446/Freenet selbst, so
+  /// dass am Gerät jederzeit auf AFU zurückgeschaltet werden kann.
   void apply(Uint8List cp, bool freifunkMode) {
     if (cp.length != codeplugSize) throw ArgumentError('Codeplug hat die falsche Größe');
     final errors = validate();
@@ -593,18 +595,14 @@ class Codeplug {
     _put32be(cp, _addrSettings + 8, intToBcd(dmrId));
 
     const m = freifunk.markerAddr;
-    if (freifunkMode) {
-      cp.setRange(m, m + 2, freifunk.marker);
-    } else {
-      cp.fillRange(m, m + 2, 0xFF);
-    }
+    cp.setRange(m, m + 2, freifunkMode ? freifunk.marker : freifunk.markerAfu);
 
     for (var bank = 0; bank < channelsMax ~/ channelsPerBank; bank++) {
       final h = _bankHeader(bank);
       cp.fillRange(h, h + 16, 0);
     }
     for (final raw in channels) {
-      final ch = freifunk.enforce(raw, freifunkMode);
+      final ch = freifunk.enforce(raw, false);
       final i = ch.number - 1;
       final o = channelOffset(i);
       if (!_slotPreused(cp, o)) _channelTemplate(cp, o);

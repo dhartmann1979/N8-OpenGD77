@@ -56,8 +56,8 @@ Funkgerät anstecken und **Vom Gerät lesen**, dein Rufzeichen und deine DMR-ID 
   **Listen holen** lädt IDs, Talkgroups und Relais aus dem Netz, **IDs ins Gerät** schreibt die DMR-IDs ins Funkgerät.
 - **Experte** (oben rechts) blendet alle weiteren Seiten ein. Die folgenden Abschnitte beschreiben diese Ansicht.
 
-Oben rechts zeigen Chips, ob ein Funkgerät (**CPS**) oder ein **Bootloader** gefunden wurde und ob der
-**Freifunk**-Modus an ist.
+Oben rechts zeigen Chips, ob ein Funkgerät (**CPS**) oder ein **Bootloader** gefunden wurde und welche **Betriebsart**
+(AFU oder Freifunk) im Codeplug steht. Ein Klick auf den Chip schaltet um.
 
 ## 3. Gerät und Codeplug
 
@@ -70,6 +70,16 @@ Funkgerät mit OpenN8 **normal einschalten** und per USB-Programmierkabel verbin
 3. Rechts unter **Codeplug** stehen Rufzeichen, DMR-ID und wie viele Kanäle, Zonen und Kontakte im Gerät sind.
 4. **Aufs Gerät schreiben** überträgt den Codeplug nach einer Rückfrage. Nach einmal Lesen schreibt der CPS nur noch die
    geänderten Bereiche – das geht deutlich schneller. Die Freifunk-Regeln werden dabei immer angewendet.
+
+**Betriebsart:** *AFU* (alle Amateurfunkbänder frei) oder *Freifunk* (nur PMR446 und Freenet), siehe
+[7](#7-freifunk-modus). Darunter die **Vorgaben für neue Kanäle**: Leistung, Farbcode und Zeitschlitz, die jeder neu
+angelegte Kanal bekommt.
+
+**Grundeinstellungen:** eigenes Rufzeichen, eigene DMR-ID und die gewünschte Betriebsart. Mit dem Haken *Beim Lesen oder
+Öffnen eines Codeplugs automatisch übernehmen* landen sie in jedem Codeplug, den du liest oder öffnest, ohne Haken per
+**Jetzt übernehmen**. **Sichern …** schreibt die Grundeinstellungen samt Vorgaben, Listen-Einstellungen, eigenem Bandplan
+und eigenen Frequenzlisten in eine Datei (`openn8-grundeinstellungen.json`), **Laden …** holt sie zurück, etwa auf einem
+zweiten Rechner oder nach einer Neuinstallation. Der API-Schlüssel für repeatermap.de wird nicht mitgesichert.
 
 Alles, was du bearbeitest, speichert der CPS sofort in seiner **SQLite-Datenbank**. Über **Datei öffnen …** und
 **Speichern unter …** lassen sich `.g77`-Dateien auch ohne Gerät bearbeiten. OpenN8 spricht auf allen Geräten – auch auf
@@ -124,7 +134,7 @@ zusammen, die ein DMR-Kanal gleichzeitig hören soll (bis zu 32 je Gruppe).
 | DMR-IDs der N8schicht | Die N8schicht |
 | Talkgroups | Die N8schicht (`talkgroup_ids.json`) und FreeRadioID |
 | DMR-IDs nur Amateurfunk (optional) | RadioID.net |
-| FM- und DMR-Relais in Deutschland (optional) | repeatermap.de, nur mit eigenem API-Schlüssel |
+| FM- und DMR-Relais in Deutschland (optional) | repeatermap.de, mit eigenem API-Schlüssel oder als Datei (**RepeaterMap-Datei …**, JSON oder CSV) |
 
 **DMR-IDs ins Gerät:** unter *Anzeige* wählen, ob das Gerät Rufzeichen und Vorname (etwa 16.000 Einträge) oder nur das
 Rufzeichen (etwa 21.800 Einträge) zeigt. Passen nicht alle hinein, kommen die bevorzugten ID-Anfänge zuerst
@@ -133,17 +143,44 @@ Rufzeichen (etwa 21.800 Einträge) zeigt. Passen nicht alle hinein, kommen die b
 Darunter: eigene **Relaislisten** als CSV einlesen, **eigene Frequenzlisten** anlegen und der **Bandplan** für 2 m,
 70 cm und die lizenzfreien Bänder.
 
+**Eigener Band- oder Frequenzplan:** **Bandplan exportieren …** speichert den aktuellen Plan als CSV
+(`Name;von MHz;bis MHz;Senden;Hinweis`, Senden = `afu`, `pmr446`, `freenet` oder `nein`). Die Datei lässt sich in einer
+Tabellenkalkulation ändern und mit **Bandplan einlesen …** übernehmen (JSON geht auch). **Mitgelieferten Plan nehmen**
+schaltet zurück. Der Bandplan steuert die Anzeige und *Aus Bandplan*; die Freifunk-Grenzen auf PMR446 und Freenet gelten
+immer, egal was im Plan steht.
+
 ## 7. Freifunk-Modus
 
-Für den lizenzfreien Funk ohne Amateurfunk-Zulassung oben **Freifunk** anklicken.
+OpenN8 kennt zwei **Betriebsarten**:
 
-- Gesendet wird **nur** auf **PMR446** (16 Kanäle, FM und DMR) und **Freenet** (6 Kanäle, nur FM), mit **höchstens
-  500 mW** und 12,5 kHz Bandbreite.
-- Alle anderen Kanäle werden beim Schreiben auf **„nur Empfang“** gesetzt. **Empfangen geht überall.**
-- OpenN8 liest den Modus aus dem Codeplug und sperrt das Senden außerhalb dieser Kanäle **auch im VFO**.
+| Betriebsart | Senden | Anzeige am Gerät |
+|---|---|---|
+| **AFU** | auf allen Amateurfunkbändern (mit Zulassung), dazu PMR446 und Freenet mit deren Grenzen | `AFU` in der Statusleiste |
+| **Freifunk** | **nur** auf PMR446 und Freenet, auch im VFO | `FREI` in der Statusleiste |
 
-Unabhängig vom Modus gilt immer, im CPS und fest in der Firmware: Auf PMR446 und Freenet wird nur auf den zugelassenen
-Kanälen und mit höchstens 500 mW gesendet, auf Freenet nur in FM. Das lässt sich nicht abschalten.
+**Empfangen geht immer überall.** Umschalten lässt sich an drei Stellen:
+
+- **im CPS** oben über den Chip *Betriebsart* oder unter *Gerät > Betriebsart*; die Betriebsart wird beim nächsten
+  Schreiben übertragen,
+- **an der GD-77-Familie** unter *Menü > Optionen > Radio Optionen > Betriebsart* mit ◀ ▶, dann **Grün**,
+- **an RT3S und DM-1701** im Menü in der vierten Zeile (*Amateurfunk* bzw. *Freifunk*) mit **OK**; die Zeile hat keine
+  Ziffer, damit niemand versehentlich umschaltet.
+
+Die Betriebsart steht im Codeplug. Liest der CPS ein Gerät, übernimmt er, was am Gerät eingestellt ist. Kanäle außerhalb
+von PMR446 und Freenet bleiben im Freifunk-Modus im Codeplug; die Firmware sperrt nur das Senden. Nach dem Umschalten auf
+AFU darf das Gerät dort sofort wieder senden.
+
+Unabhängig von der Betriebsart gilt immer, im CPS und fest in der Firmware (nicht abschaltbar):
+
+| Band | Kanäle | Betriebsart | höchstens |
+|---|---|---|---|
+| **PMR446** | 16 Kanäle, 446,00625–446,19375 MHz, 12,5 kHz | FM und DMR (direkt, ohne Relais) | **500 mW** |
+| **Freenet** | 6 Kanäle, 149,025–149,1125 MHz, 12,5 kHz | FM und DMR (direkt, ohne Relais) | **1 W** |
+
+Grundlage für Freenet ist die Allgemeinzuteilung der Bundesnetzagentur Vfg. 45/2025 (gültig bis 30.09.2035). Sie erlaubt
+1 W ERP, im 10-km-Streifen an der Grenze zu Belgien und Polen nur 0,5 W; dort bitte die Leistung selbst auf 500 mW
+stellen. Freenet ist nur für Handfunkgeräte ohne Außenantenne und ohne Relais zugelassen. Die Leistungsstufen der Geräte
+sind Sendeleistung am Antennenanschluss; mit der Gummiantenne liegt die abgestrahlte Leistung (ERP) darunter.
 
 ## 8. Bootloader-Modus
 
@@ -229,7 +266,12 @@ und „Rot Zurück“.
   [docs/OpenGD77_User_Guide.md](../../OpenGD77_User_Guide.md). Das RD-5R zeigt wegen des kleineren Displays 3 statt 5
   Menüzeilen.
 
-Auf allen Geräten gilt die **Freifunk-Sperre** wie in [7](#7-freifunk-modus).
+Auf allen Geräten gilt die **Freifunk-Sperre** wie in [7](#7-freifunk-modus). Die Betriebsart steht oben in der
+Statusleiste (`AFU` oder `FREI`) und lässt sich am Gerät umschalten:
+
+| Betriebsart umschalten (GD-77) | Freifunk-Modus auf PMR446 |
+|---|---|
+| ![](../../screenshots/openn8-gd77-betriebsart.png) | ![](../../screenshots/openn8-gd77-freifunk.png) |
 
 ![Info](bilder/openn8-cps-info.webp)
 
@@ -244,7 +286,9 @@ Auf allen Geräten gilt die **Freifunk-Sperre** wie in [7](#7-freifunk-modus).
 | *Diese Datei ist keine bekannte Original-Firmware für …* / *Unbekannte Spenderdatei* | RT3S: eine RT3S-/MD-UV380-Original-Firmware wählen; DM-1701: MD-9600 v26.45 oder DM-1701-Original. Die Meldung nennt passende Dateien. |
 | *Diese Original-Firmware gehört zu …* | Die Datei ist für das andere Gerät (z. B. RT3S-Firmware bei DM-1701). Passende Datei wählen. |
 | *Codec-Bereiche im Image sind nicht leer* | Die Datei ist keine `-nocodec.bin` aus dem Release, sondern schon gepatcht. |
-| *Kanal sendet nicht* (Anzeige „Nur RX“) | Freifunk-Regeln: Kanal liegt außerhalb der erlaubten Freifunk-Kanäle oder der Freifunk-Modus ist an. |
+| *Kanal sendet nicht* (Anzeige „Nur RX“) | Freifunk-Regeln: Kanal liegt zwischen den PMR446-/Freenet-Kanälen oder hat 25 kHz, oder die Betriebsart ist Freifunk (`FREI` oben im Display): auf AFU umschalten. |
+| *Keine OpenN8-Grundeinstellungen-Datei* | Nur Dateien laden, die mit **Sichern …** erzeugt wurden. |
+| *Keine Bänder erkannt* | Bandplan-CSV braucht die Spalten Name; von MHz; bis MHz; Senden; Hinweis. Am besten erst exportieren und dann ändern. |
 | *Listen holen: Fehler* | Internetverbindung prüfen; die übrigen Listen werden trotzdem geladen. |
 | macOS: „App ist beschädigt“ | Im Terminal `xattr -cr /Applications/OpenN8-CPS.app` und erneut starten. |
 

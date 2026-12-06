@@ -52,8 +52,10 @@ Firmware und OpenN8-CPS gibt es unter [Releases](https://github.com/dhartmann197
 - **N8-GD-88-Oberfläche auf allen Geräten:** Statusleiste mit RUHE/RX/TX-Pille, Betriebsart, Signalbalken und Akku;
   Startbildschirm mit Kanalnummer, großem Kanalnamen, Sprechziel, Kanal-Chips und Aktivitätszeile; nummerierte Menüs mit
   Auswahlbalken und Hinweiszeile. Auf RT3S und DM-1701 in den N8-Farben (Nachthimmel, Akzent N8-Blau `#5ac8fa`).
-- **Freifunk-Sperre:** Ist im Codeplug der Freifunk-Modus gesetzt, sendet das Gerät nur auf PMR446 und Freenet,
-  mit höchstens 500 mW und 12,5 kHz. Empfangen geht überall.
+- **Betriebsart AFU oder Freifunk**, am Gerät im Menü oder im CPS umschaltbar und in der Statusleiste angezeigt
+  (`AFU`/`FREI`). Im Freifunk-Modus sendet das Gerät nur auf PMR446 und Freenet. Fest eingebaut und nicht abschaltbar:
+  PMR446 nur auf den 16 Kanälen mit höchstens 500 mW, Freenet (Vfg. 45/2025) nur auf den 6 Kanälen mit höchstens 1 W,
+  jeweils 12,5 kHz, FM oder DMR. Empfangen geht überall.
 - Startbild und Info „OpenN8“.
 
 ## Der OpenN8-CPS kann
@@ -63,7 +65,10 @@ Firmware und OpenN8-CPS gibt es unter [Releases](https://github.com/dhartmann197
 - Codeplug lesen, bearbeiten und schreiben: Kanäle, Zonen, Kontakte, RX-Gruppen – gespeichert in SQLite.
 - Einfache Startseite: Frequenzlisten, Talkgroups von Die N8schicht und DMR-IDs (FreeRadioID.net) mit einem Klick; alles Weitere im Expertenmodus.
 - Kanaleditor mit Filtern und Mehrfachauswahl, Frequenzlisten (PMR446, Freenet, Simplex, Relaisraster, Satelliten), Relaislisten, CSV- und qdmr-Export.
-- **Freifunk-Modus:** senden nur auf PMR446 und Freenet mit höchstens 0,5 W, empfangen überall.
+- **Betriebsart AFU/Freifunk** umschalten; Freifunk: senden nur auf PMR446 (500 mW) und Freenet (1 W), empfangen überall.
+- **Grundeinstellungen** (Rufzeichen, DMR-ID, Betriebsart, Vorgaben für neue Kanäle, eigener Bandplan, eigene Listen) als
+  Datei sichern und laden, auf Wunsch automatisch in jeden gelesenen Codeplug übernehmen.
+- **Eigene Band- und Frequenzpläne** als CSV ein- und auslesen, **RepeaterMap-Relaislisten** per API-Schlüssel oder als Datei.
 
 ## Aufbau
 

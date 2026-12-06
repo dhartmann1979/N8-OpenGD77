@@ -34,6 +34,15 @@ n8gd88_src() {
     git -C "$dir" checkout -q "$commit"
   fi
   [ -n "$(ls -A "$dir/third_party/tinyusb" 2>/dev/null)" ] || ( cd "$dir" && tools/checkout-submodules.sh >&2 )
+  # OpenN8-Aenderungen an N8-GD-88 (firmware/n8-gd-88-patches): Freenet FM+digital, Betriebsart im Codeplug
+  local p
+  for p in "$ROOT"/firmware/n8-gd-88-patches/*.patch; do
+    [ -f "$p" ] || continue
+    if git -C "$dir" apply --reverse --check "$p" 2>/dev/null; then
+      continue  # schon drin
+    fi
+    git -C "$dir" apply "$p" || { echo "Patch $(basename "$p") passt nicht auf N8-GD-88" >&2; exit 1; }
+  done
   # Name im Geraet: OpenN8 (Herkunft N8-GD-88/RadioFoundry bleibt im Info-Text)
   sed -i 's/"N8-GD-88  ", "N8 ", ""/"OpenN8  ", "N8 ", ""/' "$dir/core/ui/ui_screens.c"
   sed -i 's|sb_str(&b, "N8-GD-88 (RadioFoundry)\\n");|sb_str(\&b, "OpenN8 (N8-GD-88/RadioFoundry)\\n");|' "$dir/core/ui/ui_menus.c"

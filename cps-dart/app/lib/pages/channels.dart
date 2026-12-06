@@ -115,7 +115,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
               s.toast('Alle 1024 Kanäle sind belegt', bad: true);
               return;
             }
-            editChannel(context, Channel(number: n, name: '', rxHz: 145500000, txHz: 145500000, colorCode: 1), isNew: true);
+            editChannel(context, Channel(number: n, name: '', rxHz: 145500000, txHz: 145500000, power: s.defaultPower(145500000), colorCode: s.defaultColorCode, timeslot: s.defaultTimeslot), isNew: true);
           }),
           if (s.expert) _exchangeMenu(context, s),
         ]),

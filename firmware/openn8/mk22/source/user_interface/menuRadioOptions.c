@@ -32,14 +32,19 @@
 #include "interfaces/wdog.h"
 #include "utils.h"
 #include "functions/rxPowerSaving.h"
+#include "functions/freifunk.h"
 
 static void updateScreen(bool isFirstRun);
 static void handleEvent(uiEvent_t *ev);
 
 static menuStatus_t menuOptionsExitCode = MENU_STATUS_SUCCESS;
+// N8: Betriebsart AFU / Freifunk, wird erst mit Gruen gespeichert (im Codeplug, siehe functions/freifunk.h)
+static bool opModeFreifunk = false;
+static const char *opModeLabel = "Betriebsart";
 enum RADIO_OPTIONS_MENU_LIST
 {
-	RADIO_OPTIONS_MENU_TX_FREQ_LIMITS = 0U,
+	RADIO_OPTIONS_MENU_OPMODE = 0U,
+	RADIO_OPTIONS_MENU_TX_FREQ_LIMITS,
 	RADIO_OPTIONS_MENU_DMR_MONITOR_CAPTURE_TIMEOUT,
 	RADIO_OPTIONS_MENU_SCAN_DELAY,
 	RADIO_OPTIONS_MENU_SCAN_STEP_TIME,
@@ -63,6 +68,7 @@ menuStatus_t menuRadioOptions(uiEvent_t *ev, bool isFirstRun)
 		menuDataGlobal.menuOptionsTimeout = 0;
 		menuDataGlobal.newOptionSelected = true;
 		menuDataGlobal.numItems = NUM_RADIO_OPTIONS_MENU_ITEMS;
+		opModeFreifunk = freifunkIsModeActive();
 
 		if (originalNonVolatileSettings.magicNumber == 0xDEADBEEF)
 		{
@@ -128,6 +134,10 @@ static void updateScreen(bool isFirstRun)
 
 			switch(mNum)
 			{
+				case RADIO_OPTIONS_MENU_OPMODE:// N8: AFU oder Freifunk
+					leftSide = (char * const *)&opModeLabel;
+					strcpy(rightSideVar, (opModeFreifunk ? "Freifunk" : "AFU"));
+					break;
 				case RADIO_OPTIONS_MENU_TX_FREQ_LIMITS:// Tx Freq limits
 					leftSide = (char * const *)&currentLanguage->band_limits;
 					switch(nonVolatileSettings.txFreqLimited)
@@ -217,7 +227,14 @@ static void updateScreen(bool isFirstRun)
 
 				if (!wasPlaying || menuDataGlobal.newOptionSelected)
 				{
-					voicePromptsAppendLanguageString((const char * const *)leftSide);
+					if (mNum == RADIO_OPTIONS_MENU_OPMODE)
+					{
+						voicePromptsAppendString((char *)opModeLabel);
+					}
+					else
+					{
+						voicePromptsAppendLanguageString((const char * const *)leftSide);
+					}
 				}
 
 				if ((rightSideVar[0] != 0) || ((rightSideVar[0] == 0) && (rightSideConst == NULL)))
@@ -286,6 +303,10 @@ static void handleEvent(uiEvent_t *ev)
 		menuDataGlobal.menuOptionsTimeout--;
 		if (menuDataGlobal.menuOptionsTimeout == 0)
 		{
+			if (opModeFreifunk != freifunkIsModeActive())
+			{
+				freifunkSetModeActive(opModeFreifunk);
+			}
 			resetOriginalSettingsData();
 			menuSystemPopPreviousMenu();
 			return;
@@ -322,6 +343,10 @@ static void handleEvent(uiEvent_t *ev)
 		}
 		else if (KEYCHECK_SHORTUP(ev->keys, KEY_GREEN))
 		{
+			if (opModeFreifunk != freifunkIsModeActive())
+			{
+				freifunkSetModeActive(opModeFreifunk);
+			}
 			settingsSaveIfNeeded(true);
 			resetOriginalSettingsData();
 			rxPowerSavingSetLevel(nonVolatileSettings.ecoLevel);
@@ -354,6 +379,9 @@ static void handleEvent(uiEvent_t *ev)
 			menuDataGlobal.newOptionSelected = false;
 			switch(menuDataGlobal.currentItemIndex)
 			{
+				case RADIO_OPTIONS_MENU_OPMODE:
+					opModeFreifunk = true;
+					break;
 				case RADIO_OPTIONS_MENU_TX_FREQ_LIMITS:
 					if (nonVolatileSettings.txFreqLimited < BAND_LIMITS_FROM_CPS)
 					{
@@ -447,6 +475,9 @@ static void handleEvent(uiEvent_t *ev)
 			menuDataGlobal.newOptionSelected = false;
 			switch(menuDataGlobal.currentItemIndex)
 			{
+				case RADIO_OPTIONS_MENU_OPMODE:
+					opModeFreifunk = false;
+					break;
 				case RADIO_OPTIONS_MENU_TX_FREQ_LIMITS:
 					if (nonVolatileSettings.txFreqLimited > BAND_LIMITS_NONE)
 					{

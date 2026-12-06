@@ -69,6 +69,58 @@ class Band {
   final String note;
   const Band(this.name, this.fromHz, this.toHz, this.tx, this.note);
   Map<String, dynamic> toJson() => {'name': name, 'from_hz': fromHz, 'to_hz': toHz, 'tx': tx, 'note': note};
+  factory Band.fromJson(Map<String, dynamic> j) =>
+      Band('${j['name'] ?? ''}', (j['from_hz'] as num).toInt(), (j['to_hz'] as num).toInt(), '${j['tx'] ?? 'afu'}', '${j['note'] ?? ''}');
+}
+
+/// Senden-Werte im Bandplan: afu, pmr446, freenet, nein.
+const bandTxValues = ['afu', 'pmr446', 'freenet', 'nein'];
+
+/// Bandplan als CSV (Semikolon): Name;von MHz;bis MHz;Senden;Hinweis
+String bandplanToCsv(List<Band> list) {
+  String mhz(int hz) => (hz / 1e6).toStringAsFixed(5).replaceAll('.', ',');
+  String q(String v) => v.contains(';') || v.contains('"') ? '"${v.replaceAll('"', '""')}"' : v;
+  return [
+    'Name;von MHz;bis MHz;Senden;Hinweis',
+    for (final b in list) [q(b.name), mhz(b.fromHz), mhz(b.toHz), b.tx, q(b.note)].join(';'),
+  ].join('\n');
+}
+
+/// Bandplan aus CSV (Name, von MHz, bis MHz, Senden, Hinweis; Trenner ; oder ,) oder JSON
+/// (Liste von {name, from_hz, to_hz, tx, note}). Senden: afu, pmr446, freenet oder nein.
+/// PMR446 und Freenet behalten immer ihre festen Regeln (siehe freifunk.dart), egal was hier steht.
+List<Band> parseBandplan(String text) {
+  final t = text.replaceFirst('\uFEFF', '').trim();
+  if (t.isEmpty) throw const N8Exception('Bandplan-Datei ist leer');
+  final out = <Band>[];
+  if (t.startsWith('[') || t.startsWith('{')) {
+    final v = jsonDecode(t);
+    final l = v is Map ? (v['bands'] ?? v['bandplan']) : v;
+    if (l is! List) throw const N8Exception('Bandplan: JSON-Liste erwartet');
+    for (final x in l) {
+      if (x is Map) out.add(Band.fromJson(Map<String, dynamic>.from(x)));
+    }
+  } else {
+    final lines = t.split(RegExp(r'\r?\n')).where((l) => l.trim().isNotEmpty).toList();
+    final sep = lines.first.contains(';') ? ';' : ',';
+    int? hz(String v) {
+      final d = double.tryParse(v.trim().replaceAll(' ', '').replaceAll(sep == ';' ? ',' : '\u0000', '.'));
+      return d == null ? null : (d * 1e6).round();
+    }
+    for (final line in lines) {
+      final c = splitCsvLine(line, sep);
+      if (c.length < 3) continue;
+      final from = hz(c[1]), to = hz(c[2]);
+      if (from == null || to == null) continue; // Kopfzeile oder kaputte Zeile
+      var tx = c.length > 3 ? c[3].trim().toLowerCase() : 'afu';
+      if (!bandTxValues.contains(tx)) tx = tx.startsWith('pmr') ? 'pmr446' : tx.startsWith('free') ? 'freenet' : (tx.isEmpty || tx == 'ja' ? 'afu' : 'nein');
+      out.add(Band(c[0].trim(), from, to, tx, c.length > 4 ? c.sublist(4).join(sep).trim() : ''));
+    }
+  }
+  out.removeWhere((b) => b.name.isEmpty || b.fromHz <= 0 || b.toHz < b.fromHz);
+  if (out.isEmpty) throw const N8Exception('Keine Bänder erkannt (Spalten: Name; von MHz; bis MHz; Senden; Hinweis)');
+  out.sort((a, b) => a.fromHz.compareTo(b.fromHz));
+  return out;
 }
 
 class Preset {
@@ -294,13 +346,8 @@ class Store {
   void _seed() {
     final seed = jsonDecode(seedJson) as Map<String, dynamic>;
     _tx(() {
-      db.execute('DELETE FROM bands');
-      final b = db.prepare('INSERT INTO bands (id, name, from_hz, to_hz, tx, note) VALUES (?, ?, ?, ?, ?, ?)');
+      _writeBands(_ownBands() ?? [for (final x in seed['bands'] as List) Band.fromJson(x as Map<String, dynamic>)]);
       var i = 0;
-      for (final x in seed['bands'] as List) {
-        b.execute([i++, x['name'], x['from_hz'], x['to_hz'], x['tx'], x['note']]);
-      }
-      b.close();
       db.execute('DELETE FROM presets');
       final p = db.prepare(
           'INSERT INTO presets (id, list, name, rx_hz, tx_hz, dmr, tone, rx_only, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -483,6 +530,61 @@ class Store {
   }
 
   // ------------------------------------------------------------ Listen
+
+  /// Eigener Bandplan (statt des mitgelieferten), oder null.
+  List<Band>? _ownBands() {
+    final j = setting('bandplan');
+    if (j == null || j.isEmpty) return null;
+    try {
+      return [for (final x in jsonDecode(j) as List) Band.fromJson(x as Map<String, dynamic>)];
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _writeBands(List<Band> list) {
+    db.execute('DELETE FROM bands');
+    final b = db.prepare('INSERT INTO bands (id, name, from_hz, to_hz, tx, note) VALUES (?, ?, ?, ?, ?, ?)');
+    var i = 0;
+    for (final x in list) {
+      b.execute([i++, x.name, x.fromHz, x.toHz, x.tx, x.note]);
+    }
+    b.close();
+  }
+
+  /// Ist ein eigener Bandplan aktiv?
+  bool get hasOwnBandplan => _ownBands() != null;
+
+  /// Eigenen Bandplan übernehmen (CSV oder JSON, siehe [parseBandplan]). Liefert die Anzahl Bänder.
+  int importBandplan(String text) {
+    final list = parseBandplan(text);
+    _tx(() {
+      setSetting('bandplan', jsonEncode([for (final b in list) b.toJson()]));
+      _writeBands(list);
+    });
+    return list.length;
+  }
+
+  /// Zurück zum mitgelieferten Bandplan.
+  void resetBandplan() {
+    final seed = jsonDecode(seedJson) as Map<String, dynamic>;
+    _tx(() {
+      setSetting('bandplan', '');
+      _writeBands([for (final x in seed['bands'] as List) Band.fromJson(x as Map<String, dynamic>)]);
+    });
+  }
+
+  /// Relaisliste von repeatermap.de aus einer Datei: die JSON-Antwort der API (auch als reine Liste)
+  /// oder eine CSV-Datei. Ersetzt die bisherige repeatermap.de-Liste.
+  (int, List<String>) importRepeatermapFile(String text) {
+    final t = text.trimLeft();
+    if (t.startsWith('{') || t.startsWith('[')) {
+      final list = parseRepeatermap(t.startsWith('[') ? '{"repeaters":$t}' : t);
+      if (list.isEmpty) throw const N8Exception('Keine FM- oder DMR-Relais in der Datei');
+      return (_replaceRepeaters('repeatermap.de', list), const <String>[]);
+    }
+    return importRepeatersCsv('repeatermap.de', text);
+  }
 
   List<Band> bands() => [
         for (final r in db.select('SELECT name, from_hz, to_hz, tx, note FROM bands ORDER BY from_hz, id'))

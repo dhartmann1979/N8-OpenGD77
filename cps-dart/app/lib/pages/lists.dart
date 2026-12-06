@@ -1,5 +1,6 @@
 // Listen & IDs: aktualisieren, DMR-IDs ins Gerät, Relaislisten, eigene Frequenzlisten, Bandplan.
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:n8gd77/n8gd77.dart';
@@ -129,6 +130,12 @@ class _ListsPageState extends State<ListsPage> {
               const SizedBox(width: 8),
               PillButton('CSV einlesen …', icon: 'open', onPressed: () => _importRepeaters(s)),
             ]),
+            const SizedBox(height: 8),
+            Row(children: [
+              const Expanded(child: Dim('Ohne API-Schlüssel: Relaisliste von repeatermap.de als Datei (JSON oder CSV) einlesen.')),
+              const SizedBox(width: 8),
+              PillButton('RepeaterMap-Datei …', icon: 'open', onPressed: () => _importRepeatermap(s)),
+            ]),
           ]),
         ),
         Glass(
@@ -178,7 +185,26 @@ class _ListsPageState extends State<ListsPage> {
               ]),
             ),
           const SizedBox(height: 8),
-          const Dim('Deutschland / IARU Region 1, nur die Bereiche, die die Geräte abdecken. Verbindlich sind DARC-Bandplan und Bundesnetzagentur.'),
+          Dim(s.store.hasOwnBandplan
+              ? 'Eigener Bandplan aktiv. Verbindlich sind DARC-Bandplan und Bundesnetzagentur.'
+              : 'Deutschland / IARU Region 1, nur die Bereiche, die die Geräte abdecken. Verbindlich sind DARC-Bandplan und Bundesnetzagentur.'),
+          const SizedBox(height: 10),
+          const Dim('Eigener Bandplan oder Frequenzplan: CSV mit den Spalten Name; von MHz; bis MHz; Senden (afu, pmr446, freenet, nein); '
+              'Hinweis. Am einfachsten den aktuellen Plan exportieren, ändern und wieder einlesen. Die Freifunk-Grenzen auf PMR446 und '
+              'Freenet gelten immer, egal was im Plan steht.'),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            PillButton('Bandplan einlesen …', icon: 'open', onPressed: () => _importBandplan(s)),
+            PillButton('Bandplan exportieren …', icon: 'save', onPressed: () async {
+              final p = await saveBytes('bandplan.csv', Uint8List.fromList(utf8.encode(bandplanToCsv(s.bands))));
+              if (p != null) s.toast('Bandplan gespeichert: $p');
+            }),
+            if (s.store.hasOwnBandplan)
+              PillButton('Mitgelieferten Plan nehmen', icon: 'refresh', onPressed: () {
+                s.resetBandplan();
+                s.toast('Mitgelieferter Bandplan wieder aktiv');
+              }),
+          ]),
         ]),
       ),
     ]);
@@ -192,6 +218,29 @@ class _ListsPageState extends State<ListsPage> {
       final (n, notes) = s.store.importRepeatersCsv(name, utf8.decode(f.$2, allowMalformed: true));
       setState(() {});
       s.toast('$n Relais als „$name“ importiert${notes.isEmpty ? '' : ', ${notes.length} Zeilen übersprungen'}');
+    } catch (e) {
+      s.toast('$e', bad: true);
+    }
+  }
+
+  Future<void> _importRepeatermap(AppState s) async {
+    final f = await pickBytes(['json', 'csv', 'txt']);
+    if (f == null) return;
+    try {
+      final (n, notes) = s.store.importRepeatermapFile(utf8.decode(f.$2, allowMalformed: true));
+      setState(() {});
+      s.toast('$n Relais von repeatermap.de übernommen${notes.isEmpty ? '' : ', ${notes.length} Zeilen übersprungen'}');
+    } catch (e) {
+      s.toast('$e', bad: true);
+    }
+  }
+
+  Future<void> _importBandplan(AppState s) async {
+    final f = await pickBytes(['csv', 'txt', 'json']);
+    if (f == null) return;
+    try {
+      final n = s.importBandplan(utf8.decode(f.$2, allowMalformed: true));
+      s.toast('Bandplan mit $n Bändern übernommen');
     } catch (e) {
       s.toast('$e', bad: true);
     }

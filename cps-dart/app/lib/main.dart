@@ -163,10 +163,11 @@ class Header extends StatelessWidget {
     final cps = s.scan.cpsPorts;
     final boot = [s.scan.bootloader, s.scan.dfu].whereType<String>().join(' · ');
     final chips = Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-      Chip8('Freifunk: ${s.freifunk ? 'an' : 'aus'}',
+      Chip8('Betriebsart: ${s.freifunk ? 'Freifunk' : 'AFU'}',
           icon: 'freifunk',
           color: s.freifunk ? N8.green : null,
-          tooltip: 'Freifunk-Modus: nur auf PMR446 und Freenet senden, höchstens 0,5 W. Empfangen geht überall.',
+          tooltip: 'AFU: alle Amateurfunkbänder frei. Freifunk: nur auf PMR446 (500 mW) und Freenet (1 W) senden. '
+              'Empfangen geht überall. Antippen zum Umschalten, am Gerät unter Optionen > Radio Optionen > Betriebsart.',
           onTap: s.busy ? null : () => _toggleFreifunk(context, s)),
       Chip8(cps.isEmpty ? 'CPS: kein Gerät' : 'CPS: ${cps.join(', ')}', icon: 'usb', color: cps.isEmpty ? null : N8.green),
       if (boot.isNotEmpty) Chip8('Bootloader: $boot', icon: 'flash', color: N8.amber),
@@ -196,14 +197,14 @@ class Header extends StatelessWidget {
     if (on &&
         !await confirm(
             context,
-            'Freifunk-Modus einschalten?',
-            'Gesendet wird dann nur noch auf PMR446 und Freenet mit höchstens 500 mW. Alle anderen Kanäle werden beim '
-                'Schreiben auf „nur Empfang“ gesetzt, und die N8-Firmware sperrt das Senden außerhalb dieser Kanäle auch im VFO.',
+            'Auf Freifunk umschalten?',
+            'Gesendet wird dann nur noch auf PMR446 (16 Kanäle, FM und DMR, höchstens 500 mW) und Freenet (6 Kanäle, FM und DMR, höchstens 1 W). Die OpenN8-Firmware sperrt das Senden außerhalb dieser Kanäle, '
+                'auch im VFO. Am Gerät lässt sich unter Optionen > Radio Optionen > Betriebsart jederzeit wieder auf AFU stellen.',
             warn: true)) {
       return;
     }
     s.setFreifunk(on);
-    s.toast(on ? 'Freifunk-Modus an' : 'Freifunk-Modus aus');
+    s.toast(on ? 'Betriebsart Freifunk – wird beim nächsten Schreiben übertragen' : 'Betriebsart AFU – wird beim nächsten Schreiben übertragen');
   }
 }
 

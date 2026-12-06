@@ -1,22 +1,32 @@
-/// Freifunk-Regeln (lizenzfreier Funk): Senden nur auf den zugelassenen Kanälen mit höchstens
-/// 0,5 W ERP, empfangen darf man alles. Entspricht `freifunk.c` der Firmware, nicht abschaltbar.
+/// Freifunk-Regeln (lizenzfreier Funk): Senden nur auf den zugelassenen Kanälen mit 12,5 kHz,
+/// PMR446 mit höchstens 500 mW, Freenet (Vfg. 45/2025) mit höchstens 1 W, jeweils FM oder DMR.
+/// Empfangen darf man alles. Entspricht `freifunk.c` der Firmware, nicht abschaltbar.
+///
+/// Betriebsart: AFU (alle Amateurfunkbänder frei) oder Freifunk (nur PMR446 und Freenet). Sie steht
+/// im Codeplug und lässt sich auch am Gerät umschalten; die OpenN8-Firmware sperrt dann selbst.
 library;
 
 import 'plug.dart';
 
-/// Höchste erlaubte Leistungsstufe (3 = 500 mW).
-const maxPower = 3;
+/// Höchste erlaubte Leistungsstufe auf PMR446 (Index in [powerMw]: 3 = 500 mW).
+const maxPowerPmr446 = 3;
 
-/// Marker im Codeplug, den die N8-Firmware auswertet ("FK").
+/// Höchste erlaubte Leistungsstufe auf Freenet (5 = 1 W).
+const maxPowerFreenet = 5;
+
+/// Marker im Codeplug, den die OpenN8-Firmware auswertet: "FK" = Freifunk, "AF" = AFU.
 const markerAddr = 0xEE;
 const marker = [0x46, 0x4B];
+const markerAfu = [0x41, 0x46];
 
 enum FfBand {
-  pmr446('PMR446'),
-  freenet('Freenet');
+  pmr446('PMR446', maxPowerPmr446, '500 mW'),
+  freenet('Freenet', maxPowerFreenet, '1 W');
 
   final String label;
-  const FfBand(this.label);
+  final int maxPower;
+  final String maxLabel;
+  const FfBand(this.label, this.maxPower, this.maxLabel);
 }
 
 const pmr446FirstHz = 446006250;
@@ -53,26 +63,41 @@ String? txBlockReason(Channel ch, bool freifunkMode) {
   if (b == null) return freifunkMode ? 'Freifunk-Modus: hier ist nur Empfang erlaubt' : null;
   if (channel(ch.txHz) == null) return '${b.label}: keine zugelassene Kanalfrequenz';
   if (ch.wide) return '${b.label}: nur 12,5 kHz erlaubt';
-  if (b == FfBand.freenet && ch.mode == Mode.dmr) return 'Freenet: nur analoges FM erlaubt';
   return null;
 }
 
+/// Höchste Leistungsstufe auf dieser Sendefrequenz, null = keine Freifunk-Grenze.
+int? maxPowerFor(int txHz) => band(txHz)?.maxPower;
+
+bool _tooStrong(Channel c) {
+  final m = maxPowerFor(c.txHz);
+  return m != null && (c.power == 0 || c.power > m);
+}
+
 /// Wendet die Regeln an: unzulässiges Senden wird „nur Empfang“, Leistung auf Freifunk-Kanälen
-/// höchstens 500 mW (Stufe 0 = Grundeinstellung des Geräts zählt als zu hoch).
+/// höchstens 500 mW (PMR446) bzw. 1 W (Freenet); Stufe 0 = Grundeinstellung des Geräts zählt als zu hoch.
+///
+/// [freifunkMode] setzt zusätzlich alle anderen Kanäle auf „nur Empfang“. Für die OpenN8-Firmware
+/// ist das nicht nötig (sie sperrt im Freifunk-Modus selbst, und am Gerät lässt sich auf AFU zurückschalten);
+/// gebraucht wird es für Exporte in Hersteller-Firmware.
 Channel enforce(Channel ch, bool freifunkMode) {
   final c = ch.copy();
   if (txBlockReason(c, freifunkMode) != null) c.rxOnly = true;
-  if (band(c.txHz) != null && (c.power == 0 || c.power > maxPower)) c.power = maxPower;
+  if (_tooStrong(c)) c.power = maxPowerFor(c.txHz)!;
   return c;
 }
 
-/// Hinweise für die Oberfläche (was beim Schreiben geändert wird).
+/// Hinweise für die Oberfläche (was beim Schreiben geändert wird bzw. was die Firmware sperrt).
 List<String> notes(Channel ch, bool freifunkMode) {
   final out = <String>[];
   if (!ch.rxOnly) {
-    final r = txBlockReason(ch, freifunkMode);
-    if (r != null) out.add('$r – Kanal wird auf „nur Empfang“ gesetzt');
+    final r = txBlockReason(ch, false);
+    if (r != null) {
+      out.add('$r – Kanal wird auf „nur Empfang“ gesetzt');
+    } else if (freifunkMode && band(ch.txHz) == null) {
+      out.add('Freifunk-Modus: hier sendet das Gerät nicht (in der Betriebsart AFU schon)');
+    }
   }
-  if (band(ch.txHz) != null && (ch.power == 0 || ch.power > maxPower)) out.add('Leistung wird auf 500 mW begrenzt');
+  if (_tooStrong(ch)) out.add('Leistung wird auf ${band(ch.txHz)!.maxLabel} begrenzt');
   return out;
 }

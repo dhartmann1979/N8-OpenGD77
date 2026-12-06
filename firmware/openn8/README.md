@@ -21,9 +21,13 @@ selbst (RadioFoundry, MIT; Stand in [`../n8-gd-88.lock`](../n8-gd-88.lock), der 
   Sprechziel, Chips, Aktivität, Hinweiszeile), Anruf- und Sendebildschirm, Menüs mit fünf Zeilen und Auswahlbalken.
   Auf der GD-77-Familie mit den Spleen-Schriften 5x8, 6x12 und 8x16 wie das N8-GD-88 auf 128x64-Displays.
   Vorschau am Rechner: `mk22/source/n8ui/preview`.
-- **Freifunk-Sperre** (fest eingebaut): PMR446 und Freenet nur auf den zugelassenen Kanälen, höchstens 500 mW,
-  12,5 kHz, Freenet nur FM. Ist im Codeplug der Freifunk-Modus gesetzt (Marker `FK` an 0xEE), sendet das Gerät nur noch
-  auf Freifunk-Kanälen. Empfangen geht überall.
+- **Freifunk-Sperre** (fest eingebaut): PMR446 nur auf den 16 Kanälen mit höchstens 500 mW, Freenet (Vfg. 45/2025) nur
+  auf den 6 Kanälen mit höchstens 1 W, jeweils 12,5 kHz, FM oder DMR. Empfangen geht überall.
+- **Betriebsart AFU/Freifunk:** im Codeplug an 0xEE (`FK` Freifunk, `AF` AFU), vom OpenN8-CPS gesetzt und am Gerät
+  umschaltbar (GD-77-Familie: Optionen > Radio Optionen > Betriebsart; RT3S/DM-1701: Menü). Im Freifunk-Modus sendet das Gerät nur
+  auf PMR446/Freenet, auch im VFO. Statusleiste: `AFU` oder `FREI`.
+- RT3S/DM-1701: die OpenN8-Änderungen an N8-GD-88 liegen als Patches in [`../n8-gd-88-patches`](../n8-gd-88-patches)
+  (Freenet digital, Betriebsart im Codeplug); der Build wendet sie an.
 - Info-Bildschirm „OpenN8“, Credits „OpenN8: N8schicht“.
 
 ## Codec (Spender-Firmware)

@@ -18,6 +18,7 @@
 #include "user_interface/uiLocalisation.h"
 #include "functions/ticks.h"
 #include "user_interface/n8Screens.h"
+#include "functions/freifunk.h"
 
 static bool n8Ready = false;
 
@@ -190,6 +191,11 @@ void n8RenderHeader(bool isVFODualWatchScanning, bool isVFOSweepScanning)
 	else if (settingsUsbMode == USB_MODE_HOTSPOT)
 	{
 		s.word = "HS";
+	}
+	else
+	{
+		// Betriebsart wie am N8-GD-88: FREI (nur PMR446/Freenet) oder AFU
+		s.word = freifunkIsModeActive() ? "FREI" : "AFU";
 	}
 
 	s.bars = trxTransmissionEnabled ? -1 : (int8_t)n8RssiBars(trxGetRSSIdBm());

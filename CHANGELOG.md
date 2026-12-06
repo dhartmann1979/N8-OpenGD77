@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.11.0
+
+### Betriebsart AFU / Freifunk
+- **Am Gerät umschaltbar:** GD-77, GD-77S, DM-1801/A und RD-5R unter *Menü > Optionen > Radio Optionen > Betriebsart*, RT3S und
+  DM-1701 im Menü (Zeile *Amateurfunk*/*Freifunk*). Die Statusleiste zeigt `AFU` oder `FREI`.
+- **AFU:** alle Amateurfunkbänder frei. **Freifunk:** gesendet wird nur auf PMR446 und Freenet, auch im VFO. Empfangen
+  geht immer überall.
+- Die Betriebsart steht im Codeplug: der OpenN8-CPS setzt sie beim Schreiben, liest sie vom Gerät, und eine Umschaltung
+  am Gerät landet wieder im Codeplug. Kanäle außerhalb von PMR446/Freenet bleiben im Freifunk-Modus sendefähig im
+  Codeplug, die Firmware sperrt nur; nach dem Zurückschalten auf AFU senden sie wieder.
+
+### Freifunk-Grenzen nach Vfg. 45/2025
+- **Freenet:** jetzt FM **und DMR** (direkt) mit höchstens **1 W** (bisher nur FM, 500 mW), gemäß der neuen
+  Allgemeinzuteilung der Bundesnetzagentur (gültig bis 30.09.2035). Neue Frequenzliste *Freenet DMR*.
+- **PMR446:** unverändert 16 Kanäle, FM und DMR, höchstens 500 mW.
+- Beide Grenzen sind fest in Firmware und CPS und nicht abschaltbar.
+
+### OpenN8-CPS
+- **Grundeinstellungen** unter *Gerät*: eigenes Rufzeichen, DMR-ID, Betriebsart, Vorgaben für neue Kanäle (Leistung,
+  Farbcode, Zeitschlitz). **Sichern …** / **Laden …** als Datei samt Listen-Einstellungen, eigenem Bandplan und eigenen
+  Frequenzlisten; auf Wunsch automatisch in jeden gelesenen oder geöffneten Codeplug übernehmen.
+- **Eigener Band- und Frequenzplan:** Bandplan als CSV exportieren, ändern und wieder einlesen (auch JSON), zurück zum
+  mitgelieferten Plan per Klick.
+- **RepeaterMap-Import aus Datei** (JSON oder CSV), ohne API-Schlüssel.
+- Betriebsart-Chip oben (AFU/Freifunk) statt „Freifunk an/aus“.
+
 ## v0.10.0
 
 ### OpenN8 DMR Firmware: Optik wie N8-GD-88

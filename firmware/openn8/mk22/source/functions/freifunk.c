@@ -16,16 +16,30 @@ static bool freifunkModeActive = false;
 #define PMR446_BAND_LOW     44600000
 #define PMR446_BAND_HIGH    44620000
 
-// Freenet (Deutschland): 6 Kanaele, nur analog FM, 12,5 kHz
+// Freenet (Deutschland, Vfg. 45/2025): 6 Kanaele, 12,5 kHz, analog FM oder digital, hoechstens 1 W ERP
 static const int FREENET_CHANNELS[] = { 14902500, 14903750, 14905000, 14908750, 14910000, 14911250 };
 #define FREENET_BAND_LOW    14901875
 #define FREENET_BAND_HIGH   14911875
+
+static const uint8_t FREIFUNK_MARKER[2] = { 'F', 'K' };
+static const uint8_t AFU_MARKER[2] = { 'A', 'F' };
 
 void freifunkInit(void)
 {
 	uint8_t marker[2] = { 0, 0 };
 
-	freifunkModeActive = (EEPROM_Read(FREIFUNK_CODEPLUG_MARKER_ADDR, marker, 2) && (marker[0] == 'F') && (marker[1] == 'K'));
+	freifunkModeActive = (EEPROM_Read(FREIFUNK_CODEPLUG_MARKER_ADDR, marker, 2) && (marker[0] == FREIFUNK_MARKER[0]) && (marker[1] == FREIFUNK_MARKER[1]));
+}
+
+bool freifunkSetModeActive(bool on)
+{
+	// Im Codeplug ablegen, damit der OpenN8-CPS beim Lesen dieselbe Betriebsart sieht
+	if (!EEPROM_Write(FREIFUNK_CODEPLUG_MARKER_ADDR, (uint8_t *)(on ? FREIFUNK_MARKER : AFU_MARKER), 2))
+	{
+		return false;
+	}
+	freifunkModeActive = on;
+	return true;
 }
 
 bool freifunkIsModeActive(void)
@@ -86,20 +100,31 @@ bool freifunkTxAllowed(int frequency, int mode, bool bandwidthIs25kHz)
 		return false;
 	}
 
-	// Freenet ist nur fuer analoges FM zugelassen
-	if ((band == FREIFUNK_BAND_FREENET) && (mode != RADIO_MODE_ANALOG))
-	{
-		return false;
-	}
-
+	// PMR446 und Freenet: analog FM und digital (DMR direkt) erlaubt
+	(void)mode;
 	return true;
+}
+
+int freifunkMaxPowerLevel(int frequency)
+{
+	switch (freifunkGetBand(frequency))
+	{
+		case FREIFUNK_BAND_PMR446:
+			return FREIFUNK_PMR446_MAX_POWER_LEVEL;
+		case FREIFUNK_BAND_FREENET:
+			return FREIFUNK_FREENET_MAX_POWER_LEVEL;
+		default:
+			return -1;
+	}
 }
 
 int freifunkClampPowerLevel(int frequency, int powerLevel)
 {
-	if ((freifunkGetBand(frequency) != FREIFUNK_BAND_NONE) && (powerLevel > FREIFUNK_MAX_POWER_LEVEL))
+	int max = freifunkMaxPowerLevel(frequency);
+
+	if ((max >= 0) && (powerLevel > max))
 	{
-		return FREIFUNK_MAX_POWER_LEVEL;
+		return max;
 	}
 
 	return powerLevel;

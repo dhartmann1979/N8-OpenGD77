@@ -133,8 +133,12 @@ void main() {
     expect(enforce(ch(446006250, Mode.fm, 0), false).power, 3);
     expect(enforce(ch(446006250, Mode.fm, 1), false).power, 1);
     expect(enforce(ch(446010000, Mode.fm, 1), false).rxOnly, isTrue);
-    expect(enforce(ch(149025000, Mode.dmr, 1), false).rxOnly, isTrue);
+    expect(enforce(ch(149025000, Mode.dmr, 1), false).rxOnly, isFalse);
     expect(enforce(ch(149025000, Mode.fm, 1), false).rxOnly, isFalse);
+    expect(enforce(ch(149025000, Mode.fm, 9), false).power, 5);
+    expect(enforce(ch(149025000, Mode.dmr, 0), false).power, 5);
+    expect(enforce(ch(149025000, Mode.fm, 4), false).power, 4);
+    expect(enforce(ch(446006250, Mode.dmr, 5), false).power, 3);
     expect(enforce(ch(446006250, Mode.fm, 1)..wide = true, false).rxOnly, isTrue);
     expect(enforce(ch(145500000, Mode.fm, 9), false).rxOnly, isFalse);
     expect(enforce(ch(145500000, Mode.fm, 9), true).rxOnly, isTrue);
