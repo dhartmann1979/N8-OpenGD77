@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.8.0
+
+### OpenN8: OpenGD77 für Retevis RT3S und Baofeng DM-1701 im N8-Design
+- **Neue Firmware-Linie OpenN8** auf Basis des OpenGD77-Quellcodes für die STM32-Geräte, den das OpenGD77-Team im
+  Januar 2026 veröffentlicht hat (Stand R20260131): DMR, FM, Hotspot, APRS, GPS (RT3S) und alles Weitere aus OpenGD77.
+- **N8-Design:** Standard-Theme in den N8-Farben (Nachthimmel, Glasflächen, Akzent #5ac8fa) für Tag und Nacht,
+  Startbild mit Glaskarte, Mond und Schriftzug „OpenN8“, Info-Bildschirm „OpenN8“. Das Theme bleibt am Gerät änderbar.
+- **Freifunk-Sperre** fest eingebaut, wie bei N8-OpenGD77: PMR446 und Freenet nur auf zugelassenen Kanälen, 12,5 kHz,
+  höchstens 500 mW, Freenet nur FM; im Freifunk-Modus des CPS wird nur dort gesendet. Empfang überall.
+- **Dateien:** `OpenN8-RT3S-nocodec.bin` (RT3S / MD-UV380/390), `OpenN8-RT3S-10W-nocodec.bin` (MD-UV380/390 Plus 10 W),
+  `OpenN8-DM1701-nocodec.bin` (DM-1701 / RT84). Ohne AMBE-Codec, das prüft die CI bei jedem Build.
+- Lizenz wie OpenGD77: nur nicht-kommerziell. Noch nicht auf echter Hardware getestet.
+
+### N8-CPS (Dart)
+- **OpenN8 im Flasher:** RT3S, RT3S 10 W und DM-1701 wählen, Firmware „OpenN8“ direkt aus dem GitHub-Release laden und
+  flashen. Der Codec wird lokal aus der offiziellen **TYT MD-9600 Firmware v26.45** eingesetzt (Prüfsumme wird
+  kontrolliert, Datei wird nur einmal gewählt und lokal gemerkt, nie hochgeladen).
+- Codeplug, TG-Liste der N8schicht und DMR-IDs von FreeRadioID.net gehen über dasselbe USB-Protokoll wie beim GD-77.
+
 ## v0.7.0
 
 ### N8-DMR-RTX 0.5: DMR-Empfang mit dem N8-Vocoder (Testfassung)

@@ -17,7 +17,12 @@ OpenGD77-Firmware und ein plattformübergreifender CPS im N8-Design – ein Proj
 | Baofeng RD-5R / DM-5R Tier 2 | OpenGD77 (MK22) | baut in CI |
 | GD-77, GD-77S, DM-1801, DM-1801A, RD-5R | **N8-OpenGD77-NEXT** – OpenGD77 Stand 2023 (experimentell) | baut in CI |
 | TYT MD-UV380/390, MD-9600, MD-380/390, Baofeng DM-1701 | OpenRTX v0.4.5 (FM + M17, **kein DMR**) | baut in CI |
+| **Retevis RT3S** (MD-UV380/390, auch 10 W), **Baofeng DM-1701** / RT84 | **OpenN8** – OpenGD77 (STM32, R20260131) im N8-Design mit DMR; Codec lokal aus TYT MD-9600 v26.45 | baut in CI, neu in v0.8.0 |
 | GD-77, DM-1801, **Retevis RT3S** (MD-UV380/390) | **N8-DMR-RTX** – eigene N8-Firmware (GPL-3.0, ohne OpenGD77-Code), Vorschau mit FM, RT3S mit GPS und N8-Farbdesign | baut in CI |
+
+**Neu in v0.8.0: OpenN8** – OpenGD77 für Retevis RT3S und Baofeng DM-1701 im N8-Design, mit DMR, Freifunk-Sperre und
+N8-Startbild. Der N8-CPS (Dart) flasht es direkt aus GitHub und setzt den Codec lokal aus der offiziellen TYT-MD-9600-Firmware
+ein. Siehe [Anleitung, Abschnitt 16](docs/anleitung/de/README.md#16-openn8-für-dm-1701-und-rt3s) und [firmware/openn8](firmware/openn8/README.md).
 
 **Neu in v0.7.0: der N8-CPS in Dart** für Windows, macOS, Linux und Android – Flasher und Kanal-Editor neu,
 schnelleres Schreiben (nur geänderte Bereiche), eigenes Iconset. Siehe [Anleitung, Abschnitt 15](docs/anleitung/de/README.md#15-neuer-cps-in-dart-vorschau).
@@ -29,9 +34,9 @@ folgen. Details: [firmware/N8-DMR-RTX.md](firmware/N8-DMR-RTX.md).
 
 ![N8-DMR-RTX](docs/screenshots/n8-dmr-rtx-demo.gif) ![N8-DMR-RTX auf dem RT3S](docs/screenshots/n8-dmr-rtx-rt3s-demo.gif)
 
-Der öffentlich verfügbare OpenGD77-Quellcode deckt nur die MK22-Geräte ab. Die STM32-Varianten
-von OpenGD77 wurden nie als Quellcode veröffentlicht (siehe [UPSTREAM.md](UPSTREAM.md)), deshalb
-laufen diese Geräte mit [OpenRTX](firmware/OPENRTX.md). Der N8-CPS flasht sie ab v0.4.1 direkt über ihren
+Seit Januar 2026 hat das OpenGD77-Team auch den Quellcode der STM32-Varianten (MD-UV380/RT3S, DM-1701/RT84)
+veröffentlicht; darauf baut OpenN8 auf (siehe [UPSTREAM.md](UPSTREAM.md)). Daneben laufen diese Geräte weiter auch mit
+[OpenRTX](firmware/OPENRTX.md). Der N8-CPS flasht sie ab v0.4.1 direkt über ihren
 USB-DFU-Bootloader (`0483:df11`) – auch eine selbst besorgte OpenDM1701-Datei.
 
 ## Download

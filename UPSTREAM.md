@@ -68,3 +68,13 @@ Er ist weder im Repository noch in Releases enthalten. Siehe [docs/CODEC.md](doc
 
 Der Upstream-CPS (OpenGD77CPS) trägt keine Lizenz und basiert auf dekompiliertem Code des
 offiziellen Radioddity-CPS. Er wird deshalb **nicht** übernommen. Der N8-CPS ist eine Neuentwicklung.
+
+### OpenN8 (STM32: MD-UV380/RT3S, DM-1701/RT84)
+
+- Quelle: OpenGD77-Quellstand **R20260131** für MDUV380/DM1701, vom OpenGD77-Team im Januar 2026 veröffentlicht
+  (Roger VK3KYY, Daniel F1RMB, Alex DL4LEX, Colin G4EML u. a.). Übernommen über den Spiegel
+  `github.com/mangelajo/opengd77-rt3s-experiments` (Stand `5c97d54`: Quellen unverändert, dazu Makefile für gcc und
+  portables `codec_cleaner.py`). Liegt in `firmware/openn8/src`.
+- Lizenz: modifizierte BSD-3-Clause mit Verbot kommerzieller Nutzung (`firmware/openn8/license.txt`).
+- Kein AMBE-Codec im Repo oder Release. Der N8-CPS setzt ihn lokal aus der offiziellen TYT-MD-9600-Firmware v26.45 ein
+  (Verfahren wie im Firmware-Loader des OpenGD77-Teams).

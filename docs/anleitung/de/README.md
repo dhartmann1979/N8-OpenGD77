@@ -416,6 +416,51 @@ MD-9600) per USB-DFU. Unter Windows braucht das DFU-Flashen den WinUSB-Treiber: 
 > **Bluetooth-Flashen gibt es nicht:** keines der unterstützten Funkgeräte hat Bluetooth im Bootloader. Flashen und
 > Codeplug gehen immer über das USB-Programmierkabel (am Handy über ein OTG-Adapterkabel).
 
+## 16. OpenN8 für DM-1701 und RT3S
+
+**OpenN8** ist OpenGD77 für die STM32-Geräte im N8-Design: DMR, FM, Hotspot, APRS und alles, was OpenGD77 kann,
+dazu N8-Farben, ein N8-Startbild und die fest eingebaute Freifunk-Sperre. Grundlage ist der Quellcode, den das
+OpenGD77-Team im Januar 2026 veröffentlicht hat (Stand R20260131).
+
+![OpenN8-Startbild](../../screenshots/openn8-start-vorschau.png)
+
+*Startbild von OpenN8, am Rechner nach dem Firmware-Code nachgezeichnet (kein Foto vom Gerät). Die beiden unteren Zeilen
+sind der Starttext aus dem Codeplug.*
+
+| Gerät | Datei im Release |
+|---|---|
+| Retevis RT3S / TYT MD-UV380/390 (5 W) | `OpenN8-RT3S-nocodec.bin` |
+| TYT MD-UV380/390 Plus (10 W) | `OpenN8-RT3S-10W-nocodec.bin` |
+| Baofeng DM-1701 / Retevis RT84 | `OpenN8-DM1701-nocodec.bin` |
+
+**Codec-Spender:** Für DMR braucht OpenN8 den AMBE-Codec. Er ist nicht in der Datei, der CPS setzt ihn beim Flashen
+auf deinem Rechner ein. Dafür einmal die offizielle **TYT MD-9600 Firmware v26.45** (`.bin`) bei TYT oder Retevis
+herunterladen. Der CPS prüft die Prüfsumme und merkt sich die Datei lokal; sie wird nie hochgeladen. Auch für RT3S
+und DM-1701 ist es genau diese MD-9600-Datei.
+
+**Flashen mit dem N8-CPS (Dart):**
+
+1. Seite **Firmware**, oben Funkgerät wählen (z. B. „Retevis RT3S / TYT MD-UV380/390“) und als Firmware **OpenN8**.
+2. Beim ersten Mal unten bei **3 · Codec-Spender** die MD-9600-Datei wählen.
+3. Gerät in den Bootloader bringen: aus, PTT und die Taste darüber halten, einschalten (LED blinkt).
+   Unter Windows einmalig den WinUSB-Treiber für „STM32 BOOTLOADER“ mit Zadig installieren.
+4. **Herunterladen und flashen**. Danach das Gerät aus- und wieder einschalten.
+
+Eine heruntergeladene `OpenN8-…-nocodec.bin` lässt sich genauso unten bei **Eigene Datei flashen** auswählen.
+
+**Codeplug:** OpenN8 spricht am USB dasselbe Protokoll wie OpenGD77 auf dem GD-77. Kanäle, Zonen, Kontakte,
+TG-Liste der N8schicht und DMR-IDs von FreeRadioID.net schreibt der CPS also wie gewohnt über **Codeplug schreiben**
+und **DMR-IDs schreiben**.
+
+**Freifunk:** PMR446 und Freenet nur auf den zugelassenen Kanälen, mit 12,5 kHz und höchstens 500 mW, Freenet nur FM.
+Ist im CPS der Freifunk-Modus an, sendet das Gerät nur noch dort. Empfangen geht überall.
+
+**Lizenz:** wie OpenGD77 nur für nicht-kommerzielle Nutzung.
+
+> [!WARNING]
+> OpenN8 ist neu und noch nicht auf echter Hardware getestet. Vor dem ersten Flashen den Codeplug mit der
+> Hersteller-CPS sichern. Der Bootloader wird nie überschrieben, zur Herstellerfirmware kommst du jederzeit zurück.
+
 ## Fehlerbehebung
 
 | Meldung / Problem | Lösung |
