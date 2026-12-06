@@ -1,6 +1,6 @@
 name: OpenN8-CPS
 
-# Neues CPS in Dart/Flutter: Kern-Tests (bitgleich zum Rust-Kern) und Builds für Windows, macOS, Linux und Android.
+# OpenN8-CPS (Dart/Flutter): Kern-Tests und Builds für Windows, macOS, Linux und Android.
 on:
   pull_request:
     paths: ["cps-dart/**", ".github/workflows/cps-dart.yml"]

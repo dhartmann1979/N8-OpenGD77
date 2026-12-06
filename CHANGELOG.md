@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.9.0
+
+### OpenN8 DMR Firmware für alle Geräte
+- **Eine Firmware, eine Oberfläche:** OpenN8 gibt es jetzt für **GD-77, GD-77S, DM-1801, DM-1801A, RD-5R, Retevis RT3S
+  (MD-UV380/390, auch 10 W) und Baofeng DM-1701 (RT84)** – überall mit N8-Startbild „OpenN8“, Info „OpenN8“ und fest
+  eingebauter Freifunk-Sperre. Dateien: `OpenN8-<Gerät>-nocodec.bin`.
+- Die GD-77-Familie baut auf dem OpenGD77-Stand von 2023 auf (Codec-Spender GD-77 4.3.6), RT3S und DM-1701 auf dem
+  STM32-Stand R20260131 (Codec-Spender TYT MD-9600 v26.45).
+- **Neuer Name:** Das Projekt heißt jetzt **OpenN8 DMR Firmware**, das Repository `dhartmann1979/OpenN8`.
+
+### OpenN8-CPS
+- Der CPS heißt jetzt **OpenN8-CPS**, mit neuem Iconset und Banner. Dateien: `OpenN8-CPS-windows-x64.zip`,
+  `OpenN8-CPS-macos.dmg`, `OpenN8-CPS-linux-x64.tar.gz`, `OpenN8-CPS-android.apk`, udev-Regel `99-openn8.rules`.
+- Der Flasher lädt für jedes Gerät die OpenN8-Firmware direkt aus dem GitHub-Release und fragt nach dem passenden
+  Codec-Spender (GD-77 4.3.6 oder TYT MD-9600 v26.45). Beide werden lokal gemerkt und nie hochgeladen.
+
+### Aufgeräumt
+- Aus den Builds entfernt: OpenGD77 Stand 2022, N8-OpenGD77-NEXT (jetzt OpenN8), OpenRTX, N8-DMR-RTX und der alte CPS in
+  Rust/Tauri. Ihr Stand bleibt in der Git-Historie und in den Releases bis v0.8.0.
+- **Nicht mehr unterstützt:** TYT MD-9600 und MD-380/390 – für sie gibt es keinen baubaren OpenGD77-Quellcode.
+- Handbuch, README, Screenshots und Lizenzhinweise neu geschrieben.
+
 ## v0.8.0
 
 ### OpenN8: OpenGD77 für Retevis RT3S und Baofeng DM-1701 im N8-Design

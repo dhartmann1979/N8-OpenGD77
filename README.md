@@ -1,101 +1,90 @@
-# N8-OpenGD77
+# OpenN8 DMR Firmware
 
-![N8 OpenGD77 CPS](docs/media/n8-cps-banner.webp)
+![OpenN8-CPS](docs/media/openn8-banner.webp)
 
-OpenGD77-Firmware und ein plattformübergreifender CPS im N8-Design – ein Projekt von **Die N8schicht**.
+**OpenN8 DMR Firmware** ist OpenGD77 im N8-Design für alle unterstützten DMR-Funkgeräte – mit DMR, N8-Startbild,
+N8-Farben und fest eingebauter Freifunk-Sperre. Dazu gehört der **OpenN8-CPS** für Windows, macOS, Linux und Android:
+Firmware flashen, Codeplug bearbeiten, DMR-IDs und Talkgroups laden. Ein Projekt von **Die N8schicht**.
 
 > [!WARNING]
-> Im Aufbau. Bitte noch nicht auf produktiv genutzte Funkgeräte flashen.
+> Noch nicht auf allen Geräten am echten Funkgerät getestet. Vor dem Flashen den Codeplug sichern.
 
 ## Unterstützte Geräte
 
-| Gerät | Firmware | Status |
+Alle Geräte bekommen dieselbe OpenN8-Oberfläche.
+
+| Gerät | Datei im Release | Codec-Spender (selbst herunterladen) |
 |---|---|---|
-| Radioddity GD-77 | OpenGD77 (MK22) | baut in CI |
-| Radioddity GD-77S | OpenGD77 (MK22) | baut in CI |
-| Baofeng DM-1801 / DM-1801A / DM-860 | OpenGD77 (MK22) | baut in CI |
-| Baofeng RD-5R / DM-5R Tier 2 | OpenGD77 (MK22) | baut in CI |
-| GD-77, GD-77S, DM-1801, DM-1801A, RD-5R | **N8-OpenGD77-NEXT** – OpenGD77 Stand 2023 (experimentell) | baut in CI |
-| TYT MD-UV380/390, MD-9600, MD-380/390, Baofeng DM-1701 | OpenRTX v0.4.5 (FM + M17, **kein DMR**) | baut in CI |
-| **Retevis RT3S** (MD-UV380/390, auch 10 W), **Baofeng DM-1701** / RT84 | **OpenN8** – OpenGD77 (STM32, R20260131) im N8-Design mit DMR; Codec lokal aus TYT MD-9600 v26.45 | baut in CI, neu in v0.8.0 |
-| GD-77, DM-1801, **Retevis RT3S** (MD-UV380/390) | **N8-DMR-RTX** – eigene N8-Firmware (GPL-3.0, ohne OpenGD77-Code), Vorschau mit FM, RT3S mit GPS und N8-Farbdesign | baut in CI |
+| Radioddity GD-77 | `OpenN8-GD77-nocodec.bin` | Radioddity GD-77 Firmware 4.3.6 |
+| Radioddity GD-77S | `OpenN8-GD77s-nocodec.bin` | Radioddity GD-77 Firmware 4.3.6 |
+| Baofeng DM-1801 / DM-860 | `OpenN8-DM1801-nocodec.bin` | Radioddity GD-77 Firmware 4.3.6 |
+| Baofeng DM-1801A | `OpenN8-DM1801A-nocodec.bin` | Radioddity GD-77 Firmware 4.3.6 |
+| Baofeng RD-5R / DM-5R Tier 2 | `OpenN8-RD5R-nocodec.bin` | Radioddity GD-77 Firmware 4.3.6 |
+| Retevis RT3S, TYT MD-UV380/390 | `OpenN8-RT3S-nocodec.bin` | TYT MD-9600 Firmware v26.45 |
+| TYT MD-UV380/390 Plus 10 W | `OpenN8-RT3S-10W-nocodec.bin` | TYT MD-9600 Firmware v26.45 |
+| Baofeng DM-1701, Retevis RT84 | `OpenN8-DM1701-nocodec.bin` | TYT MD-9600 Firmware v26.45 |
 
-**Neu in v0.8.0: OpenN8** – OpenGD77 für Retevis RT3S und Baofeng DM-1701 im N8-Design, mit DMR, Freifunk-Sperre und
-N8-Startbild. Der N8-CPS (Dart) flasht es direkt aus GitHub und setzt den Codec lokal aus der offiziellen TYT-MD-9600-Firmware
-ein. Siehe [Anleitung, Abschnitt 16](docs/anleitung/de/README.md#16-openn8-für-dm-1701-und-rt3s) und [firmware/openn8](firmware/openn8/README.md).
+Die Release-Dateien enthalten **keinen AMBE-Codec**. Der OpenN8-CPS setzt ihn beim Flashen lokal aus der
+Hersteller-Firmware ein, die du selbst herunterlädst ([docs/CODEC.md](docs/CODEC.md)). Ohne Spender läuft OpenN8 nur in FM.
 
-**Neu in v0.7.0: der N8-CPS in Dart** für Windows, macOS, Linux und Android – Flasher und Kanal-Editor neu,
-schnelleres Schreiben (nur geänderte Bereiche), eigenes Iconset. Siehe [Anleitung, Abschnitt 15](docs/anleitung/de/README.md#15-neuer-cps-in-dart-vorschau).
-
-**Neu: N8-DMR-RTX.** Die eigene N8-Firmware auf OpenRTX-Basis kommt ohne OpenGD77-Code und ohne Hersteller-Codec aus
-und bekommt den freien N8-Vocoder für DMR. Version 0.1 bringt Startgrafik im N8-Design, deutsche Menüs, ein flüssiges
-S-Meter und die Freifunk-Sperre. Ab 0.2 auch für den **Retevis RT3S** mit GPS, ab 0.3 im N8-Glas-Design wie der CPS und mit Squelch im Hauptmenü. DMR und DMR-APRS
-folgen. Details: [firmware/N8-DMR-RTX.md](firmware/N8-DMR-RTX.md).
-
-![N8-DMR-RTX](docs/screenshots/n8-dmr-rtx-demo.gif) ![N8-DMR-RTX auf dem RT3S](docs/screenshots/n8-dmr-rtx-rt3s-demo.gif)
-
-Seit Januar 2026 hat das OpenGD77-Team auch den Quellcode der STM32-Varianten (MD-UV380/RT3S, DM-1701/RT84)
-veröffentlicht; darauf baut OpenN8 auf (siehe [UPSTREAM.md](UPSTREAM.md)). Daneben laufen diese Geräte weiter auch mit
-[OpenRTX](firmware/OPENRTX.md). Der N8-CPS flasht sie ab v0.4.1 direkt über ihren
-USB-DFU-Bootloader (`0483:df11`) – auch eine selbst besorgte OpenDM1701-Datei.
+TYT MD-9600 und MD-380/390 werden seit v0.9.0 nicht mehr unterstützt: Für sie gibt es keinen baubaren OpenGD77-Quellcode.
+Ältere Releases mit OpenRTX und N8-DMR-RTX bleiben unter [Releases](https://github.com/dhartmann1979/OpenN8/releases) erhalten.
 
 ## Download
 
-Fertige Firmware und den N8-CPS für Windows, macOS und Linux (x64/arm64) gibt es unter
-[Releases](https://github.com/dhartmann1979/N8-OpenGD77/releases). Unter Linux kommt der CPS als Paket
-`n8-opengd77-cps` auch über die [N8-Paketquelle](https://dhartmann1979.github.io/adn-frn-server/) (apt, dnf, pacman).
+Firmware und OpenN8-CPS gibt es unter [Releases](https://github.com/dhartmann1979/OpenN8/releases):
+
+- `OpenN8-CPS-windows-x64.zip`, `OpenN8-CPS-macos.dmg`, `OpenN8-CPS-linux-x64.tar.gz`, `OpenN8-CPS-android.apk`
+- `OpenN8-<Gerät>-nocodec.bin` – der CPS lädt die passende Datei auch selbst aus GitHub.
+- `99-openn8.rules` – udev-Regeln für Linux (USB-Zugriff ohne root).
 
 **Handbuch:** [docs/anleitung/de](docs/anleitung/de/README.md)
 
-![N8 OpenGD77 CPS](docs/screenshots/cps-start.png)
+![OpenN8-CPS: Start](docs/anleitung/de/bilder/openn8-cps-start.webp)
 
-## Der N8-CPS kann
+## Was OpenN8 anders macht als OpenGD77
 
-- Firmware flashen (AMBE-Codec wird lokal aus der offiziellen Firmware eingesetzt).
-- Codeplug lesen, bearbeiten und schreiben: Kanäle, Zonen, Kontakte, RX-Gruppen – gespeichert in einer SQLite-Datenbank.
-- Einfache Startseite: Frequenzlisten, Talkgroups und DMR-IDs (FreeRadioID.net und Die N8schicht) mit einem Klick; alles Weitere im Expertenmodus.
-- Kanaleditor mit Filtern, Sortierung und Mehrfachauswahl (Leistung, Art, Zeitschlitz, Colorcode, Zone für viele Kanäle auf einmal).
-- Fertige Frequenzlisten (PMR446, Freenet, Simplex, DMR-Simplex, 2-m- und 70-cm-Relaisraster, Satelliten), eigene Listen, Bandplan.
-- Relaislisten analog und digital: DMR von RadioID und FreeRadioID, FM und DMR von repeatermap.de (eigener Schlüssel), eigene CSV; Umkreissuche per Locator.
-- Austausch: Kanäle als CSV, fremde Listen (z. B. CHIRP) einlesen, Codeplug für qdmr (Retevis RT3S, MD-UV380, AnyTone).
-- DMR-IDs von FreeRadioID.net und RadioID.net laden und ins Gerät schreiben.
-- **Freifunk-Modus:** senden nur auf PMR446 und Freenet mit höchstens 0,5 W, empfangen überall – auch in der Firmware fest verankert.
+- **N8-Design:** Startbild mit Glaskarte, Mond und Schriftzug „OpenN8“; auf den Farbgeräten (RT3S, DM-1701) ein
+  N8-Farbschema (Nachthimmel `#070b17`, Akzent `#5ac8fa`).
+- **Freifunk-Sperre:** Ist im Codeplug der Freifunk-Modus gesetzt, sendet das Gerät nur auf PMR446 und Freenet,
+  mit höchstens 500 mW und 12,5 kHz. Empfangen geht überall.
+- Info-Bildschirm „OpenN8“, Credits „OpenN8: N8schicht“.
+
+## Der OpenN8-CPS kann
+
+- Firmware flashen: GD-77-Familie über USB-HID, RT3S/DM-1701 über den TYT-Bootloader (USB-DFU `0483:df11`), Codec lokal aus dem Spender.
+- Codeplug lesen, bearbeiten und schreiben: Kanäle, Zonen, Kontakte, RX-Gruppen – gespeichert in SQLite.
+- Einfache Startseite: Frequenzlisten, Talkgroups von Die N8schicht und DMR-IDs (FreeRadioID.net) mit einem Klick; alles Weitere im Expertenmodus.
+- Kanaleditor mit Filtern und Mehrfachauswahl, Frequenzlisten (PMR446, Freenet, Simplex, Relaisraster, Satelliten), Relaislisten, CSV- und qdmr-Export.
+- **Freifunk-Modus:** senden nur auf PMR446 und Freenet mit höchstens 0,5 W, empfangen überall.
 
 ## Aufbau
 
 ```
-firmware/opengd77/   OpenGD77-Quellcode (GPLv2), Stand open-ham/OpenGD77 @ b843c1f
-firmware/opengd77-next/  OpenGD77 Stand 2023 (BSD-3 + nicht kommerziell), larsks/OpenGD77 @ 032641d
-firmware/openrtx/    OpenRTX (GPLv3) als Submodul, v0.4.5
-firmware/n8-dmr-rtx/ N8-DMR-RTX: eigene N8-Firmware (GPLv3) auf OpenRTX-Basis
-firmware/build-n8-dmr-rtx.sh  Build, Tests und Herkunftsprüfung für N8-DMR-RTX
-firmware/build.sh    Build-Skript für alle MK22-Geräte
-firmware/build-openrtx.sh  Build für die STM32-Geräte
-cps/                 N8-CPS (Rust/Tauri, SQLite)
-tools/               Hilfswerkzeuge und Upstream-Referenzen
-docs/                Benutzerhandbuch, Codec-Hinweise, Roadmap
+firmware/openn8/mk22/   OpenN8 für GD-77, GD-77S, DM-1801, DM-1801A, RD-5R (OpenGD77 Stand 2023)
+firmware/openn8/stm32/  OpenN8 für RT3S/MD-UV380 und DM-1701/RT84 (OpenGD77 R20260131)
+firmware/build-openn8.sh  Build aller Geräte (all | mk22 | stm32 | <Gerät>)
+firmware/check_nocodec.py Prüft, dass kein Codec im Image steckt
+cps-dart/               OpenN8-CPS (Dart/Flutter, SQLite)
+docs/                   Handbuch, Codec-Hinweise, Roadmap
 ```
 
 ## Firmware bauen
 
-Voraussetzung: `arm-none-eabi-gcc` (z. B. `apt install gcc-arm-none-eabi libnewlib-arm-none-eabi`).
-
 ```sh
-firmware/build.sh            # alle Geräte
-firmware/build.sh GD77       # nur ein Gerät
-LINE=next firmware/build.sh  # experimenteller Stand von 2023 (inkl. DM1801A)
+sudo apt-get install gcc-arm-none-eabi libnewlib-arm-none-eabi
+firmware/build-openn8.sh all     # oder z. B. RT3S, DM1701, GD77
 ```
 
-Ergebnis: `dist/firmware/N8-OpenGD77-<Gerät>-nocodec.bin` bzw. `N8-OpenGD77-NEXT-<Gerät>-nocodec.bin`.
-
-Das Image enthält **keinen AMBE-Codec**. Der Codec wird beim Flashen lokal aus der offiziellen
-Hersteller-Firmware eingesetzt, siehe [docs/CODEC.md](docs/CODEC.md).
+Ergebnis: `dist/firmware/OpenN8-<Gerät>-nocodec.bin`.
 
 ## Lizenz
 
-GPLv2, siehe [LICENSE](LICENSE). Upstream versieht die Firmware zusätzlich mit dem Hinweis
-„nur für Amateurfunk und Bildungszwecke, keine kommerzielle Nutzung“. `firmware/opengd77-next/` steht unter der
-BSD-3-Lizenz der OpenGD77-Entwickler mit Zusatz „keine kommerzielle Nutzung“ ([LICENCE.txt](firmware/opengd77-next/LICENCE.txt)).
+- Firmware: modifizierte BSD-3-Clause der OpenGD77-Entwickler mit **Verbot kommerzieller Nutzung**
+  ([firmware/openn8/license.txt](firmware/openn8/license.txt), [LICENCE.txt](firmware/openn8/mk22/LICENCE.txt)).
+- OpenN8-CPS: GPL-2.0-or-later ([LICENSE](LICENSE)); die STM32-Flashmodule stammen aus radio_tool (GPL-3.0),
+  die ausgelieferten CPS-Programme stehen daher als Ganzes unter GPL-3.0.
+
 Details in [UPSTREAM.md](UPSTREAM.md).
 
 ## Releases

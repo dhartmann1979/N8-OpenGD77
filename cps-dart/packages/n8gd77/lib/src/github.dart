@@ -11,7 +11,7 @@ import 'model.dart';
 import 'tyt.dart';
 
 /// Release-Liste des Projekts (neuestes zuerst).
-const githubReleases = 'https://api.github.com/repos/dhartmann1979/N8-OpenGD77/releases?per_page=10';
+const githubReleases = 'https://api.github.com/repos/dhartmann1979/OpenN8/releases?per_page=10';
 
 /// Firmware-Linien, die der CPS aus dem Release anbietet. Seit v0.9.0 gibt es nur noch OpenN8.
 enum FirmwareLine {

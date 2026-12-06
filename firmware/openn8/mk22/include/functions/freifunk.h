@@ -23,7 +23,7 @@ typedef enum
 // Hoechste erlaubte Leistungsstufe (Index in POWER_LEVELS: 0 = 50 mW, 1 = 250 mW, 2 = 500 mW)
 #define FREIFUNK_MAX_POWER_LEVEL 2
 
-// Freifunk-Modus: vom N8-CPS im Codeplug gesetzt (Bytes 0xEE/0xEF = 'F','K').
+// Freifunk-Modus: vom OpenN8-CPS im Codeplug gesetzt (Bytes 0xEE/0xEF = 'F','K').
 // Ist er aktiv, wird nur noch auf zugelassenen Freifunk-Kanaelen gesendet – auch im VFO.
 #define FREIFUNK_CODEPLUG_MARKER_ADDR 0xEE
 void freifunkInit(void);

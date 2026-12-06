@@ -1,4 +1,4 @@
-/// Kern des N8-CPS in Dart: Codeplug, Freifunk-Regeln, Firmware-Container (SGL, TYT),
+/// Kern des OpenN8-CPS in Dart: Codeplug, Freifunk-Regeln, Firmware-Container (SGL, TYT),
 /// Codec-Einsatz, DMR-IDs, Austauschformate und Geräteprotokolle (HID-Bootloader, CPS, DFU).
 library;
 

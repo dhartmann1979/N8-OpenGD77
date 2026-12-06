@@ -26,7 +26,7 @@ class AndroidDevices implements DeviceAccess {
   @override
   Future<ByteLink> openCps(String? port) async {
     final h = await _open(cpsVid, cpsPid, 'cdc');
-    if (h == null) throw const NotFoundException('kein OpenGD77-Gerät am USB-OTG (1fc9:0094)');
+    if (h == null) throw const NotFoundException('kein Funkgerät mit OpenN8 am USB-OTG (1fc9:0094)');
     return _AndroidByteLink(h);
   }
 

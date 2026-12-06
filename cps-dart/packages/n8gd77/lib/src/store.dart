@@ -1,4 +1,4 @@
-/// SQLite-Datenbank des N8-CPS (gleiches Schema wie der Rust-Store, Dateien sind austauschbar).
+/// SQLite-Datenbank des OpenN8-CPS (gleiches Schema wie der Rust-Store, Dateien sind austauschbar).
 ///
 /// Eine Datei enthält den bearbeiteten Codeplug (Kanäle, Zonen, Kontakte, RX-Gruppen), die Vorlage
 /// des zuletzt gelesenen Geräts, Bandplan, Frequenzlisten, Talkgroups, Relais und DMR-IDs.

@@ -28,7 +28,7 @@ class DesktopDevices implements DeviceAccess {
   @override
   Future<ByteLink> openCps(String? port) async {
     final name = port ?? (await cpsPorts()).firstOrNull;
-    if (name == null) throw const NotFoundException('kein OpenGD77-Gerät am USB (1fc9:0094)');
+    if (name == null) throw const NotFoundException('kein Funkgerät mit OpenN8 am USB (1fc9:0094)');
     return SerialLink.open(name);
   }
 

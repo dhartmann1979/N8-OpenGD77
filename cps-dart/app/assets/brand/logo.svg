@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="N8 OpenGD77">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="OpenN8">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#14204a"/>
@@ -76,9 +76,9 @@
         font-family="'SF Pro Display','Inter','Segoe UI','Helvetica Neue',Arial,sans-serif"
         font-weight="900" font-size="210" letter-spacing="-8" fill="url(#txt)">N<tspan fill="url(#moon)">8</tspan></text>
 
-  <!-- GD77 pill -->
+  <!-- OpenN8 pill -->
   <rect x="136" y="414" width="200" height="44" rx="22" fill="#0a84ff" opacity="0.95"/>
   <text x="236" y="445" text-anchor="middle"
         font-family="'SF Pro Display','Inter','Segoe UI','Helvetica Neue',Arial,sans-serif"
-        font-weight="800" font-size="27" letter-spacing="5" fill="#ffffff">GD-77</text>
+        font-weight="800" font-size="27" letter-spacing="5" fill="#ffffff">OpenN8</text>
 </svg>

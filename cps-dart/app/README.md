@@ -1,6 +1,6 @@
 # n8_cps
 
-N8 OpenGD77 CPS – Codeplug und Firmware für GD-77, DM-1801, RD-5R, DM-1701, RT3S
+OpenN8-CPS – Codeplug und Firmware für die OpenN8 DMR Firmware (GD-77, GD-77S, DM-1801, DM-1801A, RD-5R, RT3S, DM-1701)
 
 ## Getting Started
 

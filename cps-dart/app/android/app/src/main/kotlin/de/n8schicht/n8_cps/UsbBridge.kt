@@ -21,7 +21,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * USB-OTG fuer das N8-CPS: CDC (Codeplug), HID (GD-77-Bootloader) und DFU (STM32-Bootloader).
+ * USB-OTG fuer den OpenN8-CPS: CDC (Codeplug), HID (GD-77-Bootloader) und DFU (STM32-Bootloader).
  * Alle Transfers laufen auf einem eigenen Thread, die Antworten gehen auf dem Hauptthread zurueck.
  */
 class UsbBridge(private val ctx: Context) : MethodChannel.MethodCallHandler {

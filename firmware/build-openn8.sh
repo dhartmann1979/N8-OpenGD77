@@ -5,7 +5,7 @@
 #   MK22  (Quelle openn8/mk22,  OpenGD77 Stand 2023): GD77 GD77s DM1801 DM1801A RD5R
 # Ergebnis: dist/firmware/OpenN8-<Geraet>-nocodec.bin (+ .elf, .map)
 #
-# Die Images enthalten KEINEN AMBE-Codec. Der N8-CPS setzt ihn beim Flashen lokal ein:
+# Die Images enthalten KEINEN AMBE-Codec. Der OpenN8-CPS setzt ihn beim Flashen lokal ein:
 # STM32 aus der offiziellen TYT-MD-9600-Firmware v26.45, MK22 aus der offiziellen GD-77-Firmware 4.3.6.
 set -euo pipefail
 
