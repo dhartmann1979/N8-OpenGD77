@@ -1,8 +1,7 @@
 # Build-Ausgaben
 /dist/
-/firmware/opengd77/build*/
-/firmware/opengd77-next/build*/
-/firmware/opengd77/linkerdata/*.bin
+/firmware/openn8/mk22/build*/
+/firmware/openn8/stm32/build*/
 *.sgl
 *.o
 *.d
@@ -15,7 +14,6 @@
 .DS_Store
 .vscode/
 .idea/
-/build-n8test/
 
 # Dart/Flutter
 .dart_tool/

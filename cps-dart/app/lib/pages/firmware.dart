@@ -23,7 +23,6 @@ class _FirmwarePageState extends State<FirmwarePage> {
   (String, Uint8List)? official;
   // Codec-Spender für OpenN8 (offizielle TYT MD-9600 v26.45, .bin)
   (String, Uint8List)? stmDonor;
-  bool officialNotNeeded = false;
 
   // Neueste Firmware aus GitHub
   FlashTarget target = FlashTarget.gd77;
@@ -98,9 +97,9 @@ class _FirmwarePageState extends State<FirmwarePage> {
     donor ??= await _storedDonor(s, layout);
     if (donor == null) {
       throw N8Exception(layout == Layout.next
-          ? 'Für N8-OpenGD77-NEXT bitte einmal die offizielle GD-77-Firmware 4.3.6 (.sgl) unten bei „3 · Offizielle Firmware“ wählen. '
+          ? 'Für OpenN8 bitte einmal die offizielle GD-77-Firmware 4.3.6 (.sgl) unten bei „3 · Codec-Spender“ wählen. '
               'Der CPS merkt sie sich lokal und setzt daraus den Codec ein.'
-          : 'Bitte einmal die offizielle GD-77-Firmware 3.1.1 (.sgl) unten wählen. Der CPS merkt sie sich lokal.');
+          : 'Dieses Image braucht die offizielle GD-77-Firmware 3.1.1 (.sgl) als Codec-Spender. Der CPS merkt sie sich lokal.');
     }
     return patchCodec(img, donor);
   }
@@ -155,8 +154,6 @@ class _FirmwarePageState extends State<FirmwarePage> {
       (RegExp('RD5R', caseSensitive: false), 'RD5R'),
       (RegExp('DM-?1701', caseSensitive: false), 'stm:DM1701'),
       (RegExp('RT-?3S|MD-?UV3[89]0', caseSensitive: false), 'stm:MDUV380'),
-      (RegExp('MD-?9600', caseSensitive: false), 'stm:MD9600'),
-      (RegExp('MD-?3[89]0', caseSensitive: false), 'stm:MD380'),
     ];
     for (final (re, id) in r) {
       if (re.hasMatch(n)) return id;
@@ -230,12 +227,10 @@ class _FirmwarePageState extends State<FirmwarePage> {
       const SizedBox(height: 10),
       Banner8(
         child: Text(stm
-            ? 'STM32-Geräte (DM-1701, MD-UV380/390, RT3S, MD-9600, MD-380/390) bekommen OpenN8, N8-DMR-RTX oder eine selbst gewählte '
-                'OpenRTX-Firmware. Nur OpenN8 braucht für DMR den Codec: der CPS setzt ihn lokal aus der offiziellen '
-                '$md9600DonorLabel ein, die du selbst bei TYT/Retevis herunterlädst.'
-            : 'Die N8-Firmware enthält keinen AMBE-Codec. Er wird beim Flashen lokal aus der offiziellen GD-77-Firmware eingesetzt, '
-                'die du selbst beim Hersteller herunterlädst: 3.1.1 für N8-OpenGD77, 4.3.6 für N8-OpenGD77-NEXT. '
-                'N8-DMR-RTX bringt den freien N8-Vocoder mit und braucht keinen Codec.'),
+            ? 'OpenN8 für RT3S und DM-1701 enthält keinen AMBE-Codec. Der CPS setzt ihn beim Flashen lokal aus der offiziellen '
+                '$md9600DonorLabel ein, die du selbst bei TYT/Retevis herunterlädst. Sie wird nie hochgeladen.'
+            : 'OpenN8 enthält keinen AMBE-Codec. Er wird beim Flashen lokal aus der offiziellen GD-77-Firmware 4.3.6 (.sgl) '
+                'eingesetzt, die du selbst bei Radioddity herunterlädst. Der CPS merkt sie sich, sie wird nie hochgeladen.'),
       ),
       CardGrid(children: [
         Glass(
@@ -245,8 +240,8 @@ class _FirmwarePageState extends State<FirmwarePage> {
             Select8<String>(
               value: radio,
               items: [
-                for (final r in Radio.values) (r.id, '${r.label} (OpenGD77, USB-HID)'),
-                for (final r in StmRadio.values) ('stm:${r.id}', '${r.label} (STM32, USB-DFU)'),
+                for (final r in Radio.values) (r.id, '${r.label} (MK22, USB-HID)'),
+                for (final r in [StmRadio.mdUv380, StmRadio.dm1701]) ('stm:${r.id}', '${r.label} (STM32, USB-DFU)'),
               ],
               onChanged: (v) => setState(() => radio = v),
             ),
@@ -267,8 +262,6 @@ class _FirmwarePageState extends State<FirmwarePage> {
                 setState(() {
                   fw = f;
                   radio = _guess(f.$1) ?? radio;
-                  officialNotNeeded = f.$1.toUpperCase().contains('N8-DMR-RTX') || isN8DmrRtx(f.$2);
-                  if (officialNotNeeded) official = null;
                 });
               }),
             ]),
@@ -277,7 +270,7 @@ class _FirmwarePageState extends State<FirmwarePage> {
         if (stm)
           Glass(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const H2('3 · Codec-Spender (nur OpenN8)'),
+              const H2('3 · Codec-Spender'),
               const SizedBox(height: 10),
               fileBox(stmDonor?.$1 ?? 'Keine Datei gewählt – ein früher gewählter Spender wird lokal wiederverwendet'),
               const SizedBox(height: 10),
@@ -298,19 +291,17 @@ class _FirmwarePageState extends State<FirmwarePage> {
         if (!stm)
           Glass(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const H2('3 · Offizielle Firmware'),
+              const H2('3 · Codec-Spender'),
               const SizedBox(height: 10),
-              fileBox(officialNotNeeded ? 'nicht nötig – N8-DMR-RTX braucht keinen Codec' : (official?.$1 ?? 'Keine Datei gewählt')),
+              fileBox(official?.$1 ?? 'Keine Datei gewählt – ein früher gewählter Spender wird lokal wiederverwendet'),
               const SizedBox(height: 10),
               Row(children: [
-                PillButton('GD-77 .sgl wählen (3.1.1 / 4.3.6) …', icon: 'open', onPressed: officialNotNeeded
-                    ? null
-                    : () async {
-                        final f = await pickBytes(['sgl']);
-                        if (f == null) return;
-                        setState(() => official = f);
-                        await _rememberDonor(s, f.$1, f.$2);
-                      }),
+                PillButton('GD-77 4.3.6 .sgl wählen …', icon: 'open', onPressed: () async {
+                  final f = await pickBytes(['sgl']);
+                  if (f == null) return;
+                  setState(() => official = f);
+                  await _rememberDonor(s, f.$1, f.$2);
+                }),
               ]),
             ]),
           ),

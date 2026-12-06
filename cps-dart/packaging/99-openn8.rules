@@ -1,0 +1,8 @@
+# OpenN8-CPS – USB-Zugriff ohne root (nach /etc/udev/rules.d/ kopieren, dann: sudo udevadm control --reload)
+# Hersteller-Bootloader GD-77, DM-1801, RD-5R (Firmware flashen)
+SUBSYSTEM=="usb", ATTRS{idVendor}=="15a2", ATTRS{idProduct}=="0073", MODE="0666", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="15a2", ATTRS{idProduct}=="0073", MODE="0666", TAG+="uaccess"
+# STM32-Bootloader RT3S / MD-UV380/390, DM-1701 (Firmware flashen per USB-DFU)
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="df11", MODE="0666", TAG+="uaccess"
+# OpenN8 im Betrieb (serielle CPS-Schnittstelle)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1fc9", ATTRS{idProduct}=="0094", MODE="0666", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"

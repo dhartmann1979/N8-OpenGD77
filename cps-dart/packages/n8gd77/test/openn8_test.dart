@@ -46,7 +46,13 @@ void main() {
       {
         'tag_name': 'v0.8.0',
         'assets': [
-          for (final n in ['OpenN8-RT3S-nocodec.bin', 'OpenN8-RT3S-10W-nocodec.bin', 'OpenN8-DM1701-nocodec.bin', 'N8-DMR-RTX-DM1701.bin'])
+          for (final n in [
+            'OpenN8-RT3S-nocodec.bin',
+            'OpenN8-RT3S-10W-nocodec.bin',
+            'OpenN8-DM1701-nocodec.bin',
+            'OpenN8-GD77-nocodec.bin',
+            'OpenN8-DM1801A-nocodec.bin',
+          ])
             {'name': n, 'browser_download_url': 'https://example.invalid/$n', 'size': 1},
         ],
       },
@@ -55,7 +61,9 @@ void main() {
     expect(rel.find(FlashTarget.rt3s, FirmwareLine.openN8)?.name, 'OpenN8-RT3S-nocodec.bin');
     expect(rel.find(FlashTarget.rt3s10w, FirmwareLine.openN8)?.name, 'OpenN8-RT3S-10W-nocodec.bin');
     expect(rel.find(FlashTarget.dm1701, FirmwareLine.openN8)?.name, 'OpenN8-DM1701-nocodec.bin');
-    expect(rel.find(FlashTarget.gd77, FirmwareLine.openN8), isNull);
-    expect(rel.linesFor(FlashTarget.dm1701), [FirmwareLine.openN8, FirmwareLine.dmrRtx]);
+    expect(rel.find(FlashTarget.gd77, FirmwareLine.openN8)?.name, 'OpenN8-GD77-nocodec.bin');
+    expect(rel.find(FlashTarget.dm1801a, FirmwareLine.openN8)?.name, 'OpenN8-DM1801A-nocodec.bin');
+    expect(rel.find(FlashTarget.rd5r, FirmwareLine.openN8), isNull);
+    expect(rel.linesFor(FlashTarget.dm1701), [FirmwareLine.openN8]);
   });
 }

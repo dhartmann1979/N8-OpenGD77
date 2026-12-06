@@ -1,4 +1,4 @@
-name: CPS (Dart)
+name: OpenN8-CPS
 
 # Neues CPS in Dart/Flutter: Kern-Tests (bitgleich zum Rust-Kern) und Builds für Windows, macOS, Linux und Android.
 on:
@@ -69,9 +69,9 @@ jobs:
         run: |
           flutter build linux --release
           mkdir -p ../../dist
-          cp -r build/linux/x64/release/bundle N8-OpenGD77-CPS
-          cp ../../udev/99-n8-opengd77.rules N8-OpenGD77-CPS/ 2>/dev/null || true
-          tar czf ../../dist/N8-CPS-Dart-linux-x64.tar.gz N8-OpenGD77-CPS
+          cp -r build/linux/x64/release/bundle OpenN8-CPS
+          cp ../packaging/99-openn8.rules OpenN8-CPS/
+          tar czf ../../dist/OpenN8-CPS-linux-x64.tar.gz OpenN8-CPS
 
       - name: Windows bauen
         if: matrix.kind == 'windows'
@@ -84,22 +84,22 @@ jobs:
           7z x libusb.7z -olibusb | Out-Null
           Copy-Item libusb/VS2022/MS64/dll/libusb-1.0.dll build/windows/x64/runner/Release/
           New-Item -ItemType Directory -Force -Path ../../dist | Out-Null
-          Copy-Item -Recurse build/windows/x64/runner/Release N8-OpenGD77-CPS
-          Compress-Archive -Path N8-OpenGD77-CPS -DestinationPath ../../dist/N8-CPS-Dart-windows-x64.zip
+          Copy-Item -Recurse build/windows/x64/runner/Release OpenN8-CPS
+          Compress-Archive -Path OpenN8-CPS -DestinationPath ../../dist/OpenN8-CPS-windows-x64.zip
 
       - name: macOS bauen
         if: matrix.kind == 'macos'
         working-directory: cps-dart/app
         run: |
           flutter build macos --release
-          app="build/macos/Build/Products/Release/N8 OpenGD77 CPS.app"
+          app="build/macos/Build/Products/Release/OpenN8-CPS.app"
           mkdir -p "$app/Contents/Frameworks"
           cp "$(brew --prefix libusb)/lib/libusb-1.0.0.dylib" "$app/Contents/Frameworks/libusb-1.0.dylib"
           codesign --force --deep -s - "$app"
           mkdir -p ../../dist dmg
           cp -R "$app" dmg/
           ln -s /Applications dmg/Programme
-          hdiutil create -volname "N8 OpenGD77 CPS" -srcfolder dmg -ov -format UDZO ../../dist/N8-CPS-Dart-macos.dmg
+          hdiutil create -volname "OpenN8-CPS" -srcfolder dmg -ov -format UDZO ../../dist/OpenN8-CPS-macos.dmg
 
       - name: Android bauen
         if: matrix.kind == 'android'
@@ -107,9 +107,9 @@ jobs:
         run: |
           flutter build apk --release
           mkdir -p ../../dist
-          cp build/app/outputs/flutter-apk/app-release.apk ../../dist/N8-CPS-Dart-android.apk
+          cp build/app/outputs/flutter-apk/app-release.apk ../../dist/OpenN8-CPS-android.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: N8-CPS-Dart-${{ matrix.kind }}
+          name: OpenN8-CPS-${{ matrix.kind }}
           path: dist/*

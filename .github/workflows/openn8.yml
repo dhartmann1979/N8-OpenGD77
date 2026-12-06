@@ -1,11 +1,11 @@
 name: OpenN8
 
-# OpenN8: N8-Firmware fuer DM-1701 und RT3S auf Basis von OpenGD77 (STM32, Quellstand R20260131).
-# Lizenz wie OpenGD77: nicht-kommerziell. Gebaut wird ohne AMBE-Codec; der N8-CPS setzt ihn lokal ein.
+# OpenN8: N8-Firmware auf Basis von OpenGD77 fuer alle Geraete (STM32: RT3S, DM-1701; MK22: GD-77, GD-77S, DM-1801/A, RD-5R).
+# Lizenz wie OpenGD77: nicht-kommerziell. Gebaut wird ohne AMBE-Codec; der OpenN8-CPS setzt ihn lokal ein.
 on:
   push:
     branches-ignore: [main]
-    paths: ["firmware/openn8/**", "firmware/build-openn8.sh", "firmware/check_nocodec.py", ".github/workflows/openn8.yml"]
+    paths: ["firmware/**", ".github/workflows/openn8.yml"]
   workflow_dispatch:
   workflow_call:
 
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        radio: [RT3S, RT3S-10W, DM1701, MD9600, MD380, MD2017]
+        radio: [RT3S, RT3S-10W, DM1701, GD77, GD77s, DM1801, DM1801A, RD5R]
     steps:
       - uses: actions/checkout@v4
 

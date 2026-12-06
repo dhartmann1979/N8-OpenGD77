@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Die N8schicht" "\0"
-            VALUE "FileDescription", "N8 OpenGD77 CPS" "\0"
+            VALUE "FileDescription", "OpenN8-CPS" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "n8_cps" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 de.n8schicht. All rights reserved." "\0"
             VALUE "OriginalFilename", "n8_cps.exe" "\0"
-            VALUE "ProductName", "N8 OpenGD77 CPS" "\0"
+            VALUE "ProductName", "OpenN8-CPS" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -28,7 +28,7 @@ const n8schichtIds = 'https://raw.githubusercontent.com/dhartmann1979/n8schicht/
 /// FM- und DMR-Relais in Deutschland (API-Schlüssel auf Anfrage beim Betreiber).
 const repeatermap = 'https://repeatermap.de/api/v1/repeaters.php';
 
-const _userAgent = 'N8-OpenGD77-CPS/0.7.0';
+const _userAgent = 'OpenN8-CPS/0.9.0';
 
 /// Text von einer Adresse laden.
 Future<String> fetchText(String url, {Map<String, String> headers = const {}, http.Client? client}) async {
