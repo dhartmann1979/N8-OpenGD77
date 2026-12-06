@@ -33,6 +33,7 @@
 #include "functions/rxPowerSaving.h"
 #include "user_interface/menuSystem.h"
 #include "user_interface/uiUtilities.h"
+#include "user_interface/n8Screens.h"
 #include "user_interface/uiLocalisation.h"
 #include "utils.h"
 
@@ -361,6 +362,20 @@ void uiVFOModeUpdateScreen(int txTimeSecs)
 	{
 		case QSO_DISPLAY_DEFAULT_SCREEN:
 			lastHeardClearLastID();
+
+			// OpenN8: Home as on the N8-GD-88, in the plain VFO (scan, sweep, typing and the details keep OpenGD77's layout)
+			if ((uiDataGlobal.displayChannelSettings == false) && (uiDataGlobal.FreqEnter.index == 0) &&
+					(screenOperationMode[nonVolatileSettings.currentVFONumber] == VFO_SCREEN_OPERATION_NORMAL) &&
+					(uiDataGlobal.Scan.toneActive == false))
+			{
+				uiDataGlobal.displayQSOStatePrev = QSO_DISPLAY_DEFAULT_SCREEN;
+				uiDataGlobal.isDisplayingQSOData = false;
+				uiDataGlobal.receivedPcId = 0x00;
+				n8RenderVFOHome(txTimeSecs, nonVolatileSettings.currentVFONumber);
+				displayRender();
+				break;
+			}
+
 			if ((uiDataGlobal.Scan.active &&
 					(screenOperationMode[nonVolatileSettings.currentVFONumber] == VFO_SCREEN_OPERATION_DUAL_SCAN) && (uiDataGlobal.Scan.state == SCAN_SCANNING)))
 			{

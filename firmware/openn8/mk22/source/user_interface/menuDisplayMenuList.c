@@ -27,6 +27,7 @@
  */
 #include "main.h"
 #include "user_interface/menuSystem.h"
+#include "user_interface/n8Screens.h"
 #include "user_interface/uiLocalisation.h"
 #include "user_interface/uiUtilities.h"
 
@@ -103,6 +104,7 @@ static void updateScreen(bool isFirstRun)
 	}
 
 	menuDisplayTitle(mName);
+	n8MenuSetNumbered(true);// OpenN8: numbered rows, as the N8-GD-88's menus
 
 	for(int i = 1 - ((MENU_MAX_DISPLAYED_ENTRIES - 1) / 2) - 1; i <= (MENU_MAX_DISPLAYED_ENTRIES - ((MENU_MAX_DISPLAYED_ENTRIES - 1) / 2) - 1); i++)
 	{

@@ -30,6 +30,7 @@
 #include "functions/trx.h"
 #include "user_interface/menuSystem.h"
 #include "user_interface/uiUtilities.h"
+#include "user_interface/n8Screens.h"
 #include "user_interface/uiLocalisation.h"
 #include "functions/voicePrompts.h"
 #include "functions/ticks.h"
@@ -643,6 +644,38 @@ void uiChannelModeUpdateScreen(int txTimeSecs)
 			uiDataGlobal.displayQSOStatePrev = QSO_DISPLAY_DEFAULT_SCREEN;
 			uiDataGlobal.isDisplayingQSOData = false;
 			uiDataGlobal.receivedPcId = 0x00;
+
+			// OpenN8: Home as on the N8-GD-88 (the channel details view keeps OpenGD77's layout)
+			if (uiDataGlobal.displayChannelSettings == false)
+			{
+				char placeBuf[NAME_BUFFER_LEN];
+				int n8Number;
+
+				if (CODEPLUG_ZONE_IS_ALLCHANNELS(currentZone))
+				{
+					n8Number = nonVolatileSettings.currentChannelIndexInAllZone;
+					snprintf(placeBuf, NAME_BUFFER_LEN, "%s", currentLanguage->all_channels);
+				}
+				else
+				{
+					n8Number = nonVolatileSettings.currentChannelIndexInZone + 1;
+					snprintf(placeBuf, NAME_BUFFER_LEN, "%s", currentZoneName);
+				}
+
+				if (directChannelNumber > 0)
+				{
+					snprintf(nameBuf, NAME_BUFFER_LEN, "%s %d", currentLanguage->gotoChannel, directChannelNumber);
+				}
+				else
+				{
+					codeplugUtilConvertBufToString(currentChannelData->name, nameBuf, 16);
+				}
+
+				n8RenderChannelHome(((directChannelNumber > 0) ? 0 : n8Number), nameBuf, placeBuf, txTimeSecs);
+				displayRender();
+				break;
+			}
+
 			if (trxTransmissionEnabled)
 			{
 				snprintf(buffer, SCREEN_LINE_BUFFER_SIZE, " %d ", txTimeSecs);

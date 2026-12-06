@@ -51,6 +51,7 @@ $(wildcard ../source/SeggerRTT/RTT/*.c)     \
 $(wildcard ../source/SeggerRTT/Syscalls/*.c)\
 $(wildcard ../source/usb/*.c)               \
 $(wildcard ../source/user_interface/*.c ) \
+$(wildcard ../source/n8ui/*.c)             \
 $(wildcard ../lists/*.c)
 
 OZERO_SOURCES := \
@@ -103,6 +104,7 @@ LIBS :=
 ##
 INCLUDE_DIRS := \
 -I../source             \
+-I../source/n8ui        \
 -I../include            \
 -I../include/hardware   \
 -I../include/codec      \

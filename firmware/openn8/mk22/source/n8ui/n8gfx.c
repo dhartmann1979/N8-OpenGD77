@@ -69,7 +69,7 @@ static n8c_t blend(n8c_t fg, n8c_t bg, unsigned a)
 
 // Latin-1 0xA0..0xFF as plain ASCII, for a font without those glyphs
 static const char fold[] = " !cLoY|S ca<--r-o+23'uP.,1o>///?"
-			   "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPs"
+			   "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPB"
 			   "aaaaaaaceeeeiiiidnooooo/ouuuuypy";
 
 static const uint8_t *glyph(const n8font_t *f, uint8_t c, int *top, int *rows)
@@ -159,6 +159,13 @@ int n8gfx_text(const n8font_t *f, int x, int y, const char *s, n8c_t fg)
 #endif
 				n8be_span(xx, xx + 1, yy, fg);
 			}
+		}
+		// OpenN8: German umlauts on a font without Latin-1 (Spleen 5x8): the folded letter and two dots above it
+		uint8_t u = (uint8_t)*s;
+		if (!f->latin1 && (u == 0xC4 || u == 0xD6 || u == 0xDC || u == 0xE4 || u == 0xF6 || u == 0xFC)) {
+			int dy = y + (top >= 2 ? top - 2 : 0);
+			n8gfx_pixel(x + 1, dy, fg);
+			n8gfx_pixel(x + f->w - 2, dy, fg);
 		}
 	}
 	return x;

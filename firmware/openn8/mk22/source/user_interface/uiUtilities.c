@@ -30,6 +30,7 @@
 #include "hardware/EEPROM.h"
 #include "user_interface/menuSystem.h"
 #include "user_interface/uiUtilities.h"
+#include "user_interface/n8Screens.h"
 #include "user_interface/uiLocalisation.h"
 #include "hardware/HR-C6000.h"
 #include "functions/settings.h"
@@ -1460,6 +1461,24 @@ void uiUtilityRenderQSOData(void)
 {
 	uiDataGlobal.receivedPcId = 0x00; //reset the received PcId
 
+	// OpenN8: the call screen of the N8-GD-88
+	if (HRC6000GetReceivedTgOrPcId() != 0)
+	{
+		if ((LinkHead->talkGroupOrPcId >> 24) != PC_CALL_FLAG)
+		{
+			bool different = (((LinkHead->talkGroupOrPcId & 0xFFFFFF) != trxTalkGroupOrPcId ) ||
+					(((trxDMRModeRx != DMR_MODE_DMO) && (dmrMonitorCapturedTS != -1)) && (dmrMonitorCapturedTS != trxGetDMRTimeSlot())) ||
+					(trxGetDMRColourCode() != currentChannelData->txColor));
+
+			if (different && nonVolatileSettings.audioPromptMode >= AUDIO_PROMPT_MODE_VOICE_LEVEL_2)
+			{
+				soundSetMelody(MELODY_RX_TGTSCC_WARNING_BEEP);
+			}
+		}
+		n8RenderCall();
+		return;
+	}
+
 	/*
 	 * Note.
 	 * When using Brandmeister reflectors. TalkGroups can be used to select reflectors e.g. TG 4009, and TG 5000 to check the connnection
@@ -1564,6 +1583,8 @@ void uiUtilityRenderQSOData(void)
 
 void uiUtilityRenderHeader(bool isVFODualWatchScanning, bool isVFOSweepScanning)
 {
+	n8RenderHeader(isVFODualWatchScanning, isVFOSweepScanning);// OpenN8: the N8-GD-88 status strip
+	return;
 	const int MODE_TEXT_X_OFFSET = 1;
 #if defined(PLATFORM_MD9600)
 	const int FILTER_TEXT_X_CENTER = 32;
@@ -1805,6 +1826,8 @@ void uiUtilityRenderHeader(bool isVFODualWatchScanning, bool isVFOSweepScanning)
 
 void uiUtilityRedrawHeaderOnly(bool isVFODualWatchScanning, bool isVFOSweepScanning)
 {
+	n8RedrawHeader(isVFODualWatchScanning, isVFOSweepScanning);
+	return;
 	if (isVFOSweepScanning)
 	{
 		displayFillRect(0, 0, DISPLAY_SIZE_X, 9, true);
@@ -1840,6 +1863,8 @@ static void drawHeaderBar(int *barWidth, int16_t barHeight)
 
 void uiUtilityDrawRSSIBarGraph(void)
 {
+	n8RedrawHeader(false, false);// OpenN8: the signal bars live in the status strip
+	return;
 	int rssi = trxGetRSSIdBm();
 
 
@@ -1886,6 +1911,8 @@ void uiUtilityDrawRSSIBarGraph(void)
 void uiUtilityDrawFMMicLevelBarGraph(void)
 {
 	trxReadVoxAndMicStrength();
+	return;// OpenN8: no bar under the strip while transmitting
+	trxReadVoxAndMicStrength();
 
 	uint8_t micdB = (trxTxMic >> 1); // trxTxMic is in 0.5dB unit, displaying 50dB .. 100dB
 	// display from 50dB to 100dB, span over 128pix
@@ -1895,6 +1922,7 @@ void uiUtilityDrawFMMicLevelBarGraph(void)
 
 void uiUtilityDrawDMRMicLevelBarGraph(void)
 {
+	return;// OpenN8: no bar under the strip while transmitting
 	int barWidth = ((uint16_t)(sqrt(micAudioSamplesTotal) * 1.5));
 	drawHeaderBar(&barWidth, 3);
 }

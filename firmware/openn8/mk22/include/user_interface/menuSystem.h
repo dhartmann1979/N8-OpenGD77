@@ -37,8 +37,10 @@
 
 #if defined(PLATFORM_MD380) || defined(PLATFORM_MDUV380)
 #define MENU_MAX_DISPLAYED_ENTRIES 7 // Should be an odd value
-#else
+#elif defined(PLATFORM_RD5R)
 #define MENU_MAX_DISPLAYED_ENTRIES 3 // Should be an odd value
+#else
+#define MENU_MAX_DISPLAYED_ENTRIES 5 // OpenN8: five rows of the 5x8 font, as on the N8-GD-88
 #endif
 
 // Short press event

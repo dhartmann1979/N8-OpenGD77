@@ -26,6 +26,7 @@
  *
  */
 #include "user_interface/menuSystem.h"
+#include "user_interface/n8Screens.h"
 #include "user_interface/uiLocalisation.h"
 #include "user_interface/uiUtilities.h"
 #include "functions/settings.h"
@@ -448,12 +449,16 @@ const menuItemsList_t menuDataOptions =
 
 void menuDisplayTitle(const char *title)
 {
+	n8MenuTitle(title);// OpenN8: the title in the status strip, as on the N8-GD-88
+	return;
 	displayDrawFastHLine(0, 13, DISPLAY_SIZE_X, true);
 	displayPrintCore(0, 3, title, FONT_SIZE_2, TEXT_ALIGN_CENTER, false);
 }
 
 void menuDisplayEntry(int loopOffset, int focusedItem, const char *entryText)
 {
+	n8MenuEntry(loopOffset, focusedItem, entryText);// OpenN8: N8-GD-88 list rows
+	return;
 	bool focused = (focusedItem == menuDataGlobal.currentItemIndex);
 
 	if (focused)
@@ -475,6 +480,7 @@ void menuDisplayEntry(int loopOffset, int focusedItem, const char *entryText)
 // Returns menu offset, -1 if the line is before the first menu item, -2 if the line is after the last menu item
 int menuGetMenuOffset(int maxMenuItems, int loopOffset)
 {
+	return n8MenuOffset(maxMenuItems, loopOffset);// OpenN8: a window scrolled from the top, as on the N8-GD-88
 	int offset = menuDataGlobal.currentItemIndex + loopOffset;
 	int startOffset = 0;
 	int iter = (loopOffset + (MENU_MAX_DISPLAYED_ENTRIES / 2) + 1);
@@ -637,6 +643,8 @@ void menuSystemMenuDecrement(int32_t *currentItem, int32_t numItems)
 // For QuickKeys
 void menuDisplaySettingOption(const char *entryText, const char *valueText)
 {
+	n8MenuSettingOption(entryText, valueText);
+	return;
 
 #if defined(PLATFORM_RD5R)
 	displayDrawRoundRect(2, DISPLAY_Y_POS_MENU_ENTRY_HIGHLIGHT - MENU_ENTRY_HEIGHT - 6, DISPLAY_SIZE_X - 4, (MENU_ENTRY_HEIGHT * 2) + 8, 2, true);
