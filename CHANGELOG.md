@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.10.0
+
+### OpenN8 DMR Firmware: Optik wie N8-GD-88
+- **RT3S (auch 10 W) und DM-1701/RT84 laufen jetzt auf der N8-GD-88-Firmware** (RadioFoundry) unter dem Namen OpenN8:
+  Startanzeige, Statusleiste, Menüs, Schriften und Farben sind 1:1 wie am N8-GD-88. Dateien bleiben
+  `OpenN8-RT3S-nocodec.bin`, `OpenN8-RT3S-10W-nocodec.bin` und `OpenN8-DM1701-nocodec.bin`.
+- **GD-77, GD-77S, DM-1801, DM-1801A und RD-5R** behalten den OpenGD77-Kern, bekommen aber das N8-GD-88-Layout in
+  Schwarzweiß: Statusleiste mit Betriebsart, Zeitschlitz und Akku, großer Kanalname, „Empfang“/„SPRICHT“, Chips für
+  TG, Farbcode und Leistung, Aktivitätszeile, Tastenhilfe („Grün Menü“, „Rot VFO“), großes **TX** beim Senden,
+  nummerierte Menüs mit vollem Auswahlbalken und „Grün OK“/„Rot Zurück“. Schriften: Spleen 5×8, 6×12, 8×16 wie am GD-88.
+- Nach dem Wechsel von OpenN8 0.9.x auf RT3S/DM-1701 den Codeplug bitte einmal neu schreiben.
+
+### OpenN8-CPS
+- **Neue Codec-Spender für RT3S und DM-1701:** RT3S nimmt jetzt eine Original-Firmware für RT3S bzw. MD-UV380/390
+  (auch 10 W), DM-1701 die TYT MD-9600 v26.45 oder eine DM-1701-Original-Firmware. Der CPS erkennt die Datei an der
+  Prüfsumme, zeigt ihren Namen und setzt den Codec lokal ein; jeder verschobene Block wird gegen eine Prüfsumme geprüft.
+- Handbuch Kapitel 9 und 10 mit neuen Bildern von GD-77 und RT3S.
+
 ## v0.9.1
 
 ### OpenN8-CPS

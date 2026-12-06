@@ -10,7 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'io/devices.dart';
 
-const appVersion = '0.9.1';
+const appVersion = '0.10.0';
 
 String mhzText(int hz) {
   var s = (hz / 1e6).toStringAsFixed(5);

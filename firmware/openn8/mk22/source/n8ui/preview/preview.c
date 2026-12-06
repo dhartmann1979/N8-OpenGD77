@@ -39,20 +39,20 @@ int main(int argc, char **argv)
 	n8ui_clear();
 	n8ui_strip(&s, NULL);
 	n8ui_home_t h = { 3, "N8 Relais", false, false, "Zone Hannover", "TG 262 Deutschland", true, false, "TS1 CC1", 1, "1W",
-		false, NULL, "Noch keine Anrufe", false, -1, "OK Men\xfc", "\x2a Schnell" };
+		false, NULL, "Noch keine Rufe geh\xf6rt", false, -1, "Gr\xfcn Men\xfc", "Rot VFO" };
 	n8ui_home(&h);
 	save(dir, "home_dmr");
 
 	s.mode = "FM";
 	n8ui_strip(&s, NULL);
 	n8ui_home_t f = { 2, "DB0HAN", false, false, NULL, "439.100 MHz -7.6M", false, false, "T88.5 12.5k", 2, "5W", true,
-		"SQ5", "Kein Empfang", false, -1, "OK Men\xfc", "\x2a Schnell" };
+		"SQ5", "Empfang", false, -1, "Gr\xfcn Men\xfc", "Rot VFO" };
 	n8ui_home(&f);
 	save(dir, "home_fm");
 
 	s.state = N8UI_RX;
 	s.bars = 4;
-	f.meter = 70;
+	f.activity = "Empfang";
 	n8ui_strip(&s, NULL);
 	n8ui_home(&f);
 	save(dir, "home_fm_rx");
@@ -62,7 +62,7 @@ int main(int argc, char **argv)
 	s.bars = 0;
 	n8ui_strip(&s, NULL);
 	n8ui_home_t v = { 0, "145.500", true, false, NULL, "145.500 MHz", true, false, "Kein Ton 25k", 1, "1W", false,
-		"SQ5", "VFO A", false, -1, "OK Men\xfc", "# Kanal" };
+		"SQ5", "VFO A", false, -1, "Gr\xfcn Men\xfc", "Rot Kanal" };
 	n8ui_home(&v);
 	save(dir, "home_vfo");
 
@@ -78,7 +78,7 @@ int main(int argc, char **argv)
 	n8ui_begin(W, H);
 	n8ui_clear();
 	n8ui_strip(&s, "TG 262");
-	n8ui_tx("SENDEN", "TG 262 Deutschland", "TS1 CC1 Gruppe", "0:07 von 3:00", "PTT loslassen");
+	n8ui_tx("SPRICHT", "TG 262 Deutschland", "TS1 CC1 Gruppe", "0:07 von 3:00", "PTT loslassen zum Beenden");
 	save(dir, "tx");
 
 	s.state = N8UI_IDLE;
@@ -89,7 +89,7 @@ int main(int argc, char **argv)
 	for (int r = 0; r < n8ui_list_rows() && r < 6; r++)
 		n8ui_list_row(r, r == 0, r + 1, items[r], NULL);
 	n8ui_list_marks(false, true);
-	n8ui_hint("OK \xf6" "ffnen", "Zur\xfc" "ck");
+	n8ui_hint("Gr\xfcn OK", "Rot Zur\xfc" "ck");
 	save(dir, "menu");
 
 	n8ui_begin(W, H);
@@ -102,7 +102,7 @@ int main(int argc, char **argv)
 		n8ui_list_row(r, r == 2, 0, es[r], val);
 	}
 	n8ui_list_marks(true, true);
-	n8ui_hint("OK \xe4ndern", "Zur\xfc" "ck");
+	n8ui_hint("Gr\xfcn OK", "Rot Zur\xfc" "ck");
 	save(dir, "menu_options");
 
 	H = 48;

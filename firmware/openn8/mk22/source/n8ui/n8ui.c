@@ -93,11 +93,11 @@ int n8ui_strip(const n8ui_strip_t *s, const char *title)
 	const n8font_t *f = n8ui_small;
 	int w = L.w, ph = f->h, ty = 0;
 	bool merged = title != NULL;
-	const char *word = "IDLE";
+	const char *word = "RUHE";	// N8-GD-88 in German: RUHE, RX, TX, KEIN TX
 	switch (s->state) {
 	case N8UI_RX: word = "RX"; break;
 	case N8UI_TX: word = "TX"; break;
-	case N8UI_NOTX: word = "NO TX"; break;
+	case N8UI_NOTX: word = "KEIN TX"; break;
 	default: break;
 	}
 	n8ui_strip_clear();

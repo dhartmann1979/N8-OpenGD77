@@ -2,8 +2,9 @@
 
 ## OpenN8 DMR Firmware
 
-OpenN8 ist die N8schicht-Fassung von **OpenGD77**. OpenGD77 stammt von Kai Ludwig DG4KLU, weiterentwickelt von
-Roger Clark VK3KYY, Daniel Caujolle-Bert F1RMB, Alex DL4LEX, Colin G4EML und vielen weiteren; RD-5R-Port von EW1ADG.
+OpenN8 bringt die Oberfläche des **N8-GD-88** auf alle Geräte. Die GD-77-Familie läuft mit **OpenGD77** (von Kai Ludwig
+DG4KLU, weiterentwickelt von Roger Clark VK3KYY, Daniel Caujolle-Bert F1RMB, Alex DL4LEX, Colin G4EML und vielen
+weiteren; RD-5R-Port von EW1ADG), RT3S und DM-1701 mit dem **N8-GD-88** (Fork von RadioFoundry).
 
 ### MK22: GD-77, GD-77S, DM-1801, DM-1801A, RD-5R (`firmware/openn8/mk22/`)
 
@@ -15,19 +16,24 @@ Roger Clark VK3KYY, Daniel Caujolle-Bert F1RMB, Alex DL4LEX, Colin G4EML und vie
 - N8-Änderungen: Makefile für die freie ARM-Toolchain (newlib), DM-1801A-Ziel, Startbild und Info „OpenN8“,
   Freifunk-Sperre (`functions/freifunk.*`, Haken in `trx.c`, `uiTxScreen.c`, `codeplug.c`), nicht initialisierte
   RAM-Puffer nach `.bss`, eigener Ersatz für `atof`, Typfehler in `satellite.h`, Piepton-Warteschleife.
+- Seit v0.10.0: N8-GD-88-Oberfläche. `source/n8ui/` ist die Zeichenschicht des N8-GD-88 (`core/ui/gfx.c`, Layout und
+  Bildschirme aus `core/ui/ui_screens.c`), **MIT**, Copyright The RadioFoundry Authors und Die N8schicht
+  ([LICENSES](firmware/openn8/mk22/source/n8ui/LICENSES)); Schriften Spleen 2.1.0 von Frederic Cambus, **BSD-2-Clause**.
+  `source/user_interface/n8Screens.c` verbindet sie mit OpenGD77 (Statusleiste, Startbildschirm, Anruf, Senden, Menüs).
 
-### STM32: RT3S / MD-UV380/390, DM-1701 / RT84 (`firmware/openn8/stm32/`)
+### STM32: RT3S / MD-UV380/390, DM-1701 / RT84 (N8-GD-88)
 
-- Quelle: OpenGD77-Quellstand **R20260131** für MDUV380/DM1701, vom OpenGD77-Team im Januar 2026 veröffentlicht.
-  Übernommen über den Spiegel `github.com/mangelajo/opengd77-rt3s-experiments` (Stand `5c97d54`: Quellen unverändert,
-  dazu Makefile für gcc und portables `codec_cleaner.py`). Container-, Flash- und Loader-Werkzeuge sind entfernt.
-- Lizenz: modifizierte BSD-3-Clause mit Verbot kommerzieller Nutzung ([license.txt](firmware/openn8/license.txt)).
-- N8-Änderungen: N8-Farbschema (`HX8353E_display.c`), N8-Startbild (`uiSplashScreen.c`), Info „OpenN8“,
-  Freifunk-Sperre (`functions/freifunk.*`, `trx.c`, `uiTxScreen.c`, `codeplug.c`).
-- TYT MD-9600, MD-380/390 und MD-2017 bauen mit diesem Quellstand nicht (fehlende Treiber) und werden daher nicht unterstützt.
+- Quelle seit v0.10.0: [dhartmann1979/n8-gd-88](https://github.com/dhartmann1979/n8-gd-88), der N8-Fork von
+  **RadioFoundry** (The RadioFoundry Authors), Lizenz **MIT**. Der Stand steht in
+  [firmware/n8-gd-88.lock](firmware/n8-gd-88.lock); `build-openn8.sh` holt ihn und baut `BOARD=dm1701` bzw.
+  `BOARD=mduv380` (`POWER=10w` für die 10-W-Geräte) mit `LTO=1 CONFIG_LANG_ES=n`. Einzige Änderung beim Bauen: der Name
+  „OpenN8“ im Startbild und im Info-Text (Herkunft „N8-GD-88/RadioFoundry“ bleibt stehen).
+- Bis v0.9.x lief hier OpenGD77 R20260131 (modifizierte BSD-3-Clause); der Stand liegt in der Git-Historie.
+- TYT MD-9600 und MD-380/390 werden von OpenN8 nicht angeboten.
 
 OpenN8 ist ein nicht kommerzielles Projekt. Die Copyright-Hinweise bleiben in allen Dateien erhalten. GPL-Code
-(z. B. der N8-Vocoder) wird nicht in die Firmware gemischt.
+(z. B. der N8-Vocoder) wird nicht in die Firmware gemischt. MIT-Code von RadioFoundry/N8-GD-88 behält seine
+Copyright-Zeilen und Lizenztexte.
 
 ## AMBE-Codec
 
@@ -41,6 +47,9 @@ Repository noch in Releases enthalten. Siehe [docs/CODEC.md](docs/CODEC.md).
 - STM32-Flashen: Containerformat, Ablauf des TYT-DFU-Bootloaders und die XOR-Schlüsseltabellen stammen aus
   [radio_tool](https://github.com/v0l/radio_tool) von Kieran Harkin (v0l), Lizenz **GPL-3.0**. `tyt.dart` und `dfu.dart`
   stehen deshalb unter GPL-3.0-or-later; die ausgelieferten CPS-Programme werden als Ganzes unter **GPL-3.0** weitergegeben.
+- Codec-Einbau für RT3S/DM-1701 (`rfcodec.dart`, `rfcodec_data.g.dart`): Port von RadioFoundry
+  `tools/rfoundry/rfoundry/stockfw.py` und `codecmap.py` (MIT, The RadioFoundry Authors); die Profile und Codec-Karten
+  (nur Adressen und Prüfsummen, keine Codec-Bytes) erzeugt `tools/gen_rfcodec.py` aus dem N8-GD-88-Stand.
 - hidapi (`cps-dart/third_party/hidapi`) unter seiner eigenen Lizenz (BSD/GPL-3/HIDAPI, siehe dort).
 - repeatermap.de: FM- und DMR-Relais über deren API, nur mit dem eigenen Schlüssel des Nutzers; Daten bleiben lokal.
 - qdmr-Export: das YAML-Codeplugformat von [qdmr](https://github.com/hmatuschek/qdmr) (Hannes Matuschek DM3MAT) als

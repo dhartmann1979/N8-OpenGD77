@@ -169,7 +169,11 @@ lokal und lädt sie nie hoch:
 | Gerät | Codec-Spender |
 |---|---|
 | GD-77, GD-77S, DM-1801, DM-1801A, RD-5R | Radioddity **GD-77 Firmware 4.3.6** (`.sgl`, aus dem Paket „GD-77 CPS & Firmware – Ham Version“) |
-| RT3S / MD-UV380/390 (auch 10 W), DM-1701 / RT84 | **TYT MD-9600 Firmware v26.45** (`.bin`, bei TYT oder Retevis) – ja, auch für RT3S und DM-1701 |
+| RT3S / MD-UV380/390 (auch 10 W) | eine **Original-Firmware für RT3S bzw. MD-UV380/390** (`.bin`, z. B. MD-UV380(CSV) V19.26, bei TYT oder Retevis; auch die 10-W-Fassungen) |
+| DM-1701 / RT84 | **TYT MD-9600 Firmware v26.45** oder eine **Original-Firmware der DM-1701** (`.bin`, z. B. V02.06) |
+
+Welche Dateien genau passen, erkennt der CPS an der Prüfsumme und zeigt nach der Auswahl den Namen an („Codec-Spender
+erkannt: …“).
 
 Ohne Spender läuft OpenN8 nur in FM.
 
@@ -197,21 +201,35 @@ unter **1 · Gerät** wird am Dateinamen erkannt. Dann **Firmware flashen**. Der
 
 ## 10. OpenN8 am Funkgerät
 
-![OpenN8-Startbild](../../screenshots/openn8-start-vorschau.png)
+OpenN8 sieht auf allen Geräten aus wie das **N8-GD-88**: gleiche Statusleiste, gleiche Startanzeige, gleiche Menüs und
+auf RT3S/DM-1701 auch die gleichen Farben. Die Bilder sind am Rechner aus dem Firmware-Code erzeugt (kein Foto vom Gerät).
 
-*Startbild auf RT3S und DM-1701, am Rechner nach dem Firmware-Code nachgezeichnet (kein Foto vom Gerät). Die beiden
-unteren Zeilen sind der Starttext aus dem Codeplug.*
+| | GD-77-Familie (128×64, einfarbig) | RT3S (160×128, Farbe) |
+|---|---|---|
+| Startanzeige DMR | ![](../../screenshots/openn8-gd77-start-dmr.png) | ![](../../screenshots/openn8-rt3s-start-dmr.png) |
+| Startanzeige FM | ![](../../screenshots/openn8-gd77-start-fm.png) | ![](../../screenshots/openn8-rt3s-start-fm.png) |
+| Eingehender Ruf | ![](../../screenshots/openn8-gd77-anruf.png) | ![](../../screenshots/openn8-rt3s-anruf.png) |
+| Senden | ![](../../screenshots/openn8-gd77-senden.png) | ![](../../screenshots/openn8-rt3s-senden.png) |
+| Menü | ![](../../screenshots/openn8-gd77-menue.png) | ![](../../screenshots/openn8-rt3s-menue.png) |
 
-OpenN8 kann alles, was OpenGD77 kann: DMR (Tier 2, beide Zeitschlitze), FM, Hotspot-Betrieb, Talker Alias, APRS,
-Satelliten-Modus, Scan, Last Heard. Dazu kommt:
+**Aufbau der Startanzeige:** oben die Statusleiste (Betriebsart, Zeitschlitz, Akku), darunter groß der Kanalname, die
+Zeile „Empfang“/„SPRICHT“ mit Rufzeichen, Chips für TG, Farbcode und Leistung, unten die letzte Aktivität und die
+Tastenhilfe („Grün Menü“, „Rot VFO“ bzw. „Rot Kanal“). Beim Senden erscheint groß **TX** mit Ziel und Zeit, „PTT
+loslassen zum Beenden“. Menüs sind nummeriert; der gewählte Eintrag ist ein voller heller Balken, unten steht „Grün OK“
+und „Rot Zurück“.
 
-- **N8-Startbild** mit Mond und Schriftzug „OpenN8“; auf RT3S und DM-1701 als Glaskarte im N8-Farbschema
-  (Nachthimmel, Akzent N8-Blau). Das Farbschema lässt sich am Gerät weiterhin ändern.
-- **Freifunk-Sperre** wie in [7](#7-freifunk-modus).
-- **Info-Bildschirm** zeigt „OpenN8“, die Credits „OpenN8: N8schicht“.
+**Zwei Grundlagen, eine Oberfläche:**
 
-Die Bedienung am Gerät entspricht OpenGD77; das ausführliche englische Handbuch dazu liegt unter
-[docs/OpenGD77_User_Guide.md](../../OpenGD77_User_Guide.md).
+- **RT3S (auch 10 W) und DM-1701/RT84** laufen jetzt mit der **N8-GD-88-Firmware** (RadioFoundry) unter dem Namen OpenN8.
+  Bedienung, Menüs und Farben sind 1:1 wie am N8-GD-88. Nach dem ersten Wechsel von der alten OpenN8-Version (0.9.x)
+  den Codeplug bitte **einmal neu schreiben**.
+- **GD-77, GD-77S, DM-1801, DM-1801A und RD-5R** behalten den OpenGD77-Kern (DMR Tier 2, beide Zeitschlitze, FM,
+  Hotspot, Talker Alias, APRS, Satelliten, Scan, Last Heard) und haben die N8-GD-88-Optik in Schwarzweiß. Die Bedienung
+  der Tasten entspricht OpenGD77; das englische Handbuch dazu liegt unter
+  [docs/OpenGD77_User_Guide.md](../../OpenGD77_User_Guide.md). Das RD-5R zeigt wegen des kleineren Displays 3 statt 5
+  Menüzeilen.
+
+Auf allen Geräten gilt die **Freifunk-Sperre** wie in [7](#7-freifunk-modus).
 
 ![Info](bilder/openn8-cps-info.webp)
 
@@ -222,7 +240,9 @@ Die Bedienung am Gerät entspricht OpenGD77; das ausführliche englische Handbuc
 | *kein Funkgerät mit OpenN8 am USB* | Gerät eingeschaltet und **nicht** im Bootloader? Kabel prüfen (manche Kabel laden nur). Linux: udev-Regel installiert und Gerät neu angesteckt? |
 | *kein Funkgerät im Bootloader-Modus* | Tastenkombination aus [8](#8-bootloader-modus) wiederholen. |
 | *kein STM32-Gerät im DFU-Bootloader* | RT3S/DM-1701: aus, PTT + Taste darüber halten, einschalten. Windows: WinUSB per Zadig. |
-| *Die gewählte Spender-Datei ist nicht die offizielle …* | Genau die genannte Version nehmen: GD-77 4.3.6 (`.sgl`) bzw. TYT MD-9600 v26.45 (`.bin`). |
+| *Die gewählte Spender-Datei ist nicht die offizielle …* | GD-77-Familie: genau die GD-77 4.3.6 (`.sgl`) nehmen. |
+| *Diese Datei ist keine bekannte Original-Firmware für …* / *Unbekannte Spenderdatei* | RT3S: eine RT3S-/MD-UV380-Original-Firmware wählen; DM-1701: MD-9600 v26.45 oder DM-1701-Original. Die Meldung nennt passende Dateien. |
+| *Diese Original-Firmware gehört zu …* | Die Datei ist für das andere Gerät (z. B. RT3S-Firmware bei DM-1701). Passende Datei wählen. |
 | *Codec-Bereiche im Image sind nicht leer* | Die Datei ist keine `-nocodec.bin` aus dem Release, sondern schon gepatcht. |
 | *Kanal sendet nicht* (Anzeige „Nur RX“) | Freifunk-Regeln: Kanal liegt außerhalb der erlaubten Freifunk-Kanäle oder der Freifunk-Modus ist an. |
 | *Listen holen: Fehler* | Internetverbindung prüfen; die übrigen Listen werden trotzdem geladen. |

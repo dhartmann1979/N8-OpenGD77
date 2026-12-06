@@ -29,11 +29,7 @@ typedef struct {
 } n8font_t;
 
 extern const n8font_t n8font_5x8;
-#if defined(N8UI_COLOUR)
-extern const n8font_t n8font_6x12, n8font_8x16, n8font_12x24;	// JetBrains Mono Bold, anti-aliased
-#else
 extern const n8font_t n8font_6x12, n8font_8x16;			// Spleen, 1 bit
-#endif
 
 // The platform: one row segment x0..x1-1 in one color, and a pixel back (for anti-aliased edges)
 void n8be_span(int x0, int x1, int y, n8c_t c);

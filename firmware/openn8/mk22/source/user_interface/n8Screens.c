@@ -343,7 +343,7 @@ static void n8Tx(int txTimeSecs, bool vfo)
 		snprintf(l2, sizeof(l2), "%d:%02d", txTimeSecs / 60, txTimeSecs % 60);
 	}
 	(void)vfo;
-	n8ui_tx("SENDEN", target, l1, l2, "PTT loslassen");
+	n8ui_tx("SPRICHT", target, l1, l2, "PTT loslassen zum Beenden");
 }
 
 void n8RenderChannelHome(int number, const char *name, const char *place, int txTimeSecs)
@@ -364,7 +364,7 @@ void n8RenderChannelHome(int number, const char *name, const char *place, int tx
 	h.name_inverse = uiDataGlobal.reverseRepeaterChannel;
 	n8Talk(&h, talk, sizeof(talk), false);
 	n8Chips(&h, chips, sizeof(chips), tail, sizeof(tail), pw, sizeof(pw));
-	n8Activity(&h, (trxGetMode() == RADIO_MODE_DIGITAL) ? "Noch keine Anrufe" : "Kein Empfang");
+	n8Activity(&h, (trxGetMode() == RADIO_MODE_DIGITAL) ? "Noch keine Rufe geh\xf6rt" : "Noch keine Aktivit\xe4t");
 	h.hint_left = "Gr\xfcn Men\xfc";
 	h.hint_right = "Rot VFO";
 	n8ui_home(&h);

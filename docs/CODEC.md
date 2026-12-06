@@ -21,16 +21,21 @@ Spender: Radioddity **GD-77 Firmware 4.3.6** (`.sgl`). Image-Basis ist Flash-Adr
 Die 4.3.6 ist mit der SGL-Schlüsseltabelle ab Position 17611 verschlüsselt. Der CPS prüft die Kennungen `0x0300EA81`
 (Flash `0x4400`) und `0xD01C2802` (Flash `0x54000`), die auch die Firmware in `codecIsAvailable()` prüft.
 
-## RT3S / MD-UV380/390, DM-1701 / RT84 (STM32)
+## RT3S / MD-UV380/390, DM-1701 / RT84 (STM32, N8-GD-88-Basis)
 
-Spender: **TYT MD-9600 Firmware v26.45** (`.bin`, SHA-256 `d8a653307222e576ee416ab6d4704d14758fa71c1b0e826ffd840f26266cf11f`).
+Seit v0.10.0 laufen RT3S und DM-1701 mit der N8-GD-88-Firmware (RadioFoundry). Das Image endet vor Flash-Adresse
+`0x080C0000`; die Sektoren 10 und 11 sind für den Codec frei. Der CPS macht beim Flashen genau, was RadioFoundry
+`tools/codec_extract.py` macht:
 
-| Bereich | Image-Offset | Größe | Leer als |
-|---|---|---|---|
-| Codec | `0x6937C`–`0xB1F2C` | `0x48BB0` (298 928 Bytes) | `0xFF` |
+1. Spender-Datei an der SHA-256 erkennen (Profile aus RadioFoundry, `rfcodec_data.g.dart`): für die **DM-1701** die
+   **TYT MD-9600** (z. B. v26.45, auch V5-Dateien) oder die **DM-1701-Firmware** (V02.01–V02.06), für das **RT3S** die
+   **RT3S-/MD-UV380/390-Firmware** (V18.03–V219.74, auch 10 W, GPS und AES).
+2. Code- und Tabellenfenster mit dem Schlüssel des Containers entschlüsseln und gegen die SHA-256 des Profils prüfen.
+3. Den Codec nach der Codec-Karte in die Sektoren 10/11 verschieben (Selbstverweise, Tabellenverweise und BL-Sprünge
+   umschreiben), das Ergebnis wieder per Prüfsumme prüfen und den Deskriptor an `0x080FFF80` schreiben.
 
-Der Codec liegt in der Spender-Datei ab Offset `0xC2C7C` und ist mit dem MD-9600-Schlüssel verschlüsselt
-(`tytKeyMd9600[(j + 0x6937C % 1024) % 1024]`). Der CPS prüft die Prüfsumme der Spender-Datei und lehnt andere Dateien ab.
+Die Karten enthalten nur Adressen und Prüfsummen. Der Port ist byte-genau gegen die Python-Referenz getestet
+(`cps-dart/packages/n8gd77/test/rfcodec_test.dart`, Testdaten aus `tools/gen_rfcodec.py --vectors`).
 
 ## Lokaler Build mit Codec
 
