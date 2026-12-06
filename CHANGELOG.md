@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.1
+
+### OpenN8-CPS
+- **Fehler behoben: Flashen, Codeplug lesen/schreiben und DMR-IDs schreiben brachen unter Windows, macOS und Linux mit
+  „Illegal argument in isolate message: object is unsendable … FfiDatabase“ ab.** Die USB-Aufgabe läuft in einem
+  Hintergrund-Isolate und hat dabei versehentlich die Fortschrittsanzeige samt SQLite-Datenbank mitgenommen. Jetzt
+  bekommt das Isolate nur noch die Aufgabe und einen Kanal für den Fortschritt. Ein Test sichert das ab.
+- Gleiche Absicherung für „Listen holen“ und das Zusammenstellen der DMR-IDs.
+
 ## v0.9.0
 
 ### OpenN8 DMR Firmware für alle Geräte

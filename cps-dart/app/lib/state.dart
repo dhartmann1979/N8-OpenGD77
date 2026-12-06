@@ -10,7 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'io/devices.dart';
 
-const appVersion = '0.9.0';
+const appVersion = '0.9.1';
 
 String mhzText(int hz) {
   var s = (hz / 1e6).toStringAsFixed(5);
@@ -301,14 +301,7 @@ class AppState extends ChangeNotifier {
     rp.listen((m) => onProgress(i++ / steps, '$m wird geladen'));
     final path = dbPath, port = rp.sendPort;
     try {
-      updateReport = await Isolate.run(() async {
-        final s = Store.open(path, seed: false);
-        try {
-          return await updateAll(s, progress: port.send);
-        } finally {
-          s.close();
-        }
-      });
+      updateReport = await _updateListsIsolate(path, port);
     } finally {
       rp.close();
     }
@@ -333,16 +326,7 @@ class AppState extends ChangeNotifier {
         .where((s) => s.isNotEmpty)
         .toList();
     onProgress(0, 'DMR-IDs werden zusammengestellt');
-    final (image, n, total) = await Isolate.run(() {
-      final s = Store.open(path, seed: false);
-      try {
-        final ids = s.dmrIdsFrom(sources);
-        final (img, n) = buildDmrIds(ids, textLen, prefer);
-        return (img, n, ids.length);
-      } finally {
-        s.close();
-      }
-    });
+    final (image, n, total) = await _buildDmrIdsIsolate(path, sources, textLen, prefer);
     if (total == 0) throw const N8Exception('Noch keine DMR-IDs geladen – bitte zuerst „Listen holen“');
     await runDeviceJob(writeDmrIdsJob(port, image), onProgress);
     return '${deNum(n)} von ${deNum(total)} DMR-IDs geschrieben, Gerät startet neu';
@@ -489,3 +473,26 @@ class AppState extends ChangeNotifier {
 
 String _cut(String s, int n) => s.length > n ? s.substring(0, n) : s;
 String cut(String s, int n) => _cut(s, n);
+
+// Isolate-Aufgaben als freie Funktionen: Ihre Closures fangen so nur die übergebenen Werte ein und
+// nie AppState mit der SQLite-Datenbank, die sich nicht in ein Isolate schicken lässt.
+Future<List<UpdateResult>> _updateListsIsolate(String path, SendPort port) => Isolate.run(() async {
+      final s = Store.open(path, seed: false);
+      try {
+        return await updateAll(s, progress: port.send);
+      } finally {
+        s.close();
+      }
+    });
+
+Future<(Uint8List, int, int)> _buildDmrIdsIsolate(String path, List<String> sources, int textLen, List<String> prefer) =>
+    Isolate.run(() {
+      final s = Store.open(path, seed: false);
+      try {
+        final ids = s.dmrIdsFrom(sources);
+        final (img, n) = buildDmrIds(ids, textLen, prefer);
+        return (img, n, ids.length);
+      } finally {
+        s.close();
+      }
+    });

@@ -31,6 +31,10 @@ Future<T> _isolateEntry<T>((DeviceJob<T>, SendPort) a) {
   return job(DesktopDevices(), throttled((f, s) => port.send((f, s))));
 }
 
+/// Eigene Funktion, damit die Isolate-Closure nur [job] und [port] einfängt – nie [onProgress]
+/// (das hängt an AppState mit der SQLite-Datenbank, die sich nicht in ein Isolate schicken lässt).
+Future<T> _runInIsolate<T>(DeviceJob<T> job, SendPort port) => Isolate.run(() => _isolateEntry<T>((job, port)));
+
 /// Führt eine Geräte-Aufgabe aus. [job] muss eine Funktion ohne Bezug auf die Oberfläche sein
 /// (am besten eine der Funktionen unten), denn sie läuft auf dem Desktop in einem eigenen Isolate.
 Future<T> runDeviceJob<T>(DeviceJob<T> job, Progress onProgress) async {
@@ -41,8 +45,7 @@ Future<T> runDeviceJob<T>(DeviceJob<T> job, Progress onProgress) async {
     onProgress(f, s);
   });
   try {
-    final port = rp.sendPort;
-    return await Isolate.run(() => _isolateEntry<T>((job, port)));
+    return await _runInIsolate(job, rp.sendPort);
   } finally {
     rp.close();
   }
